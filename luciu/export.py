@@ -92,7 +92,7 @@ def history():
     if not files:
         return {}
     h = pd.concat(map(pd.read_parquet, files)).drop_duplicates(["hylak_id", "year"])
-    h.loc[(h.unknown > 0.05) | (h.clear_looks < 1), "area_ha"] = np.nan
+    h.loc[(h.unknown > 0.05) | (h.clear_looks < 2), "area_ha"] = np.nan
     t = h.pivot(index="hylak_id", columns="year", values="area_ha")
     return {hid: [num(v) for v in r] for hid, r in t.iterrows()}
 

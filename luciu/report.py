@@ -1,5 +1,6 @@
 """Computes every number and chart used in the report (web/raport.html), straight from the results."""
 import json
+from string import Template
 
 import numpy as np
 import pandas as pd
@@ -172,7 +173,7 @@ def steppe(min_ha=50):
     d = d[d.x.between(w, e) & d.y.between(s, n) & (d.u >= min_ha)].set_index("id")
     h = pd.concat(map(pd.read_parquet, sorted(c.CACHE.glob("history_*.parquet")))).drop_duplicates(["hylak_id", "year"])
     h = h[h.hylak_id.isin(d.index)].copy()
-    h.loc[(h.unknown > .05) | (h.clear_looks < 1), "area_ha"] = np.nan
+    h.loc[(h.unknown > .05) | (h.clear_looks < 2), "area_ha"] = np.nan
     t = h.pivot(index="year", columns="hylak_id", values="area_ha")
     missing = (t.isna() * d.u.reindex(t.columns)).sum(axis=1) / d.u.reindex(t.columns).sum()
     # small gaps are bridged from the years around them, years missing over a tenth of the water are dropped
@@ -230,5 +231,85 @@ def facts():
     return out
 
 
+CLASSES = [("în scădere", "shrinking", LOSS), ("în creștere", "growing", WATER), ("stabile", "stable", CALM), ("neclar", "uncertain", "#d3dcde")]
+COUNTRY = dict(AT="Austria", BE="Belgia", BG="Bulgaria", HR="Croația", CY="Cipru", CZ="Cehia", DK="Danemarca", EE="Estonia",
+               FI="Finlanda", FR="Franța", DE="Germania", GR="Grecia", HU="Ungaria", IE="Irlanda", IT="Italia", LV="Letonia",
+               LT="Lituania", LU="Luxemburg", MT="Malta", NL="Țările de Jos", PL="Polonia", PT="Portugalia", RO="România",
+               SK="Slovacia", SI="Slovenia", ES="Spania", SE="Suedia")
+
+
+def losses(d, n=12, where=False):
+    top = d[d.verdict == "shrinking"].nlargest(n, "loss")
+    note = lambda r: f"din {ro(r.mean_2016_2018_ha)}" + (f", {COUNTRY[r.country]}" if where else ", cu baraj" if r.managed_as == "reservoir" else "")
+    return bars([(name_of(r), r.loss, note(r)) for _, r in top.iterrows()], "Cele mai mari pierderi de suprafață, în hectare", " ha")
+
+
+def eu_part(e, eu):
+    t = pd.DataFrame(e["countries"]).T.astype(float)
+    big = t[t.n >= 20].sort_values("share", ascending=False)
+    v = [(name, e["verdicts"].get(k, 0), color) for name, k, color in CLASSES]
+    rows = "".join(f"<tr><td>{COUNTRY[k]}</td><td>{ro(r.n)}</td><td>{ro(r.down)}</td><td>{ro(r.up)}</td><td>{'+' if r.net > 0 else ''}{ro(r.net, 1)}%</td></tr>"
+                   for k, r in t.sort_values("n", ascending=False).iterrows())
+    return f"""<h2>Uniunea Europeană</h2>
+<p>Pentru toată UE am măsurat doar lacurile de peste un kilometru pătrat: {lakes_de(e['n'])}. {ro(e['dry'])} au secat aproape complet în cel puțin o vară.</p>
+<figure>{parts(v, "Verdictul pentru lacurile din UE")}<figcaption>{key(v)}</figcaption></figure>
+<h3>Unde scad cele mai multe</h3>
+<figure>{bars([(COUNTRY[k], r.share, f"{ro(r.down)} din {ro(r.n)}") for k, r in big.iterrows()], "Procentul lacurilor în scădere, pe țări")}<figcaption>Procentul lacurilor cu scădere clară, în țările cu cel puțin 20 de lacuri măsurate.</figcaption></figure>
+<h3>Cele mai mari pierderi din UE</h3>
+<figure>{losses(eu, 14, True)}<figcaption>Hectare pierdute: media verilor 2024–2026 față de media verilor 2016–2018. Multe sunt lacuri de acumulare, unde nivelul depinde și de cât se consumă.</figcaption></figure>
+<h3>Pe țări</h3>
+<div class="scroll"><table><thead><tr><th>Țara</th><th>Lacuri</th><th>În scădere</th><th>În creștere</th><th>Suprafața totală</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="note">Suprafața totală: ultimele trei veri față de primele trei.</p>"""
+
+
+def build():
+    d, f = load("RO"), facts()
+    s, k, v = f["steppe"], f["check"], f["verdicts"]
+    total, rain, _ = steppe()
+    pairs, _ = agreement()
+    lowest = total.dropna().sort_values()
+    before = lowest[lowest.index < 2022]
+    down = v["shrinking"]
+    classes = [(name, v.get(key_, 0), color) for name, key_, color in CLASSES]
+    ground = [("în mare parte verde", f["green"], "#5d8a66"), ("amestecat", f["mixed"], "#d3dcde"), ("în mare parte gol", f["bare"], "#b8895a")]
+    last4 = [y for y in lowest.index[:4]]
+    eu = load("EU") if "eu" in f else None
+    summary = [
+        f"Din {lakes_de(f['ro_n'])} măsurate în România, <strong>la {ro(down)} suprafața de apă a scăzut clar</strong>. La {ro(v['growing'])} a crescut.",
+        f"{ro(f['dry'])} au secat aproape complet în cel puțin o vară.",
+        f"Cea mai puternică scădere e între Buzău și Brăila. Verile {min(last4)}–{max(last4)} au fost acolo <strong>cele mai sărace în apă din 1985 încoace</strong>. În 2026 apa a revenit în parte.",
+        f"La {ro(f['green'])} dintre lacurile în scădere, locul apei e acum verde. Acolo poate fi vorba de stuf, nu neapărat de secetă.",
+    ]
+    if eu is not None:
+        summary.append(f"În UE, din {lakes_de(f['eu']['n'])} de peste un kilometru pătrat, {ro(f['eu']['verdicts']['shrinking'])} sunt în scădere clară și {ro(f['eu']['verdicts']['growing'])} în creștere.")
+    values = dict(
+        summary="\n".join(f"<li>{x}</li>" for x in summary), eleven="unsprezece",
+        ro_all=ro(len(pd.read_parquet(c.CACHE / "result_RO.parquet", columns=["hylak_id"]))), ro_n=ro(f["ro_n"]),
+        ro_parts=parts(classes, "Verdictul pentru lacurile din România"), ro_parts_key=key(classes),
+        ground_parts=parts(ground, "Ce a rămas în locul apei"), ground_parts_key=key(ground),
+        dams=f"Dintre lacurile în scădere, {ro(f['dammed'])} au un baraj cunoscut. Acolo nivelul poate fi coborât și intenționat, pentru lucrări sau consum.",
+        losses=losses(d), steppe_n=s["of"],
+        steppe_text=f"""<p>Aici sunt lacuri sărate și puțin adânci, ca Balta Albă și Balta Amara. Le-am urmărit împreună, înapoi până în 1985, cu un al doilea satelit. Am luat toate lacurile de peste 50 de hectare din zonă, nu doar pe cele care au scăzut.</p>
+<p>Cele mai mici patru suprafețe din toată perioada sunt exact în {', '.join(map(str, sorted(last4)[:-1]))} și {max(last4)}. Minimul a fost în {int(lowest.index[0])}: {ro(lowest.iloc[0])} de hectare. Înainte de 2022, cel mai mic nivel fusese în {int(before.index[0])}, cu {ro(before.iloc[0])}.</p>""",
+        steppe_line=line_chart(list(total.index), total.to_numpy(), "Suprafața lacurilor din câmpia Buzău–Brăila, 1985–2026", [int(before.index[0]), int(lowest.index[0])]),
+        steppe_rain=balance_chart(list(rain.index), rain.anomaly.to_numpy(), "Balanța apei față de medie, pe ani"),
+        steppe_after=f"""<p>Ne-am aștepta ca ploaia să explice totul, dar <strong>datele nu arată asta clar</strong>. Legătura dintre suprafața lacurilor și balanța ultimilor trei ani e slabă (corelație {ro(s['rho'], 2)}, iar din întâmplare se poate ajunge la {ro(s['chance_max'], 2)}). Anii 2000–2002 au fost mai uscați, și totuși lacurile au păstrat mai multă apă decât în 2022–2025.</p>
+<p>Două explicații rămân deschise: apa subterană, canalele și pompările s&#8288;-&#8288;au schimbat, sau datele globale de ploaie sunt prea grosiere pentru o zonă atât de mică. Pentru un răspuns ar trebui măsurători locale ale pânzei freatice.</p>""",
+        eu_section=eu_part(f["eu"], eu) if eu is not None else "", eu_csv=', <a href="data/EU.csv" download>UE (CSV)</a>' if eu is not None else "",
+        scatter=scatter(pairs.s2.to_numpy(), pairs.ls.to_numpy(), "Sentinel-2 față de Landsat"),
+        checks=f"""<p><strong>Alt satelit.</strong> Am ales la întâmplare 150 de lacuri din România și le-am măsurat din nou cu Landsat, alt satelit și alt mod de a recunoaște norii. {ro(k['lakes'])} au avut destule imagini. La lacurile de peste 10 hectare, diferența tipică este de {ro(k['median_diff'], 1)}% din suprafața lacului, iar la nouă din zece măsurători e sub {ro(k['p90_diff'])}%. Dintre lacurile cu o schimbare de cel puțin 5%, {ro(k['same_sign'])} din {ro(k['clear'])} merg în aceeași direcție la ambii sateliți.</p>
+<p><strong>Lacuri care n&#8288;-&#8288;ar trebui să se schimbe.</strong> Am măsurat 25 de lacuri din Finlanda. Cele mai multe variază de la o vară la alta cu 1–3%, deci pragul nostru de 5% e peste zgomotul obișnuit. Două lacuri cu multă vegetație au variat cu peste 10%.</p>
+<p><strong>O secare cunoscută.</strong> Lacul Nuntași a secat la sfârșitul verii 2020. În datele noastre avea 15 hectare pe 29 septembrie 2020, din circa 950. Harta verii tipice nu arată asta, pentru că în iulie lacul era încă plin. De aceea păstrăm și cea mai mică suprafață văzută într&#8288;-&#8288;o singură zi.</p>
+<p><strong>Verificare cu ochiul.</strong> Am suprapus contururile peste imagini la 22 de lacuri. Așa am găsit un lac foarte închis la culoare măsurat greșit și am corectat metoda. Nu am desenat contururi de mână, deci nu avem o eroare calculată față de teren.</p>
+<p>Voiam să comparăm și cu harta globală a apei făcută de Comisia Europeană (JRC), dar serverul ei nu era disponibil.</p>""",
+        english=f"""<p>We measured the summer extent of open water in {ro(f['ro_n'])} Romanian lakes (over 10 ha) from Sentinel-2 images, 2016–2026. It clearly fell in {ro(down)} and grew in {ro(v['growing'])}; {ro(f['dry'])} dried out almost completely in at least one summer. In {ro(f['green'])} of the shrinking lakes the lost area is now green, which may mean reeds rather than drought.</p>
+<p>In the plain between Buzău and Brăila, the {s['of']} lakes over 50 ha together held less water in {min(last4)}–{max(last4)} than in any other year with enough images since 1985. A three-year rainfall balance does not explain this well, so the cause stays open.</p>"""
+        + (f"<p>Across the EU we measured {f['eu']['n']:,} lakes over 1 km²: {f['eu']['verdicts']['shrinking']:,} are shrinking and {f['eu']['verdicts']['growing']:,} are growing.</p>" if eu is not None else "")
+        + "<p>The data show change in area, not its cause, and say nothing about depth. The interactive map is available in English.</p>")
+    page = Template((c.ROOT / "luciu" / "raport.tmpl.html").read_text("utf-8")).substitute(values)
+    (WEB / "raport.html").write_text(page, "utf-8")
+    print(json.dumps(f, indent=1, ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    print(json.dumps(facts(), indent=1, ensure_ascii=False))
+    build()

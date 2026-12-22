@@ -7,8 +7,6 @@ import pandas as pd
 import requests
 from shapely.geometry import shape
 
-from .config import MAX_TILE_CLOUD
-
 API = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 FIELDS = ["id", "geometry", "links", "assets.B03.href", "assets.B11.href", "assets.SCL.href", "assets.visual.href",
           "properties.datetime", "properties.eo:cloud_cover", "properties.s2:mgrs_tile",
@@ -27,10 +25,10 @@ def _post(session, body, tries=6):
     raise RuntimeError(f"image search failed for {body['datetime']}")
 
 
-def _month(box, year, month):
+def _month(box, year, month, max_cloud):
     body = {"collections": ["sentinel-2-l2a"], "bbox": box, "limit": 500,
             "datetime": f"{year}-{month:02d}-01T00:00:00Z/{year}-{month:02d}-{monthrange(year, month)[1]}T23:59:59Z",
-            "query": {"eo:cloud_cover": {"lt": MAX_TILE_CLOUD}},
+            "query": {"eo:cloud_cover": {"lt": max_cloud}},
             "fields": {"include": FIELDS}}
     rows = []
     with requests.Session() as s:
@@ -48,9 +46,9 @@ def _month(box, year, month):
     return rows
 
 
-def find(boxes, years, months, workers=8):
+def find(boxes, years, months, max_cloud, workers=10):
     """All usable images over the boxes; one row per image, newest processing wins."""
-    jobs = [(b, y, m) for b in boxes for y in years for m in months]
+    jobs = [(b, y, m, max_cloud) for b in boxes for y in years for m in months]
     with ThreadPoolExecutor(workers) as pool:
         rows = [r for part in pool.map(lambda j: _month(*j), jobs) for r in part]
     df = pd.DataFrame(rows)

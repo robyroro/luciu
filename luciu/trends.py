@@ -18,18 +18,18 @@ def mann_kendall_p(values):
 
 
 def trend(years, areas):
-    """Change per decade in % of the median area, with a 95% interval (Theil-Sen)."""
+    """Change per decade in % of the lake's usual full size (80th percentile), with a 95% interval (Theil-Sen).
+    The usual size is used rather than the median because a lake that dried out has a median near zero."""
     years, areas = np.asarray(years, float), np.asarray(areas, float)
-    ref = np.median(areas)
     if len(areas) < 8:
         return None
-    # a lake that is usually dry has no useful median; fall back to the mean
-    ref = ref if ref > 0 else areas.mean()
+    ref = np.percentile(areas, 80)
     if ref <= 0:
         return dict(change=0.0, low=0.0, high=0.0, p=1.0)
     slope, _, low, high = stats.theilslopes(areas, years, 0.95)
     k = 10 * 100 / ref
-    return dict(change=slope * k, low=low * k, high=high * k, p=mann_kendall_p(areas))
+    change, low, high = (max(v * k, -100.0) for v in (slope, low, high))
+    return dict(change=change, low=low, high=high, p=mann_kendall_p(areas))
 
 
 def benjamini_hochberg(p):

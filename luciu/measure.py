@@ -117,6 +117,13 @@ def choose_looks(lakes, items):
 
 # ---------- reading ----------
 
+def pixel_for(shape):
+    """20 m for almost every lake; coarser for the few giants, which would not fit in memory."""
+    l, b, r, t = shape.bounds
+    cells = (r - l) * (t - b) / c.PIXEL ** 2
+    return c.PIXEL if cells < 3e6 else 2 * c.PIXEL if cells < 12e6 else 4 * c.PIXEL
+
+
 class Lake:
     """Pixel grid, masks and running totals of one lake."""
 
@@ -163,18 +170,18 @@ class Lake:
         return rows, np.array(maps)
 
 
-def _window(band, lake, scale):
+def _window(band, lake):
     """Lake-sized read, with blank pixels where the lake runs off the image."""
-    col = (lake.x0 - band.bounds.left) / c.PIXEL
-    row = (band.bounds.top - lake.y1) / c.PIXEL
-    n_col, n_row = round(band.width / scale), round(band.height / scale)
-    c0, r0 = max(round(col), 0), max(round(row), 0)
-    c1, r1 = min(round(col) + lake.w, n_col), min(round(row) + lake.h, n_row)
+    p, scale = lake.pixel, lake.pixel / band.res[0]
+    col, row = round((lake.x0 - band.bounds.left) / p), round((band.bounds.top - lake.y1) / p)
+    n_col, n_row = int(band.width / scale), int(band.height / scale)
+    c0, r0 = max(col, 0), max(row, 0)
+    c1, r1 = min(col + lake.w, n_col), min(row + lake.h, n_row)
     out = np.zeros((lake.h, lake.w), band.dtypes[0])
     if c1 > c0 and r1 > r0:
         win = Window(c0 * scale, r0 * scale, (c1 - c0) * scale, (r1 - r0) * scale)
         part = band.read(1, window=win, out_shape=(r1 - r0, c1 - c0))
-        out[r0 - round(row):r1 - round(row), c0 - round(col):c1 - round(col)] = part
+        out[r0 - row:r1 - row, c0 - col:c1 - col] = part
     return out
 
 
@@ -190,7 +197,7 @@ def read_labels(item, lakes, tries=3):
                     open_image(item.green) as green:
                 for lake in lakes:
                     if scl.crs.to_epsg() == lake.epsg:
-                        s, w, g = _window(scl, lake, 1), _window(swir, lake, 1), _window(green, lake, 2)
+                        s, w, g = _window(scl, lake), _window(swir, lake), _window(green, lake)
                     else:
                         s, w, g = _warped(scl, lake), _warped(swir, lake), _warped(green, lake)
                     s = np.where((w == 0) | (g == 0), 0, s)
@@ -230,7 +237,7 @@ def measure_tile(tag, tile, lakes, looks, items, grid, neighbours):
     for r in local.itertuples():
         idx = tree.query(r.geometry.buffer(c.BUFFER))
         others = [near.geometry.iloc[i] for i in idx if near.hylak_id.iloc[i] != r.hylak_id]
-        objs[r.hylak_id] = Lake(r.hylak_id, r.geometry, others, grid)
+        objs[r.hylak_id] = Lake(r.hylak_id, r.geometry, others, grid, pixel_for(r.geometry))
     single = set(lakes[lakes.tiles.map(len) == 1].hylak_id)
     by_look = {k: list(g.itertuples()) for k, g in items.groupby("look")}
     home_item = {i.look: i for i in items[items.tile == tile].itertuples()}
@@ -256,14 +263,14 @@ def measure_tile(tag, tile, lakes, looks, items, grid, neighbours):
         rows += r
         dates += o.dates
         maps[f"m{hid}"] = np.packbits(m)
-        maps[f"g{hid}"] = np.array([*m.shape, o.epsg, o.x0, o.y1], float)
+        maps[f"g{hid}"] = np.array([*m.shape, o.epsg, o.x0, o.y1, o.pixel], float)
     np.savez_compressed(folder / f"{tile}.npz", **maps)
     pd.DataFrame(dates, columns=["hylak_id", "year", "date", "hidden", "area_ha"]).to_parquet(folder / f"{tile}.dates.parquet")
     pd.DataFrame(rows, columns=["hylak_id", "year", "area_ha", "clear_looks", "unknown"]).to_parquet(target)
     return tile, len(calls), failed
 
 
-def run(tag, lakes, limit_tiles=None):
+def run(tag, lakes, max_cloud=c.MAX_TILE_CLOUD):
     t0 = time.time()
     folder = c.CACHE / tag
     folder.mkdir(parents=True, exist_ok=True)
@@ -271,7 +278,7 @@ def run(tag, lakes, limit_tiles=None):
     if plan.exists():
         items = pd.read_pickle(plan)
     else:
-        items = find(search_boxes(lakes), c.YEARS, c.MONTHS)
+        items = find(search_boxes(lakes), c.YEARS, c.MONTHS, max_cloud)
         items.to_pickle(plan)
     grid_file = folder / "grids.pkl"
     if grid_file.exists():
@@ -293,7 +300,6 @@ def run(tag, lakes, limit_tiles=None):
         l, b, r, t = g.total_bounds
         jobs.append((tag, tile, g, wanted, it, grids[tile], everything.cx[l - .05:r + .05, b - .05:t + .05]))
     jobs.sort(key=lambda j: -len(j[3]))
-    jobs = jobs[:limit_tiles]
     bad = []
     with ProcessPoolExecutor(PROCESSES) as pool:
         futures = {pool.submit(measure_tile, *j): j[1] for j in jobs}
@@ -310,15 +316,16 @@ def run(tag, lakes, limit_tiles=None):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("country", help="two-letter EU code, e.g. RO")
+    p.add_argument("countries", help="two-letter EU codes, e.g. RO or ES,PT,FR")
     p.add_argument("--min-km2", type=float, default=0.1)
     p.add_argument("--ids", help="comma separated HydroLAKES ids, for a quick trial")
     p.add_argument("--tag")
+    p.add_argument("--max-cloud", type=int, default=c.MAX_TILE_CLOUD)
     a = p.parse_args()
-    lakes = country_lakes(a.country, a.min_km2)
+    lakes = pd.concat([country_lakes(k, a.min_km2) for k in a.countries.split(",")]).reset_index(drop=True)
     if a.ids:
         lakes = lakes[lakes.hylak_id.isin([int(i) for i in a.ids.split(",")])].reset_index(drop=True)
-    raise SystemExit(bool(run(a.tag or a.country, lakes)))
+    raise SystemExit(bool(run(a.tag or a.countries, lakes, a.max_cloud)))
 
 
 if __name__ == "__main__":

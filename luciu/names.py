@@ -3,6 +3,7 @@ import io
 import json
 import re
 import time
+import unicodedata
 import zipfile
 
 import geopandas as gpd
@@ -85,12 +86,17 @@ def _nice(name):
     return name.translate(str.maketrans("ŞşŢţ", "ȘșȚț"))
 
 
+def _bare(name):
+    plain = unicodedata.normalize("NFD", name.lower())
+    return "".join(ch for ch in plain if ch.isalnum())
+
+
 def attach(lakes, code):
     """Adds `name`, `near` (closest settlement) and `managed` (reservoir or fishpond: people set the level).
     The most trusted source with a point on the lake wins; the shortest name breaks ties."""
     metric = lakes[["hylak_id", "geometry"]].to_crs(3035)
     metric["geometry"] = metric.buffer(100)
-    names, kinds = {}, {}
+    names, kinds, seen = {}, {}, {}
     own = lakes.set_index("hylak_id").lake_name.dropna()
     for source in (osm, wikidata, geonames):
         d = source(code)
@@ -100,6 +106,7 @@ def attach(lakes, code):
         pts = gpd.GeoDataFrame(d, geometry=gpd.points_from_xy(d.lon.astype(float), d.lat.astype(float)), crs=4326).to_crs(3035)
         hit = gpd.sjoin(pts, metric, predicate="within")
         for hid, g in hit.groupby("hylak_id"):
+            seen.setdefault(hid, []).extend(map(_nice, g.name.astype(str)))
             names.setdefault(hid, _nice(min(g.name.astype(str), key=len)))
             for k in g.kind:
                 if k in ("reservoir", "fishpond", "aquaculture", "basin"):
@@ -107,6 +114,11 @@ def attach(lakes, code):
     for hid, n in own.items():
         if n:
             names.setdefault(hid, _nice(n))
+    # same name with and without accents: keep the properly written one
+    for hid, n in names.items():
+        same = [m for m in seen.get(hid, []) if _bare(m) == _bare(n)] or [n]
+        best = max(same, key=lambda m: sum(ord(ch) > 127 for ch in m))
+        names[hid] = best[0].upper() + best[1:]
     out = lakes.copy()
     out["name"] = out.hylak_id.map(names)
     out["kind"] = out.hylak_id.map(kinds).fillna("")

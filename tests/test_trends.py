@@ -6,9 +6,14 @@ Y = np.arange(2016, 2027)
 
 def test_steady_loss_measured():
     t = trend(Y, 100 - 2.0 * (Y - 2016))
-    assert np.isclose(t["change"], -20 / 90 * 100)
+    assert np.isclose(t["change"], -20 / 96 * 100)
     assert t["p"] < 0.001
     assert verdict(t["change"], t["low"], t["high"], t["p"]) == "shrinking"
+
+
+def test_dried_lake_loses_at_most_everything():
+    t = trend(Y, [274, 286, 213, 136, 7, 183, 0, 0, 0, 0, 80])
+    assert -100 <= t["change"] < -50
 
 
 def test_flat_is_stable_and_noise_is_uncertain():

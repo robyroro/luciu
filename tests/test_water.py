@@ -39,3 +39,8 @@ def test_detached_pond_not_counted():
 def test_dry_lake_is_zero():
     m = np.zeros((4, 4), "uint8")
     assert lake_water(m, np.ones((4, 4), bool), np.ones((4, 4), bool)).sum() == 0
+
+
+def test_black_water_is_water_but_bright_ground_is_not():
+    green, swir = np.array([.010, .010, .10]), np.array([.014, .014, .25])
+    assert classify(green, swir, np.array([6, 5, 6])).tolist() == [WATER, DRY, DRY]

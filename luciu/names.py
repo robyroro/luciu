@@ -8,6 +8,7 @@ import zipfile
 
 import geopandas as gpd
 import pandas as pd
+import pyogrio
 import requests
 
 from .config import EU, RAW
@@ -54,7 +55,9 @@ def wikidata(code):
             if r.ok:
                 break
             time.sleep(5 * 2 ** i)
-        r.raise_for_status()
+        else:
+            print(f"Wikidata did not answer for {code}; its names are left out this time")
+            return pd.DataFrame(columns=["name", "lat", "lon", "kind"])
         d = pd.read_csv(io.StringIO(r.text))
         xy = d.c.str.extract(r"Point\(([-\d.eE]+) ([-\d.eE]+)\)").astype(float)
         kind = d.k.str.endswith("Q131681").map({True: "reservoir", False: ""})
@@ -78,6 +81,36 @@ def osm(code):
         rows.append((t.get("name:ro") if code == "RO" and "name:ro" in t else t.get("name"), p["lat"], p["lon"],
                      t.get("water") or t.get("landuse") or ""))
     return pd.DataFrame(rows, columns=["name", "lat", "lon", "kind"])
+
+
+def dammed(lakes, code):
+    """Ids of lakes held by a dam: Global Dam Watch everywhere, plus OpenStreetMap where it was saved."""
+    folder = RAW / "gdw" / "GDW_v1_0.gdb"
+    metric = lakes[["hylak_id", "geometry"]].to_crs(3035)
+    found = set()
+    box = tuple(lakes.total_bounds)
+    held = pyogrio.read_dataframe(folder, layer="GDW_reservoirs_v1_0", bbox=box, columns=["GDW_ID"]).to_crs(3035)
+    held["geometry"] = held.make_valid()
+    pairs = gpd.sjoin(metric, held, predicate="intersects")
+    shared = pairs.geometry.intersection(gpd.GeoSeries(held.geometry.loc[pairs.index_right].values, index=pairs.index, crs=3035), align=False)
+    found |= set(pairs.hylak_id[shared.area > 0.3 * pairs.area])
+    points = pyogrio.read_dataframe(folder, layer="GDW_barriers_v1_0", bbox=box, columns=["GDW_ID"]).to_crs(3035)
+    near = metric.assign(geometry=metric.buffer(200))
+    found |= set(gpd.sjoin(near, points[["geometry"]], predicate="contains").hylak_id)
+    ponds = set()
+    path = RAW / "names" / f"dams_{code}.json"
+    if path.exists():
+        rows = []
+        for e in json.loads(path.read_text("utf-8")):
+            p, t = e.get("center") or e, e["tags"]
+            fish = "fishpond" in t.get("water", "") or t.get("landuse") == "aquaculture"
+            rows.append((p["lon"], p["lat"], fish))
+        d = pd.DataFrame(rows, columns=["x", "y", "fish"])
+        d = gpd.GeoDataFrame(d[["fish"]], geometry=gpd.points_from_xy(d.x, d.y), crs=4326).to_crs(3035)
+        hit = gpd.sjoin(metric.assign(geometry=metric.buffer(60)), d, predicate="contains")
+        ponds = set(hit.hylak_id[hit.fish])
+        found |= set(hit.hylak_id[~hit.fish])
+    return found, ponds
 
 
 def _nice(name):
@@ -122,7 +155,9 @@ def attach(lakes, code):
     out = lakes.copy()
     out["name"] = out.hylak_id.map(names)
     out["kind"] = out.hylak_id.map(kinds).fillna("")
-    out.loc[(out.kind == "") & out.lake_type.isin([2, 3]), "kind"] = "reservoir"
+    held, ponds = dammed(lakes, code)
+    out.loc[(out.kind == "") & out.hylak_id.isin(ponds), "kind"] = "fishpond"
+    out.loc[(out.kind == "") & (out.lake_type.isin([2, 3]) | out.hylak_id.isin(held)), "kind"] = "reservoir"
     p = places(code)
     p = gpd.GeoDataFrame(p, geometry=gpd.points_from_xy(p.lon.astype(float), p.lat.astype(float)), crs=4326).to_crs(3035)
     near = gpd.sjoin_nearest(metric, p[["name", "geometry"]]).drop_duplicates("hylak_id").set_index("hylak_id").name

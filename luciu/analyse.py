@@ -1,6 +1,4 @@
 """From yearly areas to one verdict per lake."""
-import argparse
-
 import numpy as np
 import pandas as pd
 
@@ -50,20 +48,9 @@ def analyse(lakes, yearly, dates):
 
 
 def run(code, tag, min_km2):
+    """Each country is its own family of tests, so a verdict does not depend on what else is on the map."""
     lakes = attach(country_lakes(code, min_km2), code)
     yearly, dates = load(tag)
-    return analyse(lakes, yearly, dates)
+    ids = set(lakes.hylak_id)
+    return analyse(lakes, yearly[yearly.hylak_id.isin(ids)], dates[dates.hylak_id.isin(ids)])
 
-
-if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("country")
-    p.add_argument("--tag")
-    p.add_argument("--min-km2", type=float, default=0.1)
-    a = p.parse_args()
-    full, table = run(a.country, a.tag or a.country, a.min_km2)
-    folder = c.CACHE / "results"
-    folder.mkdir(exist_ok=True)
-    full.to_parquet(folder / f"{a.country}.parquet")
-    table.to_parquet(folder / f"{a.country}.years.parquet")
-    print(full.valid.value_counts().to_dict(), full.verdict.value_counts().to_dict())

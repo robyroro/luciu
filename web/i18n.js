@@ -14,15 +14,15 @@ export const T = {
     title: 'Luciu: ce lacuri dispar', skip: 'Sari la listă', map: 'Harta lacurilor', area: 'Zona', ro: 'România', eu: 'UE',
     otherLang: 'English', search: 'Caută un lac sau o localitate', show: 'Arată', type: 'Tip', sort: 'Ordonează după', country: 'Țara',
     more: 'Arată încă 100', how: 'Cum am măsurat', report: 'Raportul complet', csv: 'Descarcă datele (CSV)', close: 'Închide',
-    v: { shrinking: 'Se micșorează', growing: 'Crește', stable: 'Stabil', uncertain: 'Neclar', dry: 'A secat într-o vară' },
-    kinds: { all: 'Toate', natural: 'Restul lacurilor', managed: 'Baraje și heleștee' },
+    v: { shrinking: 'Se micșorează', growing: 'Crește', stable: 'Stabil', uncertain: 'Neclar', dry: 'A secat într-o vară', rec: 'Minim din 1985' },
+    kinds: { all: 'Toate', natural: 'Fără baraj cunoscut', managed: 'Cu baraj sau heleșteu' },
     sorts: { ha: 'suprafața pierdută', pct: 'procentul pierdut', size: 'mărime' }, allCountries: 'Toate',
-    headline: (s, n, eu) => `${s === 1 ? 'Un lac' : `${fmt('ro', s)}${de(s)} lacuri`} din ${eu ? 'UE' : 'România'} ${s === 1 ? 's\u2060-\u2060a micșorat' : 's\u2060-\u2060au micșorat'} clar din 2016`,
-    lead: (n, g, d, km) => `Am măsurat din satelit apa din ${roLakes(n)} de peste ${km}, în fiecare vară din 2016 până în 2026. ${fmt('ro', g)} au crescut, iar ${fmt('ro', d)} au secat aproape complet în cel puțin o vară.`,
+    headline: (s, n, eu) => `Luciul de apă a scăzut la ${s === 1 ? 'un lac' : `${fmt('ro', s)}${de(s)} lacuri`} din ${eu ? 'UE' : 'România'}`,
+    lead: (n, g, d, km, plants) => `Am măsurat din satelit ${roLakes(n)} de peste ${km}, în fiecare vară din 2016 până în 2026. La ${fmt('ro', g)} apa s\u2060-\u2060a întins, iar ${fmt('ro', d)} au secat aproape complet în cel puțin o vară.${plants ? ` La ${fmt('ro', plants)} dintre cele în scădere, locul apei e acum verde: poate fi stuf, nu neapărat secetă.` : ''}`,
     size: { RO: '10 hectare', EU: '1 km²' },
     count: (n) => (n ? roLakes(n)[0].toUpperCase() + roLakes(n).slice(1) : 'Niciun lac nu se potrivește. Șterge căutarea sau alege „Toate”.'),
     unnamed: 'Lac fără nume', near: (p) => `lângă ${p}`, perDecade: 'în 10 ani', back: 'Înapoi la listă',
-    kind: { reservoir: 'lac de acumulare', fishpond: 'heleșteu', '': '' },
+    kind: { reservoir: 'lac cu baraj', fishpond: 'heleșteu', '': '' },
     say: {
       shrinking: (l) => `A pierdut cam ${l.pct}% din suprafață: de la ${l.f} ha în 2016–2018 la ${l.l} ha în 2024–2026.`,
       growing: (l) => `A crescut cu cam ${l.pct}%: de la ${l.f} ha în 2016–2018 la ${l.l} ha în 2024–2026.`,
@@ -32,8 +32,9 @@ export const T = {
     from0: (l) => `Suprafața medie a trecut de la ${l.f} ha în 2016–2018 la ${l.l} ha în 2024–2026.`,
     dry: (y) => `A fost aproape secat în ${y.length > 1 ? 'verile' : 'vara'} ${y.join(', ')}.`,
     low: (ha, d) => `Cea mai mică suprafață văzută într-o singură zi: ${ha} ha, pe ${day('ro', d)}.`,
-    managed: { reservoir: 'Este lac de acumulare, deci nivelul poate fi coborât intenționat.', fishpond: 'Este heleșteu, deci poate fi golit intenționat.' },
+    managed: { reservoir: 'Are baraj, deci nivelul poate fi coborât și intenționat.', fishpond: 'Este heleșteu, deci poate fi golit intenționat.' },
     green: { bare: 'Unde era apă, acum terenul este gol.', mixed: 'Unde era apă, acum e în parte teren gol, în parte vegetație.', plants: 'Unde se vedea apă, acum e verde. Poate fi teren înierbat, dar și stuf sau plante care acoperă apa.' },
+    rec: (y) => `În ${y} a avut cea mai mică suprafață din 1985 încoace.`, past: 'Suprafața din 1985 încoace, în hectare', pastNote: 'Măsurată separat, cu sateliții Landsat. Lipsesc verile fără destule imagini clare.',
     rings: 'Malul în fiecare vară', ringsNote: 'Fiecare linie este conturul apei dintr-o vară. Zona plină este vara aleasă.',
     year: 'Vara', chart: 'Suprafața apei în fiecare vară, în hectare', noImage: 'fără imagini clare', photos: 'Din satelit',
     slide: 'Trage pentru a compara cele două imagini', loading: 'Se încarcă imaginile de la satelit…',
@@ -44,15 +45,15 @@ export const T = {
     title: 'Luciu: which lakes are disappearing', skip: 'Skip to list', map: 'Map of lakes', area: 'Area', ro: 'Romania', eu: 'EU',
     otherLang: 'Română', search: 'Search for a lake or a place', show: 'Show', type: 'Type', sort: 'Sort by', country: 'Country',
     more: 'Show 100 more', how: 'How we measured', report: 'Full report', csv: 'Download the data (CSV)', close: 'Close',
-    v: { shrinking: 'Shrinking', growing: 'Growing', stable: 'Stable', uncertain: 'Unclear', dry: 'Dried out one summer' },
-    kinds: { all: 'All', natural: 'Other lakes', managed: 'Reservoirs and fishponds' },
+    v: { shrinking: 'Shrinking', growing: 'Growing', stable: 'Stable', uncertain: 'Unclear', dry: 'Dried out one summer', rec: 'Lowest since 1985' },
+    kinds: { all: 'All', natural: 'No known dam', managed: 'Dammed or fishpond' },
     sorts: { ha: 'area lost', pct: 'share lost', size: 'size' }, allCountries: 'All',
-    headline: (s, n, eu) => `${enLakes(s)} in ${eu ? 'the EU' : 'Romania'} ${s === 1 ? 'has' : 'have'} clearly shrunk since 2016`,
-    lead: (n, g, d, km) => `We measured the water in ${enLakes(n)} larger than ${km} from space, every summer from 2016 to 2026. ${fmt('en', g)} grew, and ${fmt('en', d)} dried out almost completely in at least one summer.`,
+    headline: (s, n, eu) => `${enLakes(s)} in ${eu ? 'the EU' : 'Romania'} ${s === 1 ? 'has' : 'have'} less open water than in 2016`,
+    lead: (n, g, d, km, plants) => `We measured ${enLakes(n)} larger than ${km} from space, every summer from 2016 to 2026. In ${fmt('en', g)} the water spread, and ${fmt('en', d)} dried out almost completely in at least one summer.${plants ? ` In ${fmt('en', plants)} of the shrinking ones the lost area is now green: that may be reeds, not necessarily drought.` : ''}`,
     size: { RO: '10 hectares', EU: '1 km²' },
     count: (n) => (n ? enLakes(n) : 'No lake matches. Clear the search or choose “All”.'),
     unnamed: 'Unnamed lake', near: (p) => `near ${p}`, perDecade: 'over 10 years', back: 'Back to the list',
-    kind: { reservoir: 'reservoir', fishpond: 'fishpond', '': '' },
+    kind: { reservoir: 'dammed lake', fishpond: 'fishpond', '': '' },
     say: {
       shrinking: (l) => `Lost about ${l.pct}% of its area: from ${l.f} ha in 2016–2018 to ${l.l} ha in 2024–2026.`,
       growing: (l) => `Grew by about ${l.pct}%: from ${l.f} ha in 2016–2018 to ${l.l} ha in 2024–2026.`,
@@ -62,8 +63,9 @@ export const T = {
     from0: (l) => `The average area went from ${l.f} ha in 2016–2018 to ${l.l} ha in 2024–2026.`,
     dry: (y) => `It was almost dry in the ${y.length > 1 ? 'summers' : 'summer'} of ${y.join(', ')}.`,
     low: (ha, d) => `Smallest area seen on a single day: ${ha} ha, on ${day('en', d)}.`,
-    managed: { reservoir: 'This is a reservoir, so the level may be lowered on purpose.', fishpond: 'This is a fishpond, so it may be emptied on purpose.' },
+    managed: { reservoir: 'It has a dam, so the level may also be lowered on purpose.', fishpond: 'This is a fishpond, so it may be emptied on purpose.' },
     green: { bare: 'Where there was water, the ground is now bare.', mixed: 'Where there was water, there is now partly bare ground and partly vegetation.', plants: 'Where water was visible, it is now green. That can be overgrown land, but also reeds or plants covering the water.' },
+    rec: (y) => `In ${y} it had its smallest area since 1985.`, past: 'Area since 1985, in hectares', pastNote: 'Measured separately, with the Landsat satellites. Summers without enough clear images are missing.',
     rings: 'The shoreline each summer', ringsNote: 'Each line is the edge of the water in one summer. The filled area is the chosen summer.',
     year: 'Summer', chart: 'Water area each summer, in hectares', noImage: 'no clear images', photos: 'From space',
     slide: 'Drag to compare the two images', loading: 'Loading satellite images…',
@@ -81,8 +83,9 @@ export const HOW = {
 <p>Nu arată cauza. Un lac poate scădea din secetă, din irigații, din lucrări la baraj sau pentru că a fost golit pentru pește.</p>
 <p>Stuful și plantele de la suprafață ascund apa, mai ales în Deltă. Harta măsoară suprafața, nu adâncimea: un lac cu maluri abrupte poate pierde multă apă fără să pară mai mic.</p>
 <p>Lista pornește de la contururi din jurul anului 2000. Lacurile apărute după aceea lipsesc.</p>
+<p>Anii 2016–2018 au fost destul de ploioși în sud-estul României, deci comparația pornește de la un nivel ridicat. De aceea, la lacurile importante arătăm și istoricul din 1985.</p>
 <h2>Surse</h2>
-<p>Imagini: Copernicus Sentinel-2, prin Microsoft Planetary Computer. Contururi: HydroLAKES (CC BY 4.0). Nume: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Fundal: OpenFreeMap, OpenMapTiles.</p>`,
+<p>Imagini: Copernicus Sentinel-2 și Landsat (USGS), prin Microsoft Planetary Computer. Contururi: HydroLAKES (CC BY 4.0). Nume: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Baraje: Global Dam Watch (CC BY 4.0), OpenStreetMap. Fundal: OpenFreeMap, OpenMapTiles.</p>`,
   en: `<h2>How we measured</h2>
 <p>We took free Sentinel-2 images from July, August and September, the three clearest of each month. For every 20 × 20 metre square we decided whether it was water. A summer's area counts the squares that were water on at least half of the clear days.</p>
 <h2>When we say a lake is shrinking</h2>
@@ -91,7 +94,8 @@ export const HOW = {
 <p>It does not show the cause. A lake can drop because of drought, irrigation, work on a dam, or because it was emptied for fish.</p>
 <p>Reeds and floating plants hide water, especially in the Danube Delta. The map measures area, not depth: a lake with steep banks can lose a lot of water without looking smaller.</p>
 <p>The list starts from outlines made around the year 2000. Lakes created later are missing.</p>
+<p>2016–2018 were fairly wet years in south-eastern Romania, so the comparison starts from a high level. That is why we also show the history since 1985 for the most affected lakes.</p>
 <h2>Sources</h2>
-<p>Images: Copernicus Sentinel-2, through Microsoft Planetary Computer. Outlines: HydroLAKES (CC BY 4.0). Names: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Background: OpenFreeMap, OpenMapTiles.</p>`,
+<p>Images: Copernicus Sentinel-2 and Landsat (USGS), through Microsoft Planetary Computer. Outlines: HydroLAKES (CC BY 4.0). Names: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Dams: Global Dam Watch (CC BY 4.0), OpenStreetMap. Background: OpenFreeMap, OpenMapTiles.</p>`,
 };
 export { fmt };

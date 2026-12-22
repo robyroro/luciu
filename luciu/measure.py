@@ -127,7 +127,7 @@ def pixel_for(shape):
 class Lake:
     """Pixel grid, masks and running totals of one lake."""
 
-    def __init__(self, hid, shape, others, grid, pixel=c.PIXEL):
+    def __init__(self, hid, shape, others, grid, pixel=c.PIXEL, years=c.YEARS):
         left, bottom, right, top = shape.buffer(c.BUFFER).bounds
         gl, _, _, gt = grid["bounds"]
         p = self.pixel = pixel
@@ -141,13 +141,14 @@ class Lake:
         self.zone = rasterize([shape.buffer(c.BUFFER)], size, transform=self.transform).astype(bool)
         if others:
             self.zone &= ~rasterize(others, size, transform=self.transform).astype(bool) | self.core
-        n = len(c.YEARS)
+        self.years = list(years)
+        n = len(self.years)
         self.wet, self.clear = np.zeros((n, *size), "uint8"), np.zeros((n, *size), "uint8")
         self.lock, self.dates = Lock(), []
 
     def add(self, labels, year, look):
         seen = labels != UNKNOWN
-        i = c.YEARS.index(year)
+        i = self.years.index(year)
         hidden = 1 - seen[self.zone].mean()
         area = np.nan
         if hidden <= c.MAX_UNKNOWN:
@@ -159,7 +160,7 @@ class Lake:
 
     def yearly(self):
         rows, maps = [], []
-        for i, year in enumerate(c.YEARS):
+        for i, year in enumerate(self.years):
             clear, wet = self.clear[i], self.wet[i]
             m = np.where(2 * wet.astype("uint16") >= np.maximum(clear, 1), WATER, 0).astype("uint8")
             m[clear == 0] = UNKNOWN

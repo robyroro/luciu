@@ -15,6 +15,7 @@ from shapely.geometry import shape
 
 from . import config as c
 from .analyse import run as analyse_country
+from .lakes import country_lakes, european_lakes
 from .explain import Maps, best_scenes, changed_ground
 from .measure import assign_tiles
 
@@ -51,7 +52,7 @@ def _start(tag):
 
 
 def _lake_file(job):
-    hid, box, pics, usual, folder = job
+    hid, box, pics, usual, past, folder = job
     m, *place = _maps.get(hid)
     side = 100 * usual ** 0.5
     tolerance = min(max(side / 60, 10), 150)
@@ -64,11 +65,30 @@ def _lake_file(job):
             continue
         kept.append(i)
         rings.append(outline(k, *place, tolerance))
-    (folder / f"{hid}.json").write_text(json.dumps(dict(box=box, rings=rings, pics=pics), separators=(",", ":")))
+    (folder / f"{hid}.json").write_text(json.dumps(dict(box=box, rings=rings, pics=pics, past=past), separators=(",", ":")))
 
 
 def num(x, d=1):
     return None if x is None or pd.isna(x) else round(float(x), d)
+
+
+def history():
+    """Areas since 1985 from Landsat, for the lakes where they were measured."""
+    files = sorted(c.CACHE.glob("history_*.parquet"))
+    if not files:
+        return {}
+    h = pd.concat(map(pd.read_parquet, files)).drop_duplicates(["hylak_id", "year"])
+    h.loc[(h.unknown > 0.05) | (h.clear_looks < 1), "area_ha"] = np.nan
+    t = h.pivot(index="hylak_id", columns="year", values="area_ha")
+    return {hid: [num(v) for v in r] for hid, r in t.iterrows()}
+
+
+def record_low(series, recent=5):
+    """Year of the lowest area since 1985, if it falls in the last summers and beats the earlier ones by 5%."""
+    old, new = [v for v in series[:-11] if v is not None], [v for v in series[-recent:] if v is not None]
+    if len(old) < 20 or not new or min(new) > 0.95 * min(v for v in series[:-recent] if v is not None):
+        return None
+    return 2026 - recent + 1 + [v if v is not None else np.inf for v in series[-recent:]].index(min(new))
 
 
 def export(code, tag, min_km2):
@@ -77,17 +97,15 @@ def export(code, tag, min_km2):
     grids = pd.read_pickle(c.CACHE / tag / "grids.pkl")
     homes = dict(zip(full.hylak_id, assign_tiles(full, grids)[0]))
     maps = Maps(tag)
-    scenes = best_scenes(tag, items, homes)
-    green_file = c.CACHE / tag / "green.json"
+    points = full.geometry.representative_point()
+    scenes = best_scenes(tag, items, homes, dict(zip(full.hylak_id, points)))
     ground = changed_ground(maps, scenes, full)
-    green_file.write_text(json.dumps(ground))
     full["green_share"] = full.hylak_id.map(ground)
 
     shapes = WEB / "lakes"
     shapes.mkdir(parents=True, exist_ok=True)
     pictures = {k: dict(zip(g.year, g.id)) for k, g in scenes.groupby("hylak_id")}
-    points = full.geometry.representative_point()
-    lakes, jobs = [], []
+    lakes, jobs, past = [], [], history()
     for r, pt in zip(full.itertuples(), points):
         if not r.valid:
             continue
@@ -96,12 +114,14 @@ def export(code, tag, min_km2):
             id=r.hylak_id, c=code, n=r.name if isinstance(r.name, str) else None, near=r.near,
             x=round(pt.x, 4), y=round(pt.y, 4), k=r.kind, a=years, v=r.verdict, ch=num(r.change), lo=num(r.low), hi=num(r.high),
             u=num(r.usual), f=num(r.first), l=num(r.last), md=r.min_date if isinstance(r.min_date, str) else None,
-            ma=num(r.min_date_ha), dry=list(map(int, r.dry_years)), g=num(r.green_share, 2)))
+            ma=num(r.min_date_ha), dry=list(map(int, r.dry_years)), g=num(r.green_share, 2),
+            rec=record_low(past[r.hylak_id]) if r.hylak_id in past else None))
         jobs.append((r.hylak_id, [round(v, 4) for v in r.geometry.bounds],
-                     [pictures.get(r.hylak_id, {}).get(y) for y in c.YEARS], r.usual, shapes))
+                     [pictures.get(r.hylak_id, {}).get(y) for y in c.YEARS], r.usual, past.get(r.hylak_id), shapes))
     with ProcessPoolExecutor(6, initializer=_start, initargs=(tag,)) as pool:
         list(pool.map(_lake_file, jobs, chunksize=8))
-    (WEB / f"{code}.json").write_text(json.dumps(lakes, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    (c.CACHE / "web").mkdir(exist_ok=True)
+    (c.CACHE / "web" / f"{code}.json").write_text(json.dumps(lakes, ensure_ascii=False, separators=(",", ":")), "utf-8")
 
     out = c.OUT / "results"
     out.mkdir(exist_ok=True)
@@ -113,15 +133,39 @@ def export(code, tag, min_km2):
     csv = v[list(names)].rename(columns=names).assign(country=code, lon=points.x.round(5), lat=points.y.round(5))
     csv.join(table.round(2).add_prefix("ha_"), on="hylak_id").round(3).sort_values("hylak_id").to_csv(
         out / f"{code}.csv", index=False, encoding="utf-8")
-    shutil.copy(out / f"{code}.csv", WEB / f"{code}.csv")
     full.to_parquet(c.CACHE / f"result_{code}.parquet")
     print(code, len(full), "outlines,", len(v), "measured,", v.verdict.value_counts().to_dict(), flush=True)
 
 
+GROUPS = {"east": "BG,HR,GR,CY,EE,LV,LT", "central": "DE,AT,CZ,PL,SK,SI,HU,DK,IT,MT", "west": "ES,PT,FR,IE,BE,NL,LU", "north": "SE,FI"}
+
+
+def join_eu(min_km2=1.0):
+    """The EU map: every country's lakes over 1 km², Romania's included."""
+    big = set(european_lakes().query("lake_area >= @min_km2").hylak_id)
+    lakes, tables = [], []
+    for code in c.EU:
+        path = c.CACHE / "web" / f"{code}.json"
+        if path.exists():
+            lakes += [k for k in json.loads(path.read_text("utf-8")) if k["id"] in big]
+            t = pd.read_csv(c.OUT / "results" / f"{code}.csv")
+            tables.append(t[t.hylak_id.isin(big)])
+    (WEB / "EU.json").write_text(json.dumps(lakes, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    pd.concat(tables).to_csv(WEB / "EU.csv", index=False, encoding="utf-8")
+    print("EU", len(lakes), "lakes in", len(tables), "countries")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("country")
-    p.add_argument("--tag")
-    p.add_argument("--min-km2", type=float, default=0.1)
+    p.add_argument("what", help="RO, a group (east, central, west, north), or EU to join everything")
     a = p.parse_args()
-    export(a.country, a.tag or a.country, a.min_km2)
+    if a.what == "EU":
+        join_eu()
+    elif a.what in GROUPS:
+        for country in GROUPS[a.what].split(","):
+            if len(country_lakes(country, 1)):
+                export(country, a.what, 1)
+    else:
+        export(a.what, a.what, 0.1)
+        shutil.copy(c.CACHE / "web" / f"{a.what}.json", WEB)
+        shutil.copy(c.OUT / "results" / f"{a.what}.csv", WEB)

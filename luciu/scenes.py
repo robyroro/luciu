@@ -13,20 +13,23 @@ FIELDS = ["id", "geometry", "links", "assets.B03.href", "assets.B11.href", "asse
           "properties.s2:processing_baseline", "properties.proj:epsg", "properties.proj:code"]
 
 
-def _post(session, body, tries=6):
+def _post(session, body, tries=9):
+    """The service is free and shared: when it asks for a pause, wait as long as it says."""
     for i in range(tries):
+        wait = min(2 ** (i + 1), 120)
         try:
-            r = session.post(API, json=body, timeout=60)
+            r = session.post(API, json=body, timeout=90)
             if r.ok:
                 return r.json()
-        except requests.RequestException:
+            wait = max(wait, float(r.headers.get("Retry-After") or 0))
+        except (requests.RequestException, ValueError):
             pass
-        time.sleep(2 ** i)
+        time.sleep(wait)
     raise RuntimeError(f"image search failed for {body['datetime']}")
 
 
 def _month(box, year, month, max_cloud):
-    body = {"collections": ["sentinel-2-l2a"], "bbox": box, "limit": 500,
+    body = {"collections": ["sentinel-2-l2a"], "bbox": box, "limit": 1000,
             "datetime": f"{year}-{month:02d}-01T00:00:00Z/{year}-{month:02d}-{monthrange(year, month)[1]}T23:59:59Z",
             "query": {"eo:cloud_cover": {"lt": max_cloud}},
             "fields": {"include": FIELDS}}
@@ -46,7 +49,7 @@ def _month(box, year, month, max_cloud):
     return rows
 
 
-def find(boxes, years, months, max_cloud, workers=10):
+def find(boxes, years, months, max_cloud, workers=3):
     """All usable images over the boxes; one row per image, newest processing wins."""
     jobs = [(b, y, m, max_cloud) for b in boxes for y in years for m in months]
     with ThreadPoolExecutor(workers) as pool:

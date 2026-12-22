@@ -1,5 +1,4 @@
 rasterio>=1.4
-pystac-client>=0.8
 planetary-computer>=1.0
 geopandas>=1.0
 numpy

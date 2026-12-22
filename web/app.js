@@ -30,7 +30,7 @@ async function load(area) {
 function visible() {
   const q = plain(state.q.trim());
   const rows = data[state.area].filter((l) => (!q || l.s.includes(q))
-    && (state.show === 'all' || (state.show === 'dry' ? l.dry.length : l.v === state.show))
+    && (state.show === 'all' || (state.show === 'dry' ? l.dry.length : state.show === 'rec' ? l.rec : l.v === state.show))
     && (state.kind === 'all' || managed(l) === (state.kind === 'managed'))
     && (!state.country || l.c === state.country));
   const sign = state.show === 'growing' ? -1 : 1;
@@ -66,9 +66,9 @@ function drawOverview() {
   const by = (v) => rows.filter((l) => l.v === v).length;
   const dry = rows.filter((l) => l.dry.length).length;
   $('headline').textContent = k.headline(by('shrinking'), rows.length, state.area === 'EU');
-  $('lead').textContent = k.lead(rows.length, by('growing'), dry, k.size[state.area]);
+  $('lead').textContent = k.lead(rows.length, by('growing'), dry, k.size[state.area], rows.filter((l) => l.v === 'shrinking' && l.g > 0.6).length);
   $('q').placeholder = k.search; $('q').value = state.q;
-  $('kinds').replaceChildren(...['all', 'shrinking', 'growing', 'stable', 'uncertain', 'dry'].map((v) => {
+  $('kinds').replaceChildren(...['all', 'shrinking', 'growing', 'stable', 'uncertain', 'dry', ...(rows.some((l) => l.rec) ? ['rec'] : [])].map((v) => {
     const b = el('button', { type: 'button', onclick: () => { state.show = v; state.limit = 100; drawOverview(); } });
     b.setAttribute('aria-pressed', state.show === v);
     if (v !== 'all') b.append(el('span', { className: `dot ${v}` }));
@@ -131,6 +131,29 @@ function chart(l, pick) {
   return { s, set: (i) => bars.forEach((b, j) => b.setAttribute('fill', j === i ? '#c2255c' : '#8fb7cd')) };
 }
 
+function longChart(past) {
+  const W = 396; const H = 170; const base = 146; const left = 38; const first = 2026 - past.length + 1;
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': t().past });
+  const max = Math.max(...past.filter((v) => v != null), 1) * 1.05;
+  const x = (i) => left + 6 + (i * (W - left - 12)) / (past.length - 1); const y = (v) => base - (v / max) * (base - 10);
+  const mag = 10 ** Math.floor(Math.log10(max)); const tick = [0.5, 1, 1.25, 2.5, 5].map((f) => f * mag).find((q) => max / q <= 4);
+  for (let v = 0; v <= max; v += tick) {
+    s.append(svg('line', { x1: left, x2: W, y1: y(v), y2: y(v), stroke: v ? '#e1e9ea' : '#4d666e' }));
+    const e = svg('text', { x: left - 7, y: y(v) + 4, 'text-anchor': 'end' }); e.textContent = n(v, v % 1 ? 1 : 0); s.append(e);
+  }
+  for (let i = 0; i < past.length; i++) if ((first + i) % 10 === 5) { const e = svg('text', { x: x(i), y: base + 17, 'text-anchor': 'middle' }); e.textContent = first + i; s.append(e); }
+  let d = ''; let pen = 'M'; past.forEach((v, i) => { if (v == null) { pen = 'M'; return; } d += `${pen}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = 'L'; });
+  s.append(svg('path', { d, fill: 'none', stroke: '#1f6f9f', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  const low = past.reduce((a, v, i) => (v != null && (a < 0 || v < past[a]) ? i : a), -1);
+  s.append(svg('circle', { cx: x(low), cy: y(past[low]), r: 5, fill: '#c2255c', stroke: '#fff', 'stroke-width': 2 }));
+  const mark = s.appendChild(svg('line', { y1: 8, y2: base, stroke: '#12303a', visibility: 'hidden' }));
+  const hit = s.appendChild(svg('rect', { x: left, y: 0, width: W - left, height: H, fill: 'transparent' }));
+  hit.onpointermove = (e) => { const b = s.getBoundingClientRect(); const i = Math.max(0, Math.min(past.length - 1, Math.round((((e.clientX - b.left) * W) / b.width - left - 6) / ((W - left - 12) / (past.length - 1)))));
+    mark.setAttribute('x1', x(i)); mark.setAttribute('x2', x(i)); mark.setAttribute('visibility', 'visible'); tip(e, `${first + i}`, past[i] == null ? t().noImage : `${n(past[i])} ha`); };
+  hit.onpointerleave = () => { mark.setAttribute('visibility', 'hidden'); $('tip').hidden = true; };
+  return s;
+}
+
 function photo(lake, i) {
   const id = lake.pics[i]; if (!id) return null;
   const [x0, y0, x1, y1] = lake.box; const m = Math.cos(((y0 + y1) / 2) * Math.PI / 180);
@@ -172,6 +195,7 @@ function sentences(l) {
   const agrees = pct && pct >= 1 && pct < 1000 && (l.v === 'shrinking') === (l.l < l.f);
   const main = (l.v === 'shrinking' || l.v === 'growing') && !agrees ? k.from0(v) : k.say[l.v](v);
   const why = [];
+  if (l.rec) why.push(k.rec(l.rec));
   if (l.dry.length) why.push(k.dry(l.dry));
   if (l.v === 'shrinking' && l.g != null) why.push(k.green[l.g > 0.6 ? 'plants' : l.g > 0.25 ? 'mixed' : 'bare']);
   if (l.k) why.push(k.managed[l.k]);
@@ -206,6 +230,7 @@ async function openLake(l) {
     el('p', { className: 'say', textContent: main }), ...(why ? [el('p', { className: 'why', textContent: why })] : []),
     el('h2', { textContent: k.rings }), rings.s, el('div', { className: 'year' }, out, range, ha), el('p', { className: 'note', textContent: k.ringsNote }),
     ...(pics ? pics.nodes : []), el('h2', { textContent: k.chart }), ch.s,
+    ...(lake.past ? [el('h2', { textContent: k.past }), longChart(lake.past), el('p', { className: 'note', textContent: k.pastNote })] : []),
     el('details', {}, el('summary', { textContent: k.table }), el('table', {}, el('tr', {}, el('th', { textContent: k.y, scope: 'col' }), el('th', { textContent: k.ha, scope: 'col' })),
       ...YEARS.map((y, i) => el('tr', {}, el('td', { textContent: y }), el('td', { textContent: l.a[i] == null ? k.noImage : fmt(state.lang, l.a[i], 1) }))))));
   $('overview').hidden = true; box.hidden = false; $('panel').scrollTop = 0;

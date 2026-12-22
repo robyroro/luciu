@@ -8,6 +8,8 @@ DRY, WATER, UNKNOWN = 0, 1, 255
 _NO_DATA = (0, 1)
 _CLOUD = (8, 9, 10)
 _SHADOW = 3
+_WATER_CLASS = 6
+_DARK = 0.08  # short-wave infrared above this is land, whatever the classification says
 
 
 def reflectance(dn, baseline):
@@ -24,9 +26,10 @@ def mndwi(green, swir):
 
 
 def classify(green, swir, scl, threshold=0.0):
-    """Label every pixel. Open water is often mistaken for cloud shadow, so shadow
-    is only discarded where the index does not say water."""
-    wet = mndwi(green, swir) > threshold
+    """Label every pixel. Very dark lakes reflect so little green light that the index fails on them,
+    so pixels ESA's own classification calls water count too, if they are dark enough.
+    Open water is often mistaken for cloud shadow, so shadow is only discarded where nothing says water."""
+    wet = (mndwi(green, swir) > threshold) | ((scl == _WATER_CLASS) & (swir < _DARK))
     out = np.where(wet, WATER, DRY).astype("uint8")
     unknown = np.isin(scl, _NO_DATA + _CLOUD) | ((scl == _SHADOW) & ~wet)
     out[unknown] = UNKNOWN

@@ -33,7 +33,7 @@ h1{font:italic 400 34px/1.14 var(--name);letter-spacing:-.012em;margin:10px 0 12
 .kinds button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
 .dot.shrinking{background:var(--loss)}.dot.growing{background:var(--water)}.dot.stable{background:var(--calm)}
-.dot.uncertain{background:#fff;border:2px solid var(--calm)}.dot.dry{background:#fff;border:3px solid var(--loss)}
+.dot.uncertain{background:#fff;border:2px solid var(--calm)}.dot.rec{background:var(--loss);border-radius:0}.dot.dry{background:#fff;border:3px solid var(--loss)}
 .kinds [aria-pressed=true] .dot{box-shadow:0 0 0 2px #fff}
 .row{display:flex;gap:18px;flex-wrap:wrap}
 .row label{display:grid;color:var(--soft);font-size:13px}

@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pandas as pd
 import rasterio
+import shapely
 
 from . import config as c
 from .measure import GDAL, _window, open_image
@@ -37,7 +38,7 @@ class Frame:
         (self.h, self.w), self.epsg, self.x0, self.y1, self.pixel = shape, epsg, x0, y1, pixel
 
 
-def best_scenes(tag, items, homes):
+def best_scenes(tag, items, homes, spots):
     """The clearest image of each lake and summer, preferring mid-August."""
     dates = pd.concat([pd.read_parquet(f) for f in sorted((c.CACHE / tag).glob("*.dates.parquet"))])
     dates["home"] = dates.hylak_id.map(homes)
@@ -45,9 +46,12 @@ def best_scenes(tag, items, homes):
     dates["off"] = (day - pd.to_datetime(dates.year.astype(str) + "-08-20")).dt.days.abs()
     dates["score"] = dates.hidden * 1000 + dates.off / 10
     best = dates.sort_values("score").groupby(["hylak_id", "year"]).head(1)
-    it = items.assign(date=items.look.str[:8]).drop_duplicates(["tile", "date"])
-    cols = ["tile", "date", "id", "green", "baseline"]
-    return best.merge(it[cols], left_on=["home", "date"], right_on=["tile", "date"])
+    it = items.assign(date=items.look.str[:8])
+    cols = ["tile", "date", "id", "green", "baseline", "geometry"]
+    both = best.merge(it[cols], left_on=["home", "date"], right_on=["tile", "date"])
+    # two satellites can pass on the same day, one of them seeing only a corner of the tile
+    seen = shapely.contains(both.geometry.to_numpy(), both.hylak_id.map(spots).to_numpy())
+    return both[seen].drop_duplicates(["hylak_id", "year"]).drop(columns="geometry")
 
 
 def ndvi(row, frame):

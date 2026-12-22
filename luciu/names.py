@@ -195,6 +195,7 @@ def attach(lakes, code):
     out.loc[(out.kind == "") & out.hylak_id.isin(ponds), "kind"] = "fishpond"
     out.loc[(out.kind == "") & (out.lake_type.isin([2, 3]) | out.hylak_id.isin(held)), "kind"] = "reservoir"
     p = places(code)
+    p = p[~p.name.str.contains(r"\(|Diocese", regex=True)]  # GeoNames keeps abolished places too
     p = gpd.GeoDataFrame(p, geometry=gpd.points_from_xy(p.lon.astype(float), p.lat.astype(float)), crs=4326).to_crs(3035)
     near = gpd.sjoin_nearest(metric, p[["name", "geometry"]]).drop_duplicates("hylak_id").set_index("hylak_id").name
     out["near"] = out.hylak_id.map(near).map(_nice)

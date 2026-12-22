@@ -42,5 +42,6 @@ def test_dry_lake_is_zero():
 
 
 def test_black_water_is_water_but_bright_ground_is_not():
-    green, swir = np.array([.010, .010, .10]), np.array([.014, .014, .25])
-    assert classify(green, swir, np.array([6, 5, 6])).tolist() == [WATER, DRY, DRY]
+    # black water, the same pixel not called water, a sandy bank, a grassy edge
+    green, swir = np.array([.010, .010, .10, .05]), np.array([.014, .014, .25, .06])
+    assert classify(green, swir, np.array([6, 5, 6, 6])).tolist() == [WATER, DRY, DRY, DRY]

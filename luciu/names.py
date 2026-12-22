@@ -119,6 +119,10 @@ def _nice(name):
     return name.translate(str.maketrans("ŞşŢţ", "ȘșȚț"))
 
 
+# names that no source writes properly
+FIXED = {14221: "Balta Albă"}
+
+
 def _bare(name):
     plain = unicodedata.normalize("NFD", name.lower())
     return "".join(ch for ch in plain if ch.isalnum())
@@ -147,6 +151,7 @@ def attach(lakes, code):
     for hid, n in own.items():
         if n:
             names.setdefault(hid, _nice(n))
+    names.update({k: v for k, v in FIXED.items() if k in own.index})
     # same name with and without accents: keep the properly written one
     for hid, n in names.items():
         same = [m for m in seen.get(hid, []) if _bare(m) == _bare(n)] or [n]

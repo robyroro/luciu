@@ -14,7 +14,7 @@ INK, SOFT, GRID, WATER, LOSS, CALM = "#12303a", "#4d666e", "#e1e9ea", "#1f6f9f",
 
 
 def ro(x, d=0):
-    s = f"{x:,.{d}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+    s = f"{round(x, d):,.{max(d, 0)}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
     return s.replace("-", "−")
 
 
@@ -59,7 +59,7 @@ def line_chart(years, values, label, mark=None, w=720, h=250):
     for k in mark or []:
         v = values[list(years).index(k)]
         out += (f'<circle cx="{x(k):.1f}" cy="{y(v):.1f}" r="5" fill="{LOSS}" stroke="#fff" stroke-width="2"/>'
-                + _text(x(k) - 9, y(v) - 9, f"{k}: {ro(v)} ha", "end", INK, 600))
+                + _text(x(k) - 9, y(v) + 17, f"{k}: {ro(v)} ha", "end", INK, 600))
     return _svg(w, h, out, label)
 
 
@@ -134,9 +134,15 @@ def dry_count(d):
     return int((a.lt(0.1 * d.usual_ha, axis=0)).any(axis=1).sum())
 
 
+TUNED_ON = 60
+
+
 def agreement():
-    """Sentinel-2 against Landsat on randomly chosen lakes."""
+    """Sentinel-2 against Landsat on randomly chosen lakes. The first 60 of the list were used
+    to set the black-water rule, so they do not count here."""
     ls = pd.read_parquet(c.CACHE / "check_random.parquet")
+    seen = (c.CACHE / "rand_ids.txt").read_text().split()[:TUNED_ON]
+    ls = ls[~ls.hylak_id.isin([int(i) for i in seen])]
     ls = ls[(ls.unknown <= .05) & (ls.clear_looks >= 2)]
     s2 = load("RO").set_index("hylak_id")
     rows = []
@@ -274,6 +280,8 @@ def build():
     ground = [("în mare parte verde", f["green"], "#5d8a66"), ("amestecat", f["mixed"], "#d3dcde"), ("în mare parte gol", f["bare"], "#b8895a")]
     last4 = [y for y in lowest.index[:4]]
     eu = load("EU") if "eu" in f else None
+    nuntasi = d.set_index("hylak_id").loc[171404]
+    assert str(nuntasi.smallest_on).startswith("20200929")
     summary = [
         f"Din {lakes_de(f['ro_n'])} măsurate în România, <strong>la {ro(down)} suprafața de apă a scăzut clar</strong>. La {ro(v['growing'])} a crescut.",
         f"{ro(f['dry'])} au secat aproape complet în cel puțin o vară.",
@@ -297,9 +305,9 @@ def build():
 <p>Două explicații rămân deschise: apa subterană, canalele și pompările s&#8288;-&#8288;au schimbat, sau datele globale de ploaie sunt prea grosiere pentru o zonă atât de mică. Pentru un răspuns ar trebui măsurători locale ale pânzei freatice.</p>""",
         eu_section=eu_part(f["eu"], eu) if eu is not None else "", eu_csv=', <a href="data/EU.csv" download>UE (CSV)</a>' if eu is not None else "",
         scatter=scatter(pairs.s2.to_numpy(), pairs.ls.to_numpy(), "Sentinel-2 față de Landsat"),
-        checks=f"""<p><strong>Alt satelit.</strong> Am ales la întâmplare 150 de lacuri din România și le-am măsurat din nou cu Landsat, alt satelit și alt mod de a recunoaște norii. {ro(k['lakes'])} au avut destule imagini. La lacurile de peste 10 hectare, diferența tipică este de {ro(k['median_diff'], 1)}% din suprafața lacului, iar la nouă din zece măsurători e sub {ro(k['p90_diff'])}%. Dintre lacurile cu o schimbare de cel puțin 5%, {ro(k['same_sign'])} din {ro(k['clear'])} merg în aceeași direcție la ambii sateliți.</p>
+        checks=f"""<p><strong>Alt satelit.</strong> Am ales la întâmplare 150 de lacuri din România și le-am măsurat din nou cu Landsat, alt satelit și alt mod de a recunoaște norii. Pe 60 le-am folosit ca să reglăm metoda. Cifrele de aici vin doar de la celelalte {ro(k['lakes'])}. La lacurile de peste 10 hectare, diferența tipică este de {ro(k['median_diff'], 1)}% din suprafața lacului, iar la nouă din zece măsurători e sub {ro(k['p90_diff'])}%. Dintre lacurile cu o schimbare de cel puțin 5%, {ro(k['same_sign'])} din {ro(k['clear'])} merg în aceeași direcție la ambii sateliți.</p>
 <p><strong>Lacuri care n&#8288;-&#8288;ar trebui să se schimbe.</strong> Am măsurat 25 de lacuri din Finlanda. Cele mai multe variază de la o vară la alta cu 1–3%, deci pragul nostru de 5% e peste zgomotul obișnuit. Două lacuri cu multă vegetație au variat cu peste 10%.</p>
-<p><strong>O secare cunoscută.</strong> Lacul Nuntași a secat la sfârșitul verii 2020. În datele noastre avea 15 hectare pe 29 septembrie 2020, din circa 950. Harta verii tipice nu arată asta, pentru că în iulie lacul era încă plin. De aceea păstrăm și cea mai mică suprafață văzută într&#8288;-&#8288;o singură zi.</p>
+<p><strong>O secare cunoscută.</strong> Lacul Nuntași a secat la sfârșitul verii 2020. În datele noastre avea {ro(nuntasi.smallest_ha)} hectare pe 29 septembrie 2020, din circa {ro(nuntasi.usual_ha, -1)}. Harta verii tipice arată {ro(nuntasi.ha_2020)}, pentru că la începutul verii lacul era încă aproape plin. De aceea păstrăm și cea mai mică suprafață văzută într&#8288;-&#8288;o singură zi.</p>
 <p><strong>Verificare cu ochiul.</strong> Am suprapus contururile peste imagini la 22 de lacuri. Așa am găsit un lac foarte închis la culoare măsurat greșit și am corectat metoda. Nu am desenat contururi de mână, deci nu avem o eroare calculată față de teren.</p>
 <p>Voiam să comparăm și cu harta globală a apei făcută de Comisia Europeană (JRC), dar serverul ei nu era disponibil.</p>""",
         english=f"""<p>We measured the summer extent of open water in {ro(f['ro_n'])} Romanian lakes (over 10 ha) from Sentinel-2 images, 2016–2026. It clearly fell in {ro(down)} and grew in {ro(v['growing'])}; {ro(f['dry'])} dried out almost completely in at least one summer. In {ro(f['green'])} of the shrinking lakes the lost area is now green, which may mean reeds rather than drought.</p>

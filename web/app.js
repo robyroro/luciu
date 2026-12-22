@@ -205,6 +205,7 @@ function sentences(l) {
   if (l.dry.length) why.push(k.dry(l.dry));
   if (l.v === 'shrinking' && l.g != null) why.push(k.green[l.g > 0.6 ? 'plants' : l.g > 0.25 ? 'mixed' : 'bare']);
   if (l.k) why.push(k.managed[l.k]);
+  else if (l.v === 'shrinking' && l.l < 0.1 * l.f) why.push(k.gone);
   if (l.md && l.ma < 0.9 * Math.min(...l.a.filter((x) => x != null))) why.push(k.low(n(l.ma), l.md));
   return [main, why.join(' ')];
 }

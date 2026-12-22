@@ -37,10 +37,24 @@ def outline(mask, epsg, x0, y1, p, tolerance):
     g = kept.buffer(0).simplify(tolerance)
     g = kept if g.is_empty else g
     g = shapely.transform(g, lambda xy: np.column_stack(to_degrees(epsg).transform(xy[:, 0], xy[:, 1])))
-    digits = 5 if tolerance < 20 else 4
+    digits = 5
     parts = [q for q in getattr(g, "geoms", [g]) if q.geom_type == "Polygon" and not q.is_empty]
     return dict(type="MultiPolygon", coordinates=[
         [[[round(x, digits), round(y, digits)] for x, y in r.coords] for r in (q.exterior, *q.interiors)] for q in parts])
+
+
+def pack(g):
+    """Store an outline as steps between corners, in units of 0.00001 degrees: a third of the size."""
+    if g is None:
+        return None
+    out = []
+    for polygon in g["coordinates"]:
+        rings = []
+        for ring in polygon:
+            k = np.rint(np.array(ring) * 1e5).astype(int)
+            rings.append(np.vstack([k[:1], np.diff(k, axis=0)]).ravel().tolist())
+        out.append(rings)
+    return out
 
 
 _maps = None
@@ -64,7 +78,7 @@ def _lake_file(job):
             rings.append(twin)
             continue
         kept.append(i)
-        rings.append(outline(k, *place, tolerance))
+        rings.append(pack(outline(k, *place, tolerance)))
     (folder / f"{hid}.json").write_text(json.dumps(dict(box=box, rings=rings, pics=pics, past=past), separators=(",", ":")))
 
 

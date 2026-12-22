@@ -91,6 +91,12 @@ function options(id, map_, value) {
 
 // ---------- one lake ----------
 const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * (180 / Math.PI);
+// outlines are stored as steps between corners, in units of 0.00001 degrees
+const unpack = (g) => g && { type: 'MultiPolygon', coordinates: g.map((polygon) => polygon.map((steps) => {
+  const ring = []; let x = 0; let y = 0;
+  for (let i = 0; i < steps.length; i += 2) { x += steps[i]; y += steps[i + 1]; ring.push([x / 1e5, y / 1e5]); }
+  return ring;
+})) };
 const polys = (g) => (!g ? [] : g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
 
 function ringsPicture(lake) {
@@ -210,7 +216,7 @@ async function openLake(l) {
   try { lake = await (await fetch(`data/lakes/${l.id}.json`)).json(); } catch { $('count').textContent = k.loadFail; return; }
   if (state.id !== l.id) return;
   // a number means: same shoreline as in that earlier summer
-  lake.rings = lake.rings.map((r) => (typeof r === 'number' ? lake.rings[r] : r));
+  lake.rings = lake.rings.map((r) => (typeof r === 'number' ? r : unpack(r))).map((r, i, all) => (typeof r === 'number' ? all[r] : r));
   current = lake;
   const [main, why] = sentences(l);
   const rings = ringsPicture(lake); const pics = photos(lake);
@@ -276,7 +282,10 @@ async function baseStyle() {
 async function startMap() {
   if (maplibregl.setWorkerUrl) maplibregl.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.url).href);
   map = new maplibregl.Map({ container: 'map', style: await baseStyle(), bounds: VIEW[state.area], fitBoundsOptions: { padding: 30 }, attributionControl: false, dragRotate: false, maxZoom: 16 });
-  map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Copernicus Sentinel-2, HydroLAKES' }));
+  const credit = new maplibregl.AttributionControl({ compact: true, customAttribution: 'Copernicus Sentinel-2, HydroLAKES' });
+  map.addControl(credit);
+  // on a phone the open credit line would sit under the legend; it stays one tap away
+  if (innerWidth < 760) map.once('load', () => map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
   map.touchZoomRotate.disableRotation();
   await new Promise((ok) => { map.on('load', ok); });

@@ -1,0 +1,72 @@
+# Luciu
+
+Cât s-au schimbat lacurile din România și din UE, vară de vară, din 2016 până în 2026. Totul e măsurat din imagini de satelit gratuite.
+
+- **Harta**: fiecare lac are malul din fiecare vară, imagini de atunci și de acum și un grafic.
+- **Raportul**: `web/raport.html`, cu rezultate, verificări și limite.
+- **Datele**: `web/data/RO.csv` și `web/data/EU.csv`; coloanele sunt explicate în [docs/date.md](docs/date.md).
+
+## Cum deschizi harta
+
+Ai nevoie doar de Python, fără nimic instalat în plus:
+
+```
+python -m http.server 8765 --directory web
+```
+
+Apoi deschide http://localhost:8765. Fundalul hărții și fotografiile din satelit se încarcă de pe internet.
+
+Pentru o adresă publică, urcă proiectul pe GitHub și alege *Settings → Pages → Source: GitHub Actions*. Restul e deja pregătit în `.github/workflows/pages.yml`.
+
+## Cum refaci măsurătorile
+
+Python 3.11 sau mai nou, circa 10 GB liberi și o conexiune bună. România durează vreo jumătate de oră, UE câteva ore. Nu e nevoie de niciun cont.
+
+```
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt        # Linux, macOS: .venv/bin/pip
+```
+
+Descarcă [HydroLAKES](https://www.hydrosheds.org/products/hydrolakes) (poligoane, shapefile) în `data/raw/hl/` și [Global Dam Watch](https://www.globaldamwatch.org/database) (gdb) în `data/raw/gdw/`. Apoi:
+
+```
+python -m luciu.measure RO                                   # descarcă și măsoară
+python -m luciu.export RO                                    # tabele și fișierele hărții
+python -m luciu.measure SE,FI --min-km2 1 --max-cloud 50 --tag north
+python -m luciu.export north
+python -m luciu.export EU                                    # adună toate țările
+python -m luciu.report                                       # raportul
+```
+
+O rulare oprită continuă de unde a rămas.
+
+## Cum e organizat
+
+| Fișier | Rol |
+|---|---|
+| `luciu/lakes.py`, `names.py` | lista de lacuri, nume, baraje |
+| `luciu/scenes.py` | caută imaginile potrivite |
+| `luciu/water.py` | decide ce pixel e apă |
+| `luciu/measure.py` | citește imaginile și calculează suprafețele |
+| `luciu/trends.py`, `analyse.py` | tendințe, incertitudine, verdict |
+| `luciu/explain.py` | ce a rămas în locul apei |
+| `luciu/check_landsat.py` | verificare independentă și istoric din 1985 |
+| `luciu/rain.py` | ploaie și evaporare |
+| `luciu/export.py`, `report.py` | fișierele hărții și raportul |
+| `web/` | harta, fără pas de compilare |
+
+Testele: `python -m pytest`.
+
+## Limite
+
+Datele arată că suprafața apei s-a schimbat, nu de ce. Nu măsurăm adâncimea. Verdele apărut în locul apei poate fi stuf crescut peste apă. În sud-estul României, 2016–2018 au fost ani ploioși, deci comparația pornește de la un nivel ridicat. Lacurile apărute după anul 2000 lipsesc.
+
+## English
+
+Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. Serve the `web` folder to see the interactive map (Romanian and English). The tables are in `web/data`. The numbers show change in open water, not its cause.
+
+## Surse și licențe
+
+Codul: MIT. Imagini: conține date Copernicus Sentinel modificate (2016–2026) și Landsat (USGS), prin Microsoft Planetary Computer. Contururi: HydroLAKES 1.0, Messager et al. 2016, CC BY 4.0. Baraje: Global Dam Watch 1.0, CC BY 4.0. Nume și baraje: © contribuitorii OpenStreetMap, ODbL; Wikidata, CC0; GeoNames, CC BY 4.0. Ploaie și temperatură: NASA POWER. Harta: MapLibre GL (BSD), OpenFreeMap, OpenMapTiles. Fonturi: Literata, Instrument Sans (OFL).
+
+Tabelele conțin nume din OpenStreetMap, deci se distribuie sub ODbL.

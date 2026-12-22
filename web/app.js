@@ -289,7 +289,7 @@ async function startMap() {
   if (innerWidth < 760) map.once('load', () => map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
   map.touchZoomRotate.disableRotation();
-  await new Promise((ok) => { map.on('load', ok); });
+  await new Promise((ok) => { map.once('style.load', ok); }); // not 'load': lakes must show even when background tiles are slow
   for (const s of ['first', 'ring', 'lakes']) map.addSource(s, { type: 'geojson', data: empty });
   map.addLayer({ id: 'ring', type: 'fill', source: 'ring', paint: { 'fill-color': '#1f6f9f', 'fill-opacity': 0.5 } });
   map.addLayer({ id: 'first', type: 'line', source: 'first', paint: { 'line-color': '#c2255c', 'line-width': 2 } });

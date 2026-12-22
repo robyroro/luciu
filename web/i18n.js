@@ -17,7 +17,7 @@ export const T = {
     v: { shrinking: 'Se micșorează', growing: 'Crește', stable: 'Stabil', uncertain: 'Neclar', dry: 'A secat într-o vară', rec: 'Minim din 1985' },
     kinds: { all: 'Toate', natural: 'Fără baraj cunoscut', managed: 'Cu baraj sau heleșteu' },
     sorts: { ha: 'suprafața pierdută', pct: 'procentul pierdut', size: 'mărime' }, allCountries: 'Toate',
-    headline: (s, n, eu) => `Luciul de apă a scăzut la ${s === 1 ? 'un lac' : `${fmt('ro', s)}${de(s)} lacuri`} din ${eu ? 'UE' : 'România'}`,
+    headline: (s, n, eu) => `În ${eu ? 'UE' : 'România'}, ${s === 1 ? 'un lac are' : `${fmt('ro', s)}${de(s)} lacuri au`} mai puțin luciu de apă decât în 2016`,
     lead: (n, g, d, km, plants) => `Am măsurat din satelit ${roLakes(n)} de peste ${km}, în fiecare vară din 2016 până în 2026. La ${fmt('ro', g)} apa s\u2060-\u2060a întins, iar ${fmt('ro', d)} au secat aproape complet în cel puțin o vară.${plants ? ` La ${fmt('ro', plants)} dintre cele în scădere, locul apei e acum verde: poate fi stuf, nu neapărat secetă.` : ''}`,
     size: { RO: '10 hectare', EU: '1 km²' },
     count: (n) => (n ? roLakes(n)[0].toUpperCase() + roLakes(n).slice(1) : 'Niciun lac nu se potrivește. Șterge căutarea sau alege „Toate”.'),

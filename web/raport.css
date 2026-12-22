@@ -16,6 +16,11 @@ figure{margin:22px 0 28px}
 figure svg{display:block;width:100%;height:auto;overflow:visible}
 figure text{font:13px var(--ui)}
 figure.narrow{max-width:440px}
+figure .bars{list-style:none;padding:0;margin:0;font-size:15px;line-height:1.3}
+.bars li{display:grid;grid-template-columns:170px 1fr 200px;gap:12px;align-items:center;max-width:none;margin:0;padding:4px 0}
+.bars .who{text-align:right}
+.bars i{display:block;height:18px;border-radius:0 3px 3px 0}
+.bars .val{color:var(--soft)}.bars b{color:var(--ink);font-weight:600}
 figcaption{color:var(--soft);font-size:15px;line-height:1.5;margin-top:12px;max-width:66ch}
 .key{display:flex;flex-wrap:wrap;gap:6px 22px}
 .key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
@@ -26,5 +31,5 @@ figcaption{color:var(--soft);font-size:15px;line-height:1.5;margin-top:12px;max-
 .sources{color:var(--soft);font-size:15px}
 .english{border-top:1px solid var(--line);margin-top:64px}
 .english h2{margin-top:36px}
-@media(max-width:560px){figure text{font-size:19px}figure.narrow text{font-size:14px}}
+@media(max-width:560px){.bars li{grid-template-columns:1fr auto;gap:2px 12px;padding:7px 0}.bars .who{text-align:left}.bars .bar{grid-row:2;grid-column:1/-1}.bars i{height:12px}figure text{font-size:23px}figure.narrow text{font-size:14px}}
 @media print{.paper header{display:none}.paper main{padding-top:0}figure{break-inside:avoid}}

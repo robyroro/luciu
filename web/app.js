@@ -333,7 +333,7 @@ for (const k of ['kind', 'sort', 'country']) $(k).onchange = (e) => { state[k] =
 $('more').onclick = () => { state.limit += 100; drawList(); };
 $('openHow').onclick = () => $('how').showModal();
 $('how').onclick = (e) => { if (e.target === $('how')) $('how').close(); };
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => { $('how').close(); (route)(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && state.id && !$('how').open) location.hash = state.area; });
 words(); await route();
 startMap().then(() => { drawList(); if (state.id) openLake(data[state.area].find((l) => l.id === state.id)); else map.fitBounds(VIEW[state.area], { padding: 30, animate: false }); }).catch((e) => { console.warn(e); });

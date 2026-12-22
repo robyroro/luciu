@@ -1,4 +1,5 @@
 """Computes every number and chart used in the report (web/raport.html), straight from the results."""
+import html
 import json
 from string import Template
 
@@ -81,17 +82,12 @@ def balance_chart(years, values, label, w=720, h=190):
     return _svg(w, h, out, label)
 
 
-def bars(rows, label, unit="%", w=720, color=LOSS):
-    """rows: (name, value, note)"""
-    row, left = 27, 150
+def bars(rows, label, unit="%", color=LOSS):
+    """rows: (name, value, note). Plain page elements, so long names wrap and phones can read them."""
     top = max(r[1] for r in rows)
-    out = ""
-    for i, (name, v, note) in enumerate(rows):
-        y, bw = i * row + 4, max(v / top * (w - left - 170), 1)
-        out += (_text(left - 10, y + 14, name, "end", INK)
-                + f'<path d="M{left} {y}h{bw - 3 if bw > 3 else bw:.1f}q3 0 3 3v12q0 3 -3 3h{-(bw - 3 if bw > 3 else bw):.1f}z" fill="{color}"/>'
-                + _text(left + bw + 10, y + 14, f'<tspan fill="{INK}" font-weight="600">{ro(v)}{unit}</tspan> {note}', "start"))
-    return _svg(w, len(rows) * row + 6, out, label)
+    out = "".join(f'<li><span class="who">{html.escape(name)}</span><span class="bar"><i style="width:{100 * v / top:.1f}%;background:{color}"></i></span>'
+                  f'<span class="val"><b>{ro(v)}{unit}</b> {note}</span></li>' for name, v, note in rows)
+    return f'<ul class="bars" aria-label="{label}">{out}</ul>'
 
 
 def parts(rows, label, w=720):

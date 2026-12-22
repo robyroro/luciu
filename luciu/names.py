@@ -1,0 +1,118 @@
+"""Lake names from GeoNames, Wikidata and OpenStreetMap, matched by position."""
+import io
+import json
+import re
+import time
+import zipfile
+
+import geopandas as gpd
+import pandas as pd
+import requests
+
+from .config import EU, RAW
+
+AGENT = {"User-Agent": "lake-area-research/0.1"}
+WATER_CODES = {"LK", "LKS", "LKN", "LKO", "LKC", "LKI", "LKX", "LGN", "LGNS", "RSV", "RSVI", "PND", "PNDS", "PNDSF"}
+WIKIDATA_ID = {"AT": 40, "BE": 31, "BG": 219, "HR": 224, "CY": 229, "CZ": 213, "DK": 35, "EE": 191, "FI": 33, "FR": 142,
+               "DE": 183, "GR": 41, "HU": 28, "IE": 27, "IT": 38, "LV": 211, "LT": 37, "LU": 32, "MT": 233, "NL": 55,
+               "PL": 36, "PT": 45, "RO": 218, "SK": 214, "SI": 215, "ES": 29, "SE": 34}
+
+
+def geonames(code):
+    path = RAW / "names" / f"gn_{code}.parquet"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        r = requests.get(f"https://download.geonames.org/export/dump/{code}.zip", timeout=300, headers=AGENT)
+        r.raise_for_status()
+        raw = zipfile.ZipFile(io.BytesIO(r.content)).read(f"{code}.txt")
+        d = pd.read_csv(io.BytesIO(raw), sep="\t", header=None, quoting=3, usecols=[1, 4, 5, 6, 7],
+                        names=["name", "lat", "lon", "cls", "code"], keep_default_na=False)
+        d["kind"] = d.code.map({"RSV": "reservoir", "RSVI": "reservoir", "PNDSF": "fishpond"}).fillna("")
+        d[(d.cls == "H") & d.code.isin(WATER_CODES)].to_parquet(path)
+        places = d[(d.cls == "P") & d.code.str.startswith("PPL") & ~d.code.isin(["PPLQ", "PPLH", "PPLW", "PPLX"])]
+        places[["name", "lat", "lon"]].to_parquet(RAW / "names" / f"places_{code}.parquet")
+    return pd.read_parquet(path)[["name", "lat", "lon", "kind"]]
+
+
+def places(code):
+    geonames(code)
+    return pd.read_parquet(RAW / "names" / f"places_{code}.parquet")
+
+
+def wikidata(code):
+    path = RAW / "names" / f"wd_{code}.parquet"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # reservoirs (Q131681) are not a subclass of lakes everywhere, so both are asked for
+        q = f"""SELECT ?i ?n ?c ?k WHERE {{ VALUES ?k {{ wd:Q23397 wd:Q131681 }} ?i wdt:P31/wdt:P279* ?k;
+              wdt:P17 wd:Q{WIKIDATA_ID[code]}; wdt:P625 ?c; rdfs:label ?n. FILTER(LANG(?n)=?lang)
+              VALUES ?lang {{ "{LANG[code]}" }} }}"""
+        for i in range(5):
+            r = requests.get("https://query.wikidata.org/sparql", params={"query": q}, timeout=90,
+                             headers={**AGENT, "Accept": "text/csv"})
+            if r.ok:
+                break
+            time.sleep(5 * 2 ** i)
+        r.raise_for_status()
+        d = pd.read_csv(io.StringIO(r.text))
+        xy = d.c.str.extract(r"Point\(([-\d.eE]+) ([-\d.eE]+)\)").astype(float)
+        kind = d.k.str.endswith("Q131681").map({True: "reservoir", False: ""})
+        pd.DataFrame(dict(name=d.n, lat=xy[1], lon=xy[0], kind=kind)).dropna().drop_duplicates().to_parquet(path)
+    return pd.read_parquet(path)
+
+
+LANG = {"AT": "de", "BE": "nl", "BG": "bg", "HR": "hr", "CY": "el", "CZ": "cs", "DK": "da", "EE": "et", "FI": "fi",
+        "FR": "fr", "DE": "de", "GR": "el", "HU": "hu", "IE": "en", "IT": "it", "LV": "lv", "LT": "lt", "LU": "fr",
+        "MT": "en", "NL": "nl", "PL": "pl", "PT": "pt", "RO": "ro", "SK": "sk", "SI": "sl", "ES": "es", "SE": "sv"}
+
+
+def osm(code):
+    """Optional: only used where an Overpass extract was saved."""
+    path = RAW / "names" / f"osm_{code}.json"
+    if not path.exists():
+        return pd.DataFrame(columns=["name", "lat", "lon", "kind"])
+    rows = []
+    for e in json.loads(path.read_text("utf-8")):
+        p, t = e.get("center") or e, e["tags"]
+        rows.append((t.get("name:ro") if code == "RO" and "name:ro" in t else t.get("name"), p["lat"], p["lon"],
+                     t.get("water") or t.get("landuse") or ""))
+    return pd.DataFrame(rows, columns=["name", "lat", "lon", "kind"])
+
+
+def _nice(name):
+    name = re.sub(r"\s+", " ", str(name)).strip()
+    # the older cedilla letters are the wrong ones for Romanian
+    return name.translate(str.maketrans("ŞşŢţ", "ȘșȚț"))
+
+
+def attach(lakes, code):
+    """Adds `name`, `near` (closest settlement) and `managed` (reservoir or fishpond: people set the level).
+    The most trusted source with a point on the lake wins; the shortest name breaks ties."""
+    metric = lakes[["hylak_id", "geometry"]].to_crs(3035)
+    metric["geometry"] = metric.buffer(100)
+    names, kinds = {}, {}
+    own = lakes.set_index("hylak_id").lake_name.dropna()
+    for source in (osm, wikidata, geonames):
+        d = source(code)
+        d = d[d.name.fillna("").astype(str).str.len() > 1]
+        if d.empty:
+            continue
+        pts = gpd.GeoDataFrame(d, geometry=gpd.points_from_xy(d.lon.astype(float), d.lat.astype(float)), crs=4326).to_crs(3035)
+        hit = gpd.sjoin(pts, metric, predicate="within")
+        for hid, g in hit.groupby("hylak_id"):
+            names.setdefault(hid, _nice(min(g.name.astype(str), key=len)))
+            for k in g.kind:
+                if k in ("reservoir", "fishpond", "aquaculture", "basin"):
+                    kinds.setdefault(hid, "reservoir" if k in ("reservoir", "basin") else "fishpond")
+    for hid, n in own.items():
+        if n:
+            names.setdefault(hid, _nice(n))
+    out = lakes.copy()
+    out["name"] = out.hylak_id.map(names)
+    out["kind"] = out.hylak_id.map(kinds).fillna("")
+    out.loc[(out.kind == "") & out.lake_type.isin([2, 3]), "kind"] = "reservoir"
+    p = places(code)
+    p = gpd.GeoDataFrame(p, geometry=gpd.points_from_xy(p.lon.astype(float), p.lat.astype(float)), crs=4326).to_crs(3035)
+    near = gpd.sjoin_nearest(metric, p[["name", "geometry"]]).drop_duplicates("hylak_id").set_index("hylak_id").name
+    out["near"] = out.hylak_id.map(near).map(_nice)
+    return out

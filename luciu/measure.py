@@ -1,0 +1,325 @@
+"""Reads the images and measures every lake, one map tile at a time.
+
+Finished tiles are kept in data/cache, so an interrupted run continues where it stopped.
+"""
+import argparse
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from math import ceil, floor
+from threading import Lock
+import time
+
+import numpy as np
+import pandas as pd
+import planetary_computer
+import rasterio
+from rasterio.features import rasterize
+from rasterio.vrt import WarpedVRT
+from rasterio.windows import Window
+from shapely import union_all
+from shapely.geometry import box
+from shapely.strtree import STRtree
+
+from . import config as c
+from .lakes import country_lakes, european_lakes
+from .scenes import find
+from .water import UNKNOWN, WATER, classify, lake_water, reflectance
+
+GDAL = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
+            GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES", GDAL_HTTP_MULTIPLEX="YES", GDAL_HTTP_VERSION="2",
+            GDAL_HTTP_TIMEOUT="60", GDAL_HTTP_CONNECTTIMEOUT="15", GDAL_CACHEMAX=256,
+            VSI_CACHE="TRUE", VSI_CACHE_SIZE="2000000", GDAL_INGESTED_BYTES_AT_OPEN="32768")
+PROCESSES, THREADS = 5, 8
+
+
+def open_image(href, tries=4):
+    for i in range(tries):
+        try:
+            return rasterio.open(planetary_computer.sign(href))
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(2 ** i)
+
+
+# ---------- planning ----------
+
+def search_boxes(lakes, size=3):
+    b = lakes.geometry.bounds
+    cells = set()
+    for r in b.itertuples():
+        for x in range(floor(r.minx / size), floor(r.maxx / size) + 1):
+            for y in range(floor(r.miny / size), floor(r.maxy / size) + 1):
+                cells.add((x, y))
+    return [[x * size, y * size, (x + 1) * size, (y + 1) * size] for x, y in sorted(cells)]
+
+
+def tile_grids(items):
+    def grid(row):
+        with rasterio.Env(**GDAL), open_image(row.swir) as d:
+            return row.tile, dict(epsg=d.crs.to_epsg(), bounds=tuple(d.bounds))
+    with ThreadPoolExecutor(16) as pool:
+        return dict(pool.map(grid, items.drop_duplicates("tile").itertuples()))
+
+
+def assign_tiles(lakes, grids):
+    """Home tile of each lake: the one holding it with most room to spare.
+    Lakes larger than any single tile get every tile they touch."""
+    by_zone = {}
+    for name, g in grids.items():
+        by_zone.setdefault(g["epsg"], []).append(name)
+    best = [(-np.inf, None)] * len(lakes)
+    touch = [[] for _ in range(len(lakes))]
+    for epsg, names in by_zone.items():
+        b = lakes.geometry.to_crs(epsg).bounds.to_numpy()
+        for name in names:
+            l, btm, r, t = grids[name]["bounds"]
+            room = np.minimum.reduce([b[:, 0] - l, b[:, 1] - btm, r - b[:, 2], t - b[:, 3]]) - c.BUFFER
+            w = np.minimum(b[:, 2], r) - np.maximum(b[:, 0], l)
+            h = np.minimum(b[:, 3], t) - np.maximum(b[:, 1], btm)
+            for i in np.flatnonzero((w > 0) & (h > 0)):
+                touch[i].append((w[i] * h[i], name))
+                if room[i] > best[i][0]:
+                    best[i] = (room[i], name)
+    home, tiles = [], []
+    for (room, name), t in zip(best, touch):
+        if room >= 0:
+            home.append(name), tiles.append([name])
+        else:
+            t = [n for _, n in sorted(t, reverse=True)]
+            home.append(t[0] if t else None), tiles.append(t)
+    return home, tiles
+
+
+def choose_looks(lakes, items):
+    """The clearest images per lake and month, among those that show the whole lake."""
+    out = []
+    groups = {k: g for k, g in items.groupby("tile")}
+    for lake in lakes.itertuples():
+        if not lake.home:
+            continue
+        zone = box(*lake.geometry.bounds)
+        if len(lake.tiles) == 1:
+            g = groups[lake.home]
+            g = g[[f.contains(zone) for f in g.geometry]]
+            looks = g[["year", "month", "look", "cloud"]]
+        else:
+            g = pd.concat([groups[t] for t in lake.tiles])
+            rows = []
+            for (y, m, look), k in g.groupby(["year", "month", "look"]):
+                seen = union_all(k.geometry.to_list())
+                if seen.intersection(lake.geometry).area >= 0.98 * lake.geometry.area:
+                    rows.append((y, m, look, k.cloud.mean()))
+            looks = pd.DataFrame(rows, columns=["year", "month", "look", "cloud"])
+        looks = looks.sort_values("cloud").groupby(["year", "month"]).head(c.LOOKS_PER_MONTH)
+        out += [(lake.hylak_id, l.year, l.look) for l in looks.itertuples()]
+    return pd.DataFrame(out, columns=["hylak_id", "year", "look"])
+
+
+# ---------- reading ----------
+
+class Lake:
+    """Pixel grid, masks and running totals of one lake."""
+
+    def __init__(self, hid, shape, others, grid, pixel=c.PIXEL):
+        left, bottom, right, top = shape.buffer(c.BUFFER).bounds
+        gl, _, _, gt = grid["bounds"]
+        p = self.pixel = pixel
+        self.pixel_ha = p * p / 10_000
+        self.x0, self.y1 = gl + floor((left - gl) / p) * p, gt - floor((gt - top) / p) * p
+        self.w, self.h = ceil((right - self.x0) / p), ceil((self.y1 - bottom) / p)
+        self.epsg, self.id = grid["epsg"], hid
+        self.transform = rasterio.Affine(p, 0, self.x0, 0, -p, self.y1)
+        size = (self.h, self.w)
+        self.core = rasterize([shape], size, transform=self.transform).astype(bool)
+        self.zone = rasterize([shape.buffer(c.BUFFER)], size, transform=self.transform).astype(bool)
+        if others:
+            self.zone &= ~rasterize(others, size, transform=self.transform).astype(bool) | self.core
+        n = len(c.YEARS)
+        self.wet, self.clear = np.zeros((n, *size), "uint8"), np.zeros((n, *size), "uint8")
+        self.lock, self.dates = Lock(), []
+
+    def add(self, labels, year, look):
+        seen = labels != UNKNOWN
+        i = c.YEARS.index(year)
+        hidden = 1 - seen[self.zone].mean()
+        area = np.nan
+        if hidden <= c.MAX_UNKNOWN:
+            area = lake_water(labels, self.zone, self.core).sum() * self.pixel_ha
+        with self.lock:
+            self.wet[i] += labels == WATER
+            self.clear[i] += seen
+            self.dates.append((self.id, year, look[:8], round(float(hidden), 4), area))
+
+    def yearly(self):
+        rows, maps = [], []
+        for i, year in enumerate(c.YEARS):
+            clear, wet = self.clear[i], self.wet[i]
+            m = np.where(2 * wet.astype("uint16") >= np.maximum(clear, 1), WATER, 0).astype("uint8")
+            m[clear == 0] = UNKNOWN
+            lake = lake_water(m, self.zone, self.core)
+            unknown = float((clear[self.zone] == 0).mean())
+            rows.append((self.id, year, lake.sum() * self.pixel_ha, float(np.median(clear[self.zone])), round(unknown, 4)))
+            maps.append(lake)
+        return rows, np.array(maps)
+
+
+def _window(band, lake, scale):
+    """Lake-sized read, with blank pixels where the lake runs off the image."""
+    col = (lake.x0 - band.bounds.left) / c.PIXEL
+    row = (band.bounds.top - lake.y1) / c.PIXEL
+    n_col, n_row = round(band.width / scale), round(band.height / scale)
+    c0, r0 = max(round(col), 0), max(round(row), 0)
+    c1, r1 = min(round(col) + lake.w, n_col), min(round(row) + lake.h, n_row)
+    out = np.zeros((lake.h, lake.w), band.dtypes[0])
+    if c1 > c0 and r1 > r0:
+        win = Window(c0 * scale, r0 * scale, (c1 - c0) * scale, (r1 - r0) * scale)
+        part = band.read(1, window=win, out_shape=(r1 - r0, c1 - c0))
+        out[r0 - round(row):r1 - round(row), c0 - round(col):c1 - round(col)] = part
+    return out
+
+
+def _warped(band, lake):
+    with WarpedVRT(band, crs=f"EPSG:{lake.epsg}", transform=lake.transform, width=lake.w, height=lake.h, nodata=0) as v:
+        return v.read(1)
+
+
+def read_labels(item, lakes, tries=3):
+    for attempt in range(tries):
+        try:
+            with rasterio.Env(**GDAL), open_image(item.scl) as scl, open_image(item.swir) as swir, \
+                    open_image(item.green) as green:
+                for lake in lakes:
+                    if scl.crs.to_epsg() == lake.epsg:
+                        s, w, g = _window(scl, lake, 1), _window(swir, lake, 1), _window(green, lake, 2)
+                    else:
+                        s, w, g = _warped(scl, lake), _warped(swir, lake), _warped(green, lake)
+                    s = np.where((w == 0) | (g == 0), 0, s)
+                    yield lake, classify(reflectance(g, item.baseline), reflectance(w, item.baseline), s)
+            return
+        except rasterio.errors.RasterioError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def _process_item(item, jobs):
+    """jobs: list of (lake, year, look). Reads may be retried, so results are added only once complete."""
+    done = list(read_labels(item, [j[0] for j in jobs]))
+    for (lake, labels), (_, year, look) in zip(done[-len(jobs):], jobs):
+        lake.add(labels, year, look)
+
+
+def _process_mosaic(lake, year, look, items):
+    full = np.full((lake.h, lake.w), UNKNOWN, "uint8")
+    for item in items:
+        *_, (_, labels) = read_labels(item, [lake])
+        full = np.where(full == UNKNOWN, labels, full)
+    lake.add(full, year, look)
+
+
+def measure_tile(tag, tile, lakes, looks, items, grid, neighbours):
+    folder = c.CACHE / tag
+    target = folder / f"{tile}.parquet"
+    if target.exists():
+        return tile, 0, 0
+    folder.mkdir(parents=True, exist_ok=True)
+    local = lakes.to_crs(grid["epsg"])
+    near = neighbours.to_crs(grid["epsg"])
+    tree = STRtree(near.geometry.values)
+    objs = {}
+    for r in local.itertuples():
+        idx = tree.query(r.geometry.buffer(c.BUFFER))
+        others = [near.geometry.iloc[i] for i in idx if near.hylak_id.iloc[i] != r.hylak_id]
+        objs[r.hylak_id] = Lake(r.hylak_id, r.geometry, others, grid)
+    single = set(lakes[lakes.tiles.map(len) == 1].hylak_id)
+    by_look = {k: list(g.itertuples()) for k, g in items.groupby("look")}
+    home_item = {i.look: i for i in items[items.tile == tile].itertuples()}
+    calls = []
+    for look, g in looks[looks.hylak_id.isin(single)].groupby("look"):
+        calls.append((_process_item, home_item[look], [(objs[r.hylak_id], r.year, look) for r in g.itertuples()]))
+    for r in looks[~looks.hylak_id.isin(single)].itertuples():
+        wanted = set(lakes.set_index("hylak_id").tiles[r.hylak_id])
+        calls.append((_process_mosaic, objs[r.hylak_id], r.year, r.look, [i for i in by_look[r.look] if i.tile in wanted]))
+    failed = 0
+    with ThreadPoolExecutor(THREADS) as pool:
+        for f in as_completed([pool.submit(*k) for k in calls]):
+            try:
+                f.result()
+            except Exception as e:
+                failed += 1
+                print(f"  {tile}: skipped one image ({type(e).__name__}: {str(e)[:90]})", flush=True)
+    if calls and failed > 0.1 * len(calls):
+        raise RuntimeError(f"{tile}: {failed} of {len(calls)} images failed")
+    rows, dates, maps = [], [], {}
+    for hid, o in objs.items():
+        r, m = o.yearly()
+        rows += r
+        dates += o.dates
+        maps[f"m{hid}"] = np.packbits(m)
+        maps[f"g{hid}"] = np.array([*m.shape, o.epsg, o.x0, o.y1], float)
+    np.savez_compressed(folder / f"{tile}.npz", **maps)
+    pd.DataFrame(dates, columns=["hylak_id", "year", "date", "hidden", "area_ha"]).to_parquet(folder / f"{tile}.dates.parquet")
+    pd.DataFrame(rows, columns=["hylak_id", "year", "area_ha", "clear_looks", "unknown"]).to_parquet(target)
+    return tile, len(calls), failed
+
+
+def run(tag, lakes, limit_tiles=None):
+    t0 = time.time()
+    folder = c.CACHE / tag
+    folder.mkdir(parents=True, exist_ok=True)
+    plan = folder / "items.pkl"
+    if plan.exists():
+        items = pd.read_pickle(plan)
+    else:
+        items = find(search_boxes(lakes), c.YEARS, c.MONTHS)
+        items.to_pickle(plan)
+    grid_file = folder / "grids.pkl"
+    if grid_file.exists():
+        grids = pd.read_pickle(grid_file)
+    else:
+        grids = tile_grids(items)
+        pd.to_pickle(grids, grid_file)
+    lakes = lakes.copy()
+    lakes["home"], lakes["tiles"] = assign_tiles(lakes, grids)
+    looks = choose_looks(lakes, items)
+    print(f"{tag}: {len(lakes)} lakes, {len(items)} images listed, {len(looks)} lake looks, "
+          f"{lakes.home.nunique()} tiles, planned in {time.time() - t0:.0f}s", flush=True)
+    everything = european_lakes()
+    jobs = []
+    for tile, g in lakes.groupby("home"):
+        used = {t for ts in g.tiles for t in ts}
+        wanted = looks[looks.hylak_id.isin(g.hylak_id)]
+        it = items[items.tile.isin(used) & items.look.isin(wanted.look)].drop(columns=["geometry", "visual"])
+        l, b, r, t = g.total_bounds
+        jobs.append((tag, tile, g, wanted, it, grids[tile], everything.cx[l - .05:r + .05, b - .05:t + .05]))
+    jobs.sort(key=lambda j: -len(j[3]))
+    jobs = jobs[:limit_tiles]
+    bad = []
+    with ProcessPoolExecutor(PROCESSES) as pool:
+        futures = {pool.submit(measure_tile, *j): j[1] for j in jobs}
+        for n, f in enumerate(as_completed(futures), 1):
+            try:
+                tile, calls, failed = f.result()
+                print(f"[{n}/{len(jobs)}] {tile} {calls} images, {failed} failed, {time.time() - t0:.0f}s", flush=True)
+            except Exception as e:
+                bad.append(futures[f])
+                print(f"[{n}/{len(jobs)}] {futures[f]} FAILED {e}", flush=True)
+    print(f"done in {time.time() - t0:.0f}s, {len(bad)} tiles failed {bad}", flush=True)
+    return bad
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("country", help="two-letter EU code, e.g. RO")
+    p.add_argument("--min-km2", type=float, default=0.1)
+    p.add_argument("--ids", help="comma separated HydroLAKES ids, for a quick trial")
+    p.add_argument("--tag")
+    a = p.parse_args()
+    lakes = country_lakes(a.country, a.min_km2)
+    if a.ids:
+        lakes = lakes[lakes.hylak_id.isin([int(i) for i in a.ids.split(",")])].reset_index(drop=True)
+    raise SystemExit(bool(run(a.tag or a.country, lakes)))
+
+
+if __name__ == "__main__":
+    main()

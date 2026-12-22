@@ -1,0 +1,59 @@
+"""Finding Sentinel-2 images on the Planetary Computer (free, no account)."""
+from calendar import monthrange
+from concurrent.futures import ThreadPoolExecutor
+import time
+
+import pandas as pd
+import requests
+from shapely.geometry import shape
+
+from .config import MAX_TILE_CLOUD
+
+API = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
+FIELDS = ["id", "geometry", "links", "assets.B03.href", "assets.B11.href", "assets.SCL.href", "assets.visual.href",
+          "properties.datetime", "properties.eo:cloud_cover", "properties.s2:mgrs_tile",
+          "properties.s2:processing_baseline", "properties.proj:epsg", "properties.proj:code"]
+
+
+def _post(session, body, tries=6):
+    for i in range(tries):
+        try:
+            r = session.post(API, json=body, timeout=60)
+            if r.ok:
+                return r.json()
+        except requests.RequestException:
+            pass
+        time.sleep(2 ** i)
+    raise RuntimeError(f"image search failed for {body['datetime']}")
+
+
+def _month(box, year, month):
+    body = {"collections": ["sentinel-2-l2a"], "bbox": box, "limit": 500,
+            "datetime": f"{year}-{month:02d}-01T00:00:00Z/{year}-{month:02d}-{monthrange(year, month)[1]}T23:59:59Z",
+            "query": {"eo:cloud_cover": {"lt": MAX_TILE_CLOUD}},
+            "fields": {"include": FIELDS}}
+    rows = []
+    with requests.Session() as s:
+        while body:
+            page = _post(s, body)
+            for f in page["features"]:
+                p, a = f["properties"], f["assets"]
+                rows.append(dict(id=f["id"], time=p["datetime"], year=year, month=month,
+                                 cloud=p["eo:cloud_cover"], tile=p["s2:mgrs_tile"],
+                                 baseline=p["s2:processing_baseline"],
+                                 green=a["B03"]["href"], swir=a["B11"]["href"], scl=a["SCL"]["href"],
+                                 visual=a["visual"]["href"], geometry=shape(f["geometry"])))
+            nxt = [l for l in page.get("links", []) if l["rel"] == "next"]
+            body = {**body, **nxt[0]["body"]} if nxt else None
+    return rows
+
+
+def find(boxes, years, months, workers=8):
+    """All usable images over the boxes; one row per image, newest processing wins."""
+    jobs = [(b, y, m) for b in boxes for y in years for m in months]
+    with ThreadPoolExecutor(workers) as pool:
+        rows = [r for part in pool.map(lambda j: _month(*j), jobs) for r in part]
+    df = pd.DataFrame(rows)
+    df["look"] = df.id.str.split("_").str[2]  # shared by all tiles of one satellite pass
+    df = df.sort_values("baseline").drop_duplicates(["tile", "look"], keep="last")
+    return df.reset_index(drop=True)

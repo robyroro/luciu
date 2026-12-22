@@ -45,20 +45,26 @@ def wikidata(code):
     path = RAW / "names" / f"wd_{code}.parquet"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        # reservoirs (Q131681) are not a subclass of lakes everywhere, so both are asked for
-        q = f"""SELECT ?i ?n ?c ?k WHERE {{ VALUES ?k {{ wd:Q23397 wd:Q131681 }} ?i wdt:P31/wdt:P279* ?k;
-              wdt:P17 wd:Q{WIKIDATA_ID[code]}; wdt:P625 ?c; rdfs:label ?n. FILTER(LANG(?n)=?lang)
-              VALUES ?lang {{ "{LANG[code]}" }} }}"""
-        for i in range(5):
-            r = requests.get("https://query.wikidata.org/sparql", params={"query": q}, timeout=90,
-                             headers={**AGENT, "Accept": "text/csv"})
-            if r.ok:
-                break
-            time.sleep(5 * 2 ** i)
-        else:
-            print(f"Wikidata did not answer for {code}; its names are left out this time")
-            return pd.DataFrame(columns=["name", "lat", "lon", "kind"])
-        d = pd.read_csv(io.StringIO(r.text))
+        # reservoirs (Q131681) are not a subclass of lakes everywhere, so both are asked for, one at a time:
+        # the service gives up on a single big question for the larger countries
+        parts = []
+        for what in ("Q23397", "Q131681"):
+            q = f"""SELECT ?i ?n ?c ?k WHERE {{ BIND(wd:{what} AS ?k) ?i wdt:P17 wd:Q{WIKIDATA_ID[code]}; wdt:P31/wdt:P279* wd:{what};
+                  wdt:P625 ?c; rdfs:label ?n. FILTER(LANG(?n)="{LANG[code]}") }}"""
+            for i in range(5):
+                try:
+                    r = requests.get("https://query.wikidata.org/sparql", params={"query": q}, timeout=90,
+                                     headers={**AGENT, "Accept": "text/csv"})
+                    if r.ok and "Exception" not in r.text[-3000:]:
+                        parts.append(r.text)
+                        break
+                except requests.RequestException:
+                    pass
+                time.sleep(5 * 2 ** i)
+            else:
+                print(f"Wikidata did not answer for {code}; its names are left out this time")
+                return pd.DataFrame(columns=["name", "lat", "lon", "kind"])
+        d = pd.concat(pd.read_csv(io.StringIO(t)) for t in parts)
         xy = d.c.str.extract(r"Point\(([-\d.eE]+) ([-\d.eE]+)\)").astype(float)
         kind = d.k.str.endswith("Q131681").map({True: "reservoir", False: ""})
         pd.DataFrame(dict(name=d.n, lat=xy[1], lon=xy[0], kind=kind)).dropna().drop_duplicates().to_parquet(path)
@@ -151,7 +157,7 @@ def attach(lakes, code):
     for hid, n in own.items():
         if n:
             names.setdefault(hid, _nice(n))
-    names.update({k: v for k, v in FIXED.items() if k in own.index})
+    names.update({k: v for k, v in FIXED.items() if k in set(lakes.hylak_id)})
     # same name with and without accents: keep the properly written one
     for hid, n in names.items():
         same = [m for m in seen.get(hid, []) if _bare(m) == _bare(n)] or [n]

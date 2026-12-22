@@ -106,10 +106,10 @@ function ringsPicture(lake) {
   const s = svg('svg', { viewBox: `0 0 1000 ${Math.min(1400, h * k).toFixed(0)}`, class: 'rings', role: 'img', 'aria-label': t().rings });
   const path = (g) => polys(g).map((p) => p.map((r) => `M${r.map(([x, y]) => `${((x - x0 + pad) * k).toFixed(1)} ${((top + pad - mercY(y)) * k).toFixed(1)}`).join('L')}Z`).join('')).join('');
   const d = lake.rings.map(path);
-  const fill = s.appendChild(svg('path', { fill: '#1f6f9f', 'fill-opacity': '.3', 'fill-rule': 'evenodd' }));
-  d.forEach((p, i) => { if (p) s.append(svg('path', { d: p, fill: 'none', stroke: '#12303a', 'stroke-width': i === 0 ? 1.8 : 0.8, 'stroke-opacity': i === 0 ? 1 : 0.45 })); });
-  const now = s.appendChild(svg('path', { fill: 'none', stroke: '#c2255c', 'stroke-width': 2.2 }));
-  return { s, set: (i) => { fill.setAttribute('d', d[i] || ''); now.setAttribute('d', d[i] || ''); } };
+  const fill = s.appendChild(svg('path', { fill: '#1f6f9f', 'fill-opacity': '.45', 'fill-rule': 'evenodd' }));
+  d.forEach((p, i) => { if (p) s.append(svg('path', { d: p, fill: 'none', stroke: '#12303a', 'stroke-width': 0.8, 'stroke-opacity': 0.4 })); });
+  const first = d.find(Boolean); if (first) s.append(svg('path', { d: first, fill: 'none', stroke: '#c2255c', 'stroke-width': 2.2 }));
+  return { s, set: (i) => { fill.setAttribute('d', d[i] || ''); } };
 }
 
 function chart(l, pick) {

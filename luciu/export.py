@@ -66,10 +66,10 @@ def _start(tag):
 
 
 def _lake_file(job):
-    hid, box, pics, usual, past, folder = job
+    hid, box, pics, usual, past, detail, folder = job
     m, *place = _maps.get(hid)
     side = 100 * usual ** 0.5
-    tolerance = min(max(side / 60, 10), 150)
+    tolerance = min(max(side / detail, 10), 150)
     # a shoreline that hardly moved is stored once; later summers point back to it by position
     rings, kept = [], []
     for i, k in enumerate(m):
@@ -100,7 +100,7 @@ def history():
 def record_low(series, recent=5):
     """Year of the lowest area since 1985, if it falls in the last summers and beats the earlier ones by 5%."""
     old, new = [v for v in series[:-11] if v is not None], [v for v in series[-recent:] if v is not None]
-    if len(old) < 20 or not new or min(new) > 0.95 * min(v for v in series[:-recent] if v is not None):
+    if len(old) < 20 or not new or min(new) >= 0.95 * min(v for v in series[:-recent] if v is not None):
         return None
     return 2026 - recent + 1 + [v if v is not None else np.inf for v in series[-recent:]].index(min(new))
 
@@ -131,7 +131,7 @@ def export(code, tag, min_km2):
             ma=num(r.min_date_ha), dry=list(map(int, r.dry_years)), g=num(r.green_share, 2),
             rec=record_low(past[r.hylak_id]) if r.hylak_id in past else None))
         jobs.append((r.hylak_id, [round(v, 4) for v in r.geometry.bounds],
-                     [pictures.get(r.hylak_id, {}).get(y) for y in c.YEARS], r.usual, past.get(r.hylak_id), shapes))
+                     [pictures.get(r.hylak_id, {}).get(y) for y in c.YEARS], r.usual, past.get(r.hylak_id), 120 if min_km2 < 1 else 60, shapes))
     with ProcessPoolExecutor(6, initializer=_start, initargs=(tag,)) as pool:
         list(pool.map(_lake_file, jobs, chunksize=8))
     (c.CACHE / "web").mkdir(exist_ok=True)

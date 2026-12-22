@@ -6,6 +6,7 @@ def test_record_low_needs_to_beat_the_past():
     past = [50.0] * 31
     assert record_low(past + [50] * 9 + [10, 40]) == 2025
     assert record_low([50.0] * 30 + [5.0] + [50] * 9 + [10, 40]) is None
+    assert record_low([50.0] * 24 + [0.0] + [50.0] * 6 + [50] * 6 + [0, 0, 0, 0, 40]) is None  # dry before as well
     assert record_low([None] * 31 + [50] * 9 + [10, 40]) is None
 
 

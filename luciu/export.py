@@ -131,7 +131,7 @@ def export(code, tag, min_km2):
             ma=num(r.min_date_ha), dry=list(map(int, r.dry_years)), g=num(r.green_share, 2),
             rec=record_low(past[r.hylak_id]) if r.hylak_id in past else None))
         jobs.append((r.hylak_id, [round(v, 4) for v in r.geometry.bounds],
-                     [pictures.get(r.hylak_id, {}).get(y) for y in c.YEARS], r.usual, past.get(r.hylak_id), 120 if min_km2 < 1 else 60, shapes))
+                     [pictures.get(r.hylak_id, {}).get(y) for y in c.YEARS], r.usual, past.get(r.hylak_id), 120 if min_km2 < 1 or r.verdict in ("shrinking", "growing") else 60, shapes))
     with ProcessPoolExecutor(6, initializer=_start, initargs=(tag,)) as pool:
         list(pool.map(_lake_file, jobs, chunksize=8))
     (c.CACHE / "web").mkdir(exist_ok=True)

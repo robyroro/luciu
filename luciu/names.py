@@ -119,6 +119,30 @@ def dammed(lakes, code):
     return found, ponds
 
 
+# Bulgarian: the official 2009 system. Greek: ELOT 743, simplified.
+BULGARIAN = dict(zip("абвгдезийклмнопрстуфхъью", "abvgdeziyklmnoprstufhayu"), ж="zh", ц="ts", ч="ch", ш="sh", щ="sht", я="ya")
+BULGARIAN["ю"], BULGARIAN["ь"] = "yu", "y"
+GREEK = dict(zip("αβγδεζηικλμνξοπρσςτυφω", "avgdeziiklmnxoprsstyfo"), θ="th", χ="ch", ψ="ps")
+GREEK_PAIRS = {"ου": "ou", "αυ": "av", "ευ": "ev", "γγ": "ng", "γκ": "gk", "μπ": "b"}
+
+
+def latin(name):
+    """Greek and Cyrillic names in Latin letters; other names stay as they are."""
+    if not any("\u0370" <= ch <= "\u04ff" or "\u1f00" <= ch <= "\u1fff" for ch in name):
+        return name
+    words = []
+    for word in name.split():
+        w = unicodedata.normalize("NFC", word.lower().replace("й", "\0"))
+        w = "".join(ch for ch in unicodedata.normalize("NFD", w) if not unicodedata.combining(ch)).replace("\0", "й")
+        out, i = "", 0
+        while i < len(w):
+            pair = GREEK_PAIRS.get(w[i:i + 2])
+            out += pair or BULGARIAN.get(w[i]) or GREEK.get(w[i]) or w[i]
+            i += 2 if pair else 1
+        words.append(out[:1].upper() + out[1:] if word[:1].isupper() else out)
+    return " ".join(words)
+
+
 def _nice(name):
     name = re.sub(r"\s+", " ", str(name)).strip()
     # the older cedilla letters are the wrong ones for Romanian
@@ -162,6 +186,7 @@ def attach(lakes, code):
     for hid, n in names.items():
         same = [m for m in seen.get(hid, []) if _bare(m) == _bare(n)] or [n]
         best = max(same, key=lambda m: sum(ord(ch) > 127 for ch in m))
+        best = latin(best)
         names[hid] = best[0].upper() + best[1:]
     out = lakes.copy()
     out["name"] = out.hylak_id.map(names)

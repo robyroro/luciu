@@ -1,6 +1,7 @@
 """Computes every number and chart used in the report (web/raport.html), straight from the results."""
 import html
 import json
+from pathlib import Path
 from string import Template
 
 import numpy as np
@@ -205,10 +206,22 @@ def country_table(eu):
     g = eu.groupby("country")
     t = pd.DataFrame(dict(n=g.size(), down=g.verdict.apply(lambda v: (v == "shrinking").sum()),
                           up=g.verdict.apply(lambda v: (v == "growing").sum()),
+                          same=g.verdict.apply(lambda v: (v == "stable").sum()), unclear=g.verdict.apply(lambda v: (v == "uncertain").sum()),
                           first=g.mean_2016_2018_ha.sum(), last=g.mean_2024_2026_ha.sum()))
     t["share"] = 100 * t.down / t.n
     t["net"] = 100 * (t["last"] / t["first"] - 1)
     return t
+
+
+def calm_lakes():
+    """How much do 25 Finnish lakes, picked by place, wander from summer to summer?"""
+    ids = [int(i) for i in (c.CACHE / "fi.txt").read_text().replace(",", " ").split()]
+    d = load("EU")
+    d = d[d.hylak_id.isin(ids)]
+    a = d[[f"ha_{y}" for y in c.YEARS]]
+    off = 100 * a.sub(a.median(axis=1), axis=0).abs().div(a.median(axis=1), axis=0)
+    return dict(n=len(d), typical=float(np.nanmedian(off)), p90=float(np.nanpercentile(off, 90)), jumpy=int((off.max(axis=1) > 10).sum()),
+                verdicts=d.verdict.value_counts().to_dict())
 
 
 def facts():
@@ -228,6 +241,7 @@ def facts():
     if (WEB / "data" / "EU.csv").exists():
         eu = load("EU")
         t = country_table(eu)
+        out["calm"] = calm_lakes()
         out["eu"] = dict(n=len(eu), verdicts=eu.verdict.value_counts().to_dict(), dry=dry_count(eu),
                          countries=t.round(1).to_dict("index"))
     return out
@@ -250,6 +264,7 @@ def eu_part(e, eu):
     t = pd.DataFrame(e["countries"]).T.astype(float)
     big = t[t.n >= 20].sort_values("share", ascending=False)
     v = [(name, e["verdicts"].get(k, 0), color) for name, k, color in CLASSES]
+    dammed = int((eu[eu.verdict == "shrinking"].nlargest(14, "loss").managed_as == "reservoir").sum())
     rows = "".join(f"<tr><td>{COUNTRY[k]}</td><td>{ro(r.n)}</td><td>{ro(r.down)}</td><td>{ro(r.up)}</td><td>{'+' if r.net > 0 else ''}{ro(r.net, 1)}%</td></tr>"
                    for k, r in t.sort_values("n", ascending=False).iterrows())
     return f"""<h2>Uniunea Europeană</h2>
@@ -257,8 +272,9 @@ def eu_part(e, eu):
 <figure>{parts(v, "Verdictul pentru lacurile din UE")}<figcaption>{key(v)}</figcaption></figure>
 <h3>Unde scad cele mai multe</h3>
 <figure>{bars([(COUNTRY[k], r.share, f"{ro(r.down)} din {ro(r.n)}") for k, r in big.iterrows()], "Procentul lacurilor în scădere, pe țări")}<figcaption>Procentul lacurilor cu scădere clară, în țările cu cel puțin 20 de lacuri măsurate.</figcaption></figure>
+<p>Scăderile nu apar peste tot. În Danemarca, {ro(t.same.DK)} din {ro(t.n.DK)} lacuri sunt stabile, iar în Germania {ro(t.same.DE)} din {ro(t.n.DE)}. În Spania, {ro(t.unclear.ES)} din {ro(t.n.ES)} sunt „neclare”: majoritatea sunt lacuri de acumulare, care urcă și coboară mult de la un an la altul. Acolo o listă scurtă de scăderi nu înseamnă că apa e la adăpost.</p>
 <h3>Cele mai mari pierderi din UE</h3>
-<figure>{losses(eu, 14, True)}<figcaption>Hectare pierdute: media verilor 2024–2026 față de media verilor 2016–2018. Multe sunt lacuri de acumulare, unde nivelul depinde și de cât se consumă.</figcaption></figure>
+<figure>{losses(eu, 14, True)}<figcaption>Hectare pierdute: media verilor 2024–2026 față de media verilor 2016–2018. {dammed} din cele 14 au un baraj cunoscut, deci nivelul poate depinde și de cât se consumă.</figcaption></figure>
 <h3>Pe țări</h3>
 <div class="scroll"><table><thead><tr><th>Țara</th><th>Lacuri</th><th>În scădere</th><th>În creștere</th><th>Suprafața totală</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="note">Suprafața totală: ultimele trei veri față de primele trei.</p>"""
@@ -278,6 +294,8 @@ def build():
     eu = load("EU") if "eu" in f else None
     nuntasi = d.set_index("hylak_id").loc[171404]
     assert str(nuntasi.smallest_on).startswith("20200929")
+    calm = f.get("calm") or dict(n=0, typical=0, p90=0, jumpy=0)
+    calm_note = "Niciunul nu s-a abătut cu peste 10%." if not calm["jumpy"] else f"{'Un lac s-a abătut' if calm['jumpy'] == 1 else str(calm['jumpy']) + ' lacuri s-au abătut'} cu peste 10% într-o vară."
     summary = [
         f"Din {lakes_de(f['ro_n'])} măsurate în România, <strong>la {ro(down)} suprafața de apă a scăzut clar</strong>. La {ro(v['growing'])} a crescut.",
         f"{ro(f['dry'])} au secat aproape complet în cel puțin o vară.",
@@ -302,7 +320,7 @@ def build():
         eu_section=eu_part(f["eu"], eu) if eu is not None else "", eu_csv=', <a href="data/EU.csv" download>UE (CSV)</a>' if eu is not None else "",
         scatter=scatter(pairs.s2.to_numpy(), pairs.ls.to_numpy(), "Sentinel-2 față de Landsat"),
         checks=f"""<p><strong>Alt satelit.</strong> Am ales la întâmplare 150 de lacuri din România și le-am măsurat din nou cu Landsat, alt satelit și alt mod de a recunoaște norii. Pe 60 le-am folosit ca să reglăm metoda. Cifrele de aici vin doar de la celelalte {ro(k['lakes'])}. La lacurile de peste 10 hectare, diferența tipică este de {ro(k['median_diff'], 1)}% din suprafața lacului, iar la nouă din zece măsurători e sub {ro(k['p90_diff'])}%. Dintre lacurile cu o schimbare de cel puțin 5%, {ro(k['same_sign'])} din {ro(k['clear'])} merg în aceeași direcție la ambii sateliți.</p>
-<p><strong>Lacuri care n&#8288;-&#8288;ar trebui să se schimbe.</strong> Am măsurat 25 de lacuri din Finlanda. Cele mai multe variază de la o vară la alta cu 1–3%, deci pragul nostru de 5% e peste zgomotul obișnuit. Două lacuri cu multă vegetație au variat cu peste 10%.</p>
+<p><strong>Lacuri care n&#8288;-&#8288;ar trebui să se schimbe.</strong> Ne-am uitat la {ro(calm['n'])} de lacuri alese dintr&#8288;-&#8288;o zonă din Finlanda. Abaterea tipică a unei veri e de {ro(calm['typical'], 1)}%, iar nouă din zece sunt sub {ro(calm['p90'], 1)}%. {calm_note}</p>
 <p><strong>O secare cunoscută.</strong> Lacul Nuntași a secat la sfârșitul verii 2020. În datele noastre avea {ro(nuntasi.smallest_ha)} hectare pe 29 septembrie 2020, din circa {ro(nuntasi.usual_ha, -1)}. Harta verii tipice arată {ro(nuntasi.ha_2020)}, pentru că la începutul verii lacul era încă aproape plin. De aceea păstrăm și cea mai mică suprafață văzută într&#8288;-&#8288;o singură zi.</p>
 <p><strong>Verificare cu ochiul.</strong> Am suprapus contururile peste imagini la 22 de lacuri. Așa am găsit un lac foarte închis la culoare măsurat greșit și am corectat metoda. Nu am desenat contururi de mână, deci nu avem o eroare calculată față de teren.</p>
 <p>Voiam să comparăm și cu harta globală a apei făcută de Comisia Europeană (JRC), dar serverul ei nu era disponibil.</p>""",
@@ -310,7 +328,7 @@ def build():
 <p>In the plain between Buzău and Brăila, the {s['of']} lakes over 50 ha together held less water in {min(last4)}–{max(last4)} than in any other year with enough images since 1985. A three-year rainfall balance does not explain this well, so the cause stays open.</p>"""
         + (f"<p>Across the EU we measured {f['eu']['n']:,} lakes over 1 km²: {f['eu']['verdicts']['shrinking']:,} are shrinking and {f['eu']['verdicts']['growing']:,} are growing.</p>" if eu is not None else "")
         + "<p>The data show change in area, not its cause, and say nothing about depth. The interactive map is available in English.</p>")
-    page = Template((c.ROOT / "luciu" / "raport.tmpl.html").read_text("utf-8")).substitute(values)
+    page = Template(Path(__file__).with_name("raport.tmpl.html").read_text("utf-8")).substitute(values)
     (WEB / "raport.html").write_text(page, "utf-8")
     print(json.dumps(f, indent=1, ensure_ascii=False))
 

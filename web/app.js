@@ -68,7 +68,7 @@ function drawOverview() {
   $('headline').textContent = k.headline(by('shrinking'), rows.length, state.area === 'EU');
   $('lead').textContent = k.lead(rows.length, by('growing'), dry, k.size[state.area], rows.filter((l) => l.v === 'shrinking' && l.g > 0.6).length);
   $('q').placeholder = k.search; $('q').value = state.q;
-  $('kinds').replaceChildren(...['all', 'shrinking', 'growing', 'stable', 'uncertain', 'dry', ...(rows.some((l) => l.rec) ? ['rec'] : [])].map((v) => {
+  $('kinds').replaceChildren(...['all', 'shrinking', 'growing', 'stable', 'uncertain', 'dry', ...(state.area === 'RO' ? ['rec'] : [])].map((v) => {
     const b = el('button', { type: 'button', onclick: () => { state.show = v; state.limit = 100; drawOverview(); } });
     b.setAttribute('aria-pressed', state.show === v);
     if (v !== 'all') b.append(el('span', { className: `dot ${v}` }));
@@ -318,7 +318,7 @@ function words() {
 async function route() {
   const [area, id] = location.hash.slice(1).split('/');
   const next = area === 'EU' ? 'EU' : 'RO'; const moved = next !== state.area || !data[next];
-  if (next !== state.area) { state.country = ''; state.limit = 100; }
+  if (next !== state.area) { state.country = ''; state.limit = 100; if (state.show === 'rec') state.show = 'shrinking'; } // only Romania is measured back to 1985
   state.area = next;
   for (const b of document.querySelectorAll('[data-area]')) b.setAttribute('aria-pressed', b.dataset.area === state.area);
   try { await load(state.area); } catch { $('headline').textContent = t().loadFail; return; }

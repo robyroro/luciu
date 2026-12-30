@@ -18,6 +18,16 @@ Apoi deschide http://localhost:8765. Fundalul hărții și fotografiile din sate
 
 Pentru o adresă publică, urcă proiectul pe GitHub și alege *Settings → Pages → Source: GitHub Actions*. Restul e deja pregătit în `.github/workflows/pages.yml`.
 
+## Măsoară alt lac, oriunde în lume
+
+```
+pip install luciu
+luciu lac.geojson                              # conturul unui lac
+luciu --box 27.28 45.24 27.40 45.33 --csv suprafete.csv   # sau o casetă: vest, sud, est, nord
+```
+
+Primești suprafața de apă din fiecare vară și tendința. Pentru Balta Albă durează cam o jumătate de minut. Pentru emisfera sudică folosește `--months 1-3`.
+
 ## Cum refaci măsurătorile
 
 Python 3.11 sau mai nou, circa 10 GB liberi și o conexiune bună. România durează vreo jumătate de oră, UE câteva ore. Nu e nevoie de niciun cont.
@@ -52,6 +62,7 @@ O rulare oprită continuă de unde a rămas.
 | `luciu/explain.py` | ce a rămas în locul apei |
 | `luciu/check_landsat.py` | verificare independentă și istoric din 1985 |
 | `luciu/rain.py` | ploaie și evaporare |
+| `luciu/anywhere.py` | comanda `luciu`, pentru orice lac |
 | `luciu/export.py`, `report.py` | fișierele hărții și raportul |
 | `web/` | harta, fără pas de compilare |
 
@@ -63,7 +74,7 @@ Datele arată că suprafața apei s-a schimbat, nu de ce. Nu măsurăm adâncime
 
 ## English
 
-Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. Serve the `web` folder to see the interactive map (Romanian and English). The tables are in `web/data`. The numbers show change in open water, not its cause.
+Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. To measure any other lake in the world: `pip install luciu`, then `luciu lake.geojson` ([details](docs/pypi.md)). Serve the `web` folder to see the interactive map (Romanian and English). The tables are in `web/data`. The numbers show change in open water, not its cause.
 
 ## Surse și licențe
 

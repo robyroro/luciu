@@ -1,6 +1,9 @@
+import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+# the project folder; for an installed package, the folder it is run from
+_HERE = Path(__file__).resolve().parent.parent
+ROOT = Path(os.environ.get("LUCIU_HOME") or (_HERE if (_HERE / "web").exists() else Path.cwd()))
 RAW = ROOT / "data" / "raw"
 CACHE = ROOT / "data" / "cache"
 OUT = ROOT / "data"

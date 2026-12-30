@@ -19,9 +19,12 @@ def load(tag):
     return yearly, dates
 
 
-def analyse(lakes, yearly, dates):
+STATS = ["hylak_id", "years", "usual", "first", "last", "lowest", "lowest_year", "dry_years", "change", "low", "high", "p"]
+
+
+def analyse(lakes, yearly, dates, years=c.YEARS):
     ok = yearly[(yearly.clear_looks >= MIN_LOOKS) & (yearly.unknown <= MAX_YEAR_UNKNOWN)]
-    table = ok.pivot(index="hylak_id", columns="year", values="area_ha").reindex(columns=list(c.YEARS))
+    table = ok.pivot(index="hylak_id", columns="year", values="area_ha").reindex(columns=list(years))
     rows = []
     for hid, r in table.iterrows():
         s = r.dropna()
@@ -33,9 +36,9 @@ def analyse(lakes, yearly, dates):
         rows.append(dict(hylak_id=hid, years=len(s), usual=usual, first=s.iloc[:3].mean(), last=s.iloc[-3:].mean(),
                          lowest=s.min(), lowest_year=int(s.idxmin()),
                          dry_years=[int(y) for y in s.index[s < DRY_SHARE * usual]] if usual > 0 else [], **t))
-    out = pd.DataFrame(rows)
+    out = pd.DataFrame(rows, columns=STATS)
     # places that never hold open water in summer are reed beds, old outlines or fields
-    out["valid"] = out.p.notna() & (out.usual >= 1) if "p" in out else False
+    out["valid"] = out.p.notna() & (out.usual >= 1)
     v = out.valid
     out.loc[v, "q"] = benjamini_hochberg(out.loc[v, "p"])
     out.loc[v, "verdict"] = [verdict(r.change, r.low, r.high, r.q) for r in out[v].itertuples()]

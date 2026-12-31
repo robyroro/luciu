@@ -213,3 +213,15 @@ def test_published_summers_fit_the_same_table():
     d = obs.from_summers(pd.DataFrame(dict(hylak_id=[5], usual_ha=[9.0], ha_2016=[0.0], ha_2017=[np.nan])))
     assert d.observation_period.tolist() == ["2016-07/2016-09", "2017-07/2017-09"]
     assert d.open_water_area_ha[0] == 0 and d.quality_status[1] == obs.HIDDEN
+
+
+def test_a_lake_that_outgrows_its_outline_is_flagged(lake):
+    small = Lake("x", METRES, [], GRID, 20, (), 120)
+    wide = Lake("x", METRES, [], GRID, 20, (), 400)
+    assert wide.zone.sum() > small.zone.sum()
+    Fake.picture, keep = staticmethod(lambda s, k: np.full((k.h, k.w), WATER, "uint8")), Fake.__dict__["picture"]
+    try:
+        assert july(lake, "water", "water")["rim_water_fraction"] == 1
+    finally:
+        Fake.picture = keep
+    assert july(lake, "water", "water")["rim_water_fraction"] == 0

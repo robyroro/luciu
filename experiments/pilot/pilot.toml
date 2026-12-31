@@ -1,0 +1,125 @@
+# Monthly pilot: 17 water bodies on six continents.
+# The first 13 come from draw.py (random, fixed seed). The last four were chosen because their changes are known from
+# elsewhere, so they test the method; they say nothing about lakes in general.
+name = "pilot"
+years = [2016, 2026]
+months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+[rules]            # the defaults of luciu.observe.Rules, written out so that the file stands on its own
+looks = 3
+candidates = 6
+max_cloud = 80
+max_unknown = 0.05
+max_ice = 0.05
+max_zenith = 70
+buffer_m = 120
+
+[[lake]]
+id = 180062
+chosen = "random"
+label = "South Sudan, wetland lake"
+climate = "tropical"
+
+[[lake]]
+id = 179735
+chosen = "random"
+label = "Nigeria, reservoir"
+climate = "tropical"
+
+[[lake]]
+id = 166678
+chosen = "random"
+label = "Kazakhstan, steppe lake"
+climate = "semi-arid, frozen in winter"
+
+[[lake]]
+id = 172801
+chosen = "random"
+label = "Turkey, reservoir"
+climate = "temperate"
+
+[[lake]]
+id = 162835
+chosen = "random"
+label = "Russia, West Siberian lake"
+climate = "cold, frozen in winter"
+
+[[lake]]
+id = 172926
+chosen = "random"
+label = "Spain, reservoir"
+climate = "semi-arid"
+
+[[lake]]
+id = 99595
+chosen = "random"
+label = "Canada, Ontario lake"
+climate = "cold, frozen in winter"
+
+[[lake]]
+id = 9493
+chosen = "random"
+label = "Lake Blackshear, United States"
+climate = "temperate"
+
+[[lake]]
+id = 184266
+chosen = "random"
+label = "South Australia, desert lake"
+climate = "arid"
+
+[[lake]]
+id = 185007
+chosen = "random"
+label = "New Zealand, reservoir"
+climate = "temperate"
+
+[[lake]]
+id = 117244
+chosen = "random"
+label = "Brazil, Amazon floodplain lake"
+climate = "tropical"
+
+[[lake]]
+id = 10326
+chosen = "random"
+label = "Brazil, Minas Gerais reservoir"
+climate = "tropical highland"
+
+[[lake]]
+id = 29534
+chosen = "random"
+label = "Canada, lake above the Arctic Circle"
+climate = "arctic, frozen most of the year"
+
+[[lake]]
+id = 171404
+chosen = "known event"
+label = "Lake Nuntași, Romania"
+climate = "semi-arid"
+event = "dried out at the end of summer 2020"
+
+[[lake]]
+id = 16612
+chosen = "known event"
+label = "Theewaterskloof Dam, South Africa"
+climate = "mediterranean"
+event = "about 10% full in early 2018, full again in October 2020"
+source = "https://earthobservatory.nasa.gov/images/92428/cape-towns-reservoirs-rebound"
+
+[[lake]]
+id = 121751
+chosen = "known event"
+label = "Lake Peñuelas, Chile"
+climate = "mediterranean"
+event = "almost completely dry in March 2022"
+source = "https://www.copernicus.eu/en/node/11521"
+
+[[lake]]
+id = 1591
+chosen = "known event"
+label = "Lake Naivasha, Kenya"
+climate = "tropical highland"
+buffer_m = 2000    # it has grown far beyond its outline from around 2000
+event = "about 40% larger than in 2010"
+source = "https://science.nasa.gov/earth/earth-observatory/rising-waters-swamp-lake-naivasha/"

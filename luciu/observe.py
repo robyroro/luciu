@@ -8,7 +8,7 @@ itself, until three clear ones are found. Then the yearly method's rule applies:
 clear looks, connected to the known lake. A month is left empty when more than 5% of the lake was never seen, or was frozen."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date, timedelta
 import json
 from pathlib import Path
@@ -106,7 +106,9 @@ def observe_month(lake, outline, items, sensor, rules):
         return dict(out, quality_status=obs.ICE)
     if unknown > rules.max_unknown:
         return dict(out, quality_status=obs.HIDDEN)
-    return dict(out, open_water_area_ha=round(float(lake_water(water, lake.zone, lake.core).sum() * lake.pixel_ha), 4),
+    counted = lake_water(water, lake.zone, lake.core)
+    return dict(out, open_water_area_ha=round(float(counted.sum() * lake.pixel_ha), 4),
+                rim_water_fraction=round(float(counted[lake.rim].mean()), 4) if lake.rim.any() else np.nan,
                 smallest_look_ha=min(areas, default=np.nan), largest_look_ha=max(areas, default=np.nan),
                 quality_status=obs.GOOD if typical >= 2 else obs.SINGLE)
 
@@ -147,7 +149,7 @@ def place(row, near, sensor, rules):
     local = near.to_crs(grid["epsg"])
     shape = local.geometry[local.waterbody_id == row.waterbody_id].iloc[0]
     others = [g for g in local.geometry[local.waterbody_id != row.waterbody_id] if g.distance(shape) <= rules.buffer_m]
-    lake = Lake(row.waterbody_id, shape, others, grid, pixel, ())
+    lake = Lake(row.waterbody_id, shape, others, grid, pixel, (), rules.buffer_m)
     return lake, tiles
 
 
@@ -195,18 +197,20 @@ def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", ru
     near = near if "waterbody_id" in near else near.assign(waterbody_id=near.index.astype(str))
     lakes = lakes if "outline_source" in lakes else lakes.assign(outline_source=HYDROLAKES)
     job = Job(folder / "runs" / sensor.name, dict(kind="monthly", sensor=sensor.name, method=sensor.method))
-    marks, ready = {}, {}
+    marks, ready, own = {}, {}, {}
     for r in lakes.itertuples():
-        touching = near[near.intersects(r.geometry.buffer(0.01))]
-        marks[r.waterbody_id] = fingerprint(dict(method=sensor.method, collection=sensor.collection, rules=asdict(rules),
+        wide = getattr(r, "buffer_m", None)
+        own[r.waterbody_id] = mine = rules if wide is None or np.isnan(wide) else replace(rules, buffer_m=int(wide))
+        touching = near[near.intersects(r.geometry.buffer(max(0.01, 2 * mine.buffer_m / catalog.METRES_PER_DEGREE)))]
+        marks[r.waterbody_id] = fingerprint(dict(method=sensor.method, collection=sensor.collection, rules=asdict(mine),
                                                  outlines=outlines_digest(touching), body=r.waterbody_id, source=r.outline_source))
     locks = {b: Lock() for b in marks}
 
     def one(r, year):
         with locks[r.waterbody_id]:
             if r.waterbody_id not in ready:
-                ready[r.waterbody_id] = steady(lambda: place(r, near, sensor, rules))
-        return measure_year(folder, r, ready[r.waterbody_id], sensor, rules, year, months, marks[r.waterbody_id], today)
+                ready[r.waterbody_id] = steady(lambda: place(r, near, sensor, own[r.waterbody_id]))
+        return measure_year(folder, r, ready[r.waterbody_id], sensor, own[r.waterbody_id], year, months, marks[r.waterbody_id], today)
 
     # newest years first, lake after lake, so a stopped run holds complete recent years
     calls = [(r, y) for y in sorted(years, reverse=True) for r in lakes.itertuples()]
@@ -250,6 +254,7 @@ def load(path):
     parts = [catalog.select(ids=ids)] if ids else []
     parts += [catalog.select(**f) for f in e.get("select", [])]
     lakes = pd.concat(parts).drop_duplicates("waterbody_id").reset_index(drop=True)
+    lakes["buffer_m"] = lakes.hylak_id.map({k["id"]: k["buffer_m"] for k in e.get("lake", []) if "buffer_m" in k}).astype(float)
     first, last = e["years"]
     return e, lakes, range(first, last + 1), e.get("months", list(range(1, 13))), Rules(**e.get("rules", {}))
 
@@ -276,7 +281,7 @@ if __name__ == "__main__":
         years = range(int(first), int(last or first) + 1)
     print(json.dumps(estimate(lakes, years, months, rules, threads=a.threads)))
     if not a.estimate:
-        d = run(c.CACHE / "monthly" / e["name"], lakes, catalog.around(lakes), years, months, a.sensor, rules, a.threads)
+        d = run(c.CACHE / "monthly" / e["name"], lakes, catalog.around(lakes, 4 * max(rules.buffer_m, np.nanmax([*lakes.buffer_m, 0]))), years, months, a.sensor, rules, a.threads)
         out = Path(a.experiment).parent / "results"
         for kind in ("parquet", "csv"):
             obs.write(d, out / f"observations-{a.sensor}.{kind}")

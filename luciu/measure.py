@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 import planetary_computer
 import rasterio
+from scipy import ndimage
 from rasterio.features import rasterize
 from rasterio.vrt import WarpedVRT
 from rasterio.windows import Window
@@ -135,8 +136,8 @@ def pixel_for(shape):
 class Lake:
     """Pixel grid, masks and running totals of one lake."""
 
-    def __init__(self, hid, shape, others, grid, pixel=c.PIXEL, years=c.YEARS):
-        left, bottom, right, top = shape.buffer(c.BUFFER).bounds
+    def __init__(self, hid, shape, others, grid, pixel=c.PIXEL, years=c.YEARS, buffer=c.BUFFER):
+        left, bottom, right, top = shape.buffer(buffer).bounds
         gl, _, _, gt = grid["bounds"]
         p = self.pixel = pixel
         self.pixel_ha = p * p / 10_000
@@ -146,9 +147,11 @@ class Lake:
         self.transform = rasterio.Affine(p, 0, self.x0, 0, -p, self.y1)
         size = (self.h, self.w)
         self.core = rasterize([shape], size, transform=self.transform).astype(bool)
-        self.zone = rasterize([shape.buffer(c.BUFFER)], size, transform=self.transform).astype(bool)
+        self.zone = rasterize([shape.buffer(buffer)], size, transform=self.transform).astype(bool)
+        rim = self.zone & ~ndimage.binary_erosion(self.zone)
         if others:
             self.zone &= ~rasterize(others, size, transform=self.transform).astype(bool) | self.core
+        self.rim = rim & self.zone  # water here may go on beyond what is counted
         self.years = list(years)
         n = len(self.years)
         self.wet, self.clear = np.zeros((n, *size), "uint8"), np.zeros((n, *size), "uint8")

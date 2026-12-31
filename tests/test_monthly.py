@@ -126,6 +126,13 @@ def test_a_second_run_reads_nothing_and_new_years_are_added(lake, tmp_path):
     assert len(Fake.reads) == 2 * n
 
 
+def test_an_outline_of_your_own_needs_no_hydrolakes_number(lake):
+    mine = gpd.GeoDataFrame(dict(waterbody_id=["outline:a"], outline_source=["mine"]), geometry=[box(20, 50, 20.01, 50.01)], crs=4326)
+    moved = mine.set_geometry([box(20, 50, 20.01, 50.02)], crs=4326)
+    mark = lambda g: o.mark_of(next(g.itertuples()), g, sensors.SENSORS["sentinel-2"], RULES)
+    assert mark(mine) == mark(mine) != mark(moved)
+
+
 def test_other_rules_are_measured_again(lake, tmp_path):
     Fake.days = [day(f"2020-07-0{i}", "water") for i in (1, 2, 3)]
     a, b = go(tmp_path, [2020]), go(tmp_path, [2020], rules=o.Rules(looks=1))

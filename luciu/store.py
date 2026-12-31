@@ -62,7 +62,8 @@ def fingerprint(value):
 def outlines_digest(lakes):
     """Changes when a lake is added, removed or redrawn; does not depend on the order of the rows."""
     h = hashlib.sha256()
-    for hid, wkb in sorted(zip(lakes.hylak_id.astype(int), shapely.to_wkb(shapely.normalize(lakes.geometry.values)))):
+    ids = lakes.hylak_id.astype(int) if "hylak_id" in lakes else lakes.waterbody_id  # own outlines have no HydroLAKES number
+    for hid, wkb in sorted(zip(ids, shapely.to_wkb(shapely.normalize(lakes.geometry.values)))):
         h.update(str(hid).encode() + wkb)
     return h.hexdigest()[:16]
 

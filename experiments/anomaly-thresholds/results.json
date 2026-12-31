@@ -1,0 +1,423 @@
+{
+ "simulated_lakes": 20000,
+ "min_change": 10.0,
+ "noise": 0.02,
+ "results": [
+  {
+   "earlier_years": 5,
+   "alpha": 0.01,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0009,
+    "independent years, 25% spread": 0.0078,
+    "years that resemble the last (0.3), 25% spread": 0.0086,
+    "years that resemble the last (0.6), 25% spread": 0.0072,
+    "skewed areas, 25% spread": 0.0073,
+    "steady loss of 3% a year, 10% spread": 0.0027
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.015,
+    "drop of 20%, 10% spread": 0.02,
+    "drop of 20%, 25% spread": 0.012,
+    "drop of 30%, 5% spread": 0.157,
+    "drop of 30%, 10% spread": 0.056,
+    "drop of 30%, 25% spread": 0.019,
+    "drop of 50%, 5% spread": 0.464,
+    "drop of 50%, 10% spread": 0.163,
+    "drop of 50%, 25% spread": 0.037,
+    "drop of 80%, 5% spread": 0.753,
+    "drop of 80%, 10% spread": 0.339,
+    "drop of 80%, 25% spread": 0.074
+   }
+  },
+  {
+   "earlier_years": 5,
+   "alpha": 0.02,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0076,
+    "independent years, 25% spread": 0.014,
+    "years that resemble the last (0.3), 25% spread": 0.0157,
+    "years that resemble the last (0.6), 25% spread": 0.0198,
+    "skewed areas, 25% spread": 0.0165,
+    "steady loss of 3% a year, 10% spread": 0.0127
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.138,
+    "drop of 20%, 10% spread": 0.06,
+    "drop of 20%, 25% spread": 0.024,
+    "drop of 30%, 5% spread": 0.367,
+    "drop of 30%, 10% spread": 0.129,
+    "drop of 30%, 25% spread": 0.036,
+    "drop of 50%, 5% spread": 0.684,
+    "drop of 50%, 10% spread": 0.287,
+    "drop of 50%, 25% spread": 0.068,
+    "drop of 80%, 5% spread": 0.925,
+    "drop of 80%, 10% spread": 0.536,
+    "drop of 80%, 25% spread": 0.133
+   }
+  },
+  {
+   "earlier_years": 5,
+   "alpha": 0.05,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0294,
+    "independent years, 25% spread": 0.0367,
+    "years that resemble the last (0.3), 25% spread": 0.0411,
+    "years that resemble the last (0.6), 25% spread": 0.0471,
+    "skewed areas, 25% spread": 0.0391,
+    "steady loss of 3% a year, 10% spread": 0.0449
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.414,
+    "drop of 20%, 10% spread": 0.156,
+    "drop of 20%, 25% spread": 0.057,
+    "drop of 30%, 5% spread": 0.672,
+    "drop of 30%, 10% spread": 0.284,
+    "drop of 30%, 25% spread": 0.083,
+    "drop of 50%, 5% spread": 0.931,
+    "drop of 50%, 10% spread": 0.552,
+    "drop of 50%, 25% spread": 0.16,
+    "drop of 80%, 5% spread": 0.997,
+    "drop of 80%, 10% spread": 0.836,
+    "drop of 80%, 25% spread": 0.301
+   }
+  },
+  {
+   "earlier_years": 5,
+   "alpha": 0.1,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0659,
+    "independent years, 25% spread": 0.0721,
+    "years that resemble the last (0.3), 25% spread": 0.0842,
+    "years that resemble the last (0.6), 25% spread": 0.0948,
+    "skewed areas, 25% spread": 0.0726,
+    "steady loss of 3% a year, 10% spread": 0.0942
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.655,
+    "drop of 20%, 10% spread": 0.289,
+    "drop of 20%, 25% spread": 0.115,
+    "drop of 30%, 5% spread": 0.881,
+    "drop of 30%, 10% spread": 0.483,
+    "drop of 30%, 25% spread": 0.162,
+    "drop of 50%, 5% spread": 0.994,
+    "drop of 50%, 10% spread": 0.797,
+    "drop of 50%, 25% spread": 0.297,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 0.972,
+    "drop of 80%, 25% spread": 0.515
+   }
+  },
+  {
+   "earlier_years": 6,
+   "alpha": 0.01,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0052,
+    "independent years, 25% spread": 0.008,
+    "years that resemble the last (0.3), 25% spread": 0.0097,
+    "years that resemble the last (0.6), 25% spread": 0.0114,
+    "skewed areas, 25% spread": 0.0101,
+    "steady loss of 3% a year, 10% spread": 0.0118
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.203,
+    "drop of 20%, 10% spread": 0.055,
+    "drop of 20%, 25% spread": 0.014,
+    "drop of 30%, 5% spread": 0.455,
+    "drop of 30%, 10% spread": 0.123,
+    "drop of 30%, 25% spread": 0.026,
+    "drop of 50%, 5% spread": 0.834,
+    "drop of 50%, 10% spread": 0.325,
+    "drop of 50%, 25% spread": 0.055,
+    "drop of 80%, 5% spread": 0.991,
+    "drop of 80%, 10% spread": 0.674,
+    "drop of 80%, 25% spread": 0.127
+   }
+  },
+  {
+   "earlier_years": 6,
+   "alpha": 0.02,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0135,
+    "independent years, 25% spread": 0.0177,
+    "years that resemble the last (0.3), 25% spread": 0.0184,
+    "years that resemble the last (0.6), 25% spread": 0.0216,
+    "skewed areas, 25% spread": 0.0189,
+    "steady loss of 3% a year, 10% spread": 0.025
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.352,
+    "drop of 20%, 10% spread": 0.1,
+    "drop of 20%, 25% spread": 0.03,
+    "drop of 30%, 5% spread": 0.646,
+    "drop of 30%, 10% spread": 0.219,
+    "drop of 30%, 25% spread": 0.045,
+    "drop of 50%, 5% spread": 0.948,
+    "drop of 50%, 10% spread": 0.507,
+    "drop of 50%, 25% spread": 0.104,
+    "drop of 80%, 5% spread": 0.999,
+    "drop of 80%, 10% spread": 0.851,
+    "drop of 80%, 25% spread": 0.23
+   }
+  },
+  {
+   "earlier_years": 6,
+   "alpha": 0.05,
+   "false_alarms": {
+    "independent years, 10% spread": 0.041,
+    "independent years, 25% spread": 0.0391,
+    "years that resemble the last (0.3), 25% spread": 0.0466,
+    "years that resemble the last (0.6), 25% spread": 0.0565,
+    "skewed areas, 25% spread": 0.0464,
+    "steady loss of 3% a year, 10% spread": 0.0649
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.616,
+    "drop of 20%, 10% spread": 0.221,
+    "drop of 20%, 25% spread": 0.067,
+    "drop of 30%, 5% spread": 0.887,
+    "drop of 30%, 10% spread": 0.422,
+    "drop of 30%, 25% spread": 0.108,
+    "drop of 50%, 5% spread": 0.998,
+    "drop of 50%, 10% spread": 0.784,
+    "drop of 50%, 25% spread": 0.222,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 0.978,
+    "drop of 80%, 25% spread": 0.436
+   }
+  },
+  {
+   "earlier_years": 6,
+   "alpha": 0.1,
+   "false_alarms": {
+    "independent years, 10% spread": 0.075,
+    "independent years, 25% spread": 0.0756,
+    "years that resemble the last (0.3), 25% spread": 0.0879,
+    "years that resemble the last (0.6), 25% spread": 0.1024,
+    "skewed areas, 25% spread": 0.0793,
+    "steady loss of 3% a year, 10% spread": 0.1216
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.807,
+    "drop of 20%, 10% spread": 0.363,
+    "drop of 20%, 25% spread": 0.134,
+    "drop of 30%, 5% spread": 0.976,
+    "drop of 30%, 10% spread": 0.622,
+    "drop of 30%, 25% spread": 0.19,
+    "drop of 50%, 5% spread": 1.0,
+    "drop of 50%, 10% spread": 0.927,
+    "drop of 50%, 25% spread": 0.362,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 0.999,
+    "drop of 80%, 25% spread": 0.652
+   }
+  },
+  {
+   "earlier_years": 8,
+   "alpha": 0.01,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0077,
+    "independent years, 25% spread": 0.008,
+    "years that resemble the last (0.3), 25% spread": 0.0106,
+    "years that resemble the last (0.6), 25% spread": 0.0129,
+    "skewed areas, 25% spread": 0.0131,
+    "steady loss of 3% a year, 10% spread": 0.0149
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.328,
+    "drop of 20%, 10% spread": 0.078,
+    "drop of 20%, 25% spread": 0.017,
+    "drop of 30%, 5% spread": 0.657,
+    "drop of 30%, 10% spread": 0.182,
+    "drop of 30%, 25% spread": 0.029,
+    "drop of 50%, 5% spread": 0.966,
+    "drop of 50%, 10% spread": 0.498,
+    "drop of 50%, 25% spread": 0.076,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 0.875,
+    "drop of 80%, 25% spread": 0.189
+   }
+  },
+  {
+   "earlier_years": 8,
+   "alpha": 0.02,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0155,
+    "independent years, 25% spread": 0.0165,
+    "years that resemble the last (0.3), 25% spread": 0.0192,
+    "years that resemble the last (0.6), 25% spread": 0.0242,
+    "skewed areas, 25% spread": 0.0195,
+    "steady loss of 3% a year, 10% spread": 0.0307
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.48,
+    "drop of 20%, 10% spread": 0.132,
+    "drop of 20%, 25% spread": 0.031,
+    "drop of 30%, 5% spread": 0.816,
+    "drop of 30%, 10% spread": 0.29,
+    "drop of 30%, 25% spread": 0.058,
+    "drop of 50%, 5% spread": 0.994,
+    "drop of 50%, 10% spread": 0.669,
+    "drop of 50%, 25% spread": 0.133,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 0.96,
+    "drop of 80%, 25% spread": 0.297
+   }
+  },
+  {
+   "earlier_years": 8,
+   "alpha": 0.05,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0384,
+    "independent years, 25% spread": 0.0392,
+    "years that resemble the last (0.3), 25% spread": 0.0437,
+    "years that resemble the last (0.6), 25% spread": 0.0546,
+    "skewed areas, 25% spread": 0.0455,
+    "steady loss of 3% a year, 10% spread": 0.0742
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.73,
+    "drop of 20%, 10% spread": 0.265,
+    "drop of 20%, 25% spread": 0.073,
+    "drop of 30%, 5% spread": 0.958,
+    "drop of 30%, 10% spread": 0.504,
+    "drop of 30%, 25% spread": 0.121,
+    "drop of 50%, 5% spread": 1.0,
+    "drop of 50%, 10% spread": 0.888,
+    "drop of 50%, 25% spread": 0.267,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 0.997,
+    "drop of 80%, 25% spread": 0.54
+   }
+  },
+  {
+   "earlier_years": 8,
+   "alpha": 0.1,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0664,
+    "independent years, 25% spread": 0.0709,
+    "years that resemble the last (0.3), 25% spread": 0.0843,
+    "years that resemble the last (0.6), 25% spread": 0.0982,
+    "skewed areas, 25% spread": 0.0779,
+    "steady loss of 3% a year, 10% spread": 0.1399
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.872,
+    "drop of 20%, 10% spread": 0.402,
+    "drop of 20%, 25% spread": 0.129,
+    "drop of 30%, 5% spread": 0.993,
+    "drop of 30%, 10% spread": 0.687,
+    "drop of 30%, 25% spread": 0.199,
+    "drop of 50%, 5% spread": 1.0,
+    "drop of 50%, 10% spread": 0.965,
+    "drop of 50%, 25% spread": 0.406,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 1.0,
+    "drop of 80%, 25% spread": 0.731
+   }
+  },
+  {
+   "earlier_years": 10,
+   "alpha": 0.01,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0076,
+    "independent years, 25% spread": 0.0086,
+    "years that resemble the last (0.3), 25% spread": 0.009,
+    "years that resemble the last (0.6), 25% spread": 0.0125,
+    "skewed areas, 25% spread": 0.0114,
+    "steady loss of 3% a year, 10% spread": 0.0175
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.425,
+    "drop of 20%, 10% spread": 0.089,
+    "drop of 20%, 25% spread": 0.018,
+    "drop of 30%, 5% spread": 0.79,
+    "drop of 30%, 10% spread": 0.229,
+    "drop of 30%, 25% spread": 0.032,
+    "drop of 50%, 5% spread": 0.995,
+    "drop of 50%, 10% spread": 0.625,
+    "drop of 50%, 25% spread": 0.094,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 0.956,
+    "drop of 80%, 25% spread": 0.241
+   }
+  },
+  {
+   "earlier_years": 10,
+   "alpha": 0.02,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0164,
+    "independent years, 25% spread": 0.0149,
+    "years that resemble the last (0.3), 25% spread": 0.019,
+    "years that resemble the last (0.6), 25% spread": 0.0239,
+    "skewed areas, 25% spread": 0.0209,
+    "steady loss of 3% a year, 10% spread": 0.0338
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.589,
+    "drop of 20%, 10% spread": 0.154,
+    "drop of 20%, 25% spread": 0.036,
+    "drop of 30%, 5% spread": 0.906,
+    "drop of 30%, 10% spread": 0.36,
+    "drop of 30%, 25% spread": 0.062,
+    "drop of 50%, 5% spread": 0.999,
+    "drop of 50%, 10% spread": 0.785,
+    "drop of 50%, 25% spread": 0.159,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 0.991,
+    "drop of 80%, 25% spread": 0.379
+   }
+  },
+  {
+   "earlier_years": 10,
+   "alpha": 0.05,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0355,
+    "independent years, 25% spread": 0.0362,
+    "years that resemble the last (0.3), 25% spread": 0.0409,
+    "years that resemble the last (0.6), 25% spread": 0.0527,
+    "skewed areas, 25% spread": 0.0435,
+    "steady loss of 3% a year, 10% spread": 0.0796
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.791,
+    "drop of 20%, 10% spread": 0.291,
+    "drop of 20%, 25% spread": 0.079,
+    "drop of 30%, 5% spread": 0.982,
+    "drop of 30%, 10% spread": 0.561,
+    "drop of 30%, 25% spread": 0.123,
+    "drop of 50%, 5% spread": 1.0,
+    "drop of 50%, 10% spread": 0.931,
+    "drop of 50%, 25% spread": 0.282,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 1.0,
+    "drop of 80%, 25% spread": 0.601
+   }
+  },
+  {
+   "earlier_years": 10,
+   "alpha": 0.1,
+   "false_alarms": {
+    "independent years, 10% spread": 0.0662,
+    "independent years, 25% spread": 0.0689,
+    "years that resemble the last (0.3), 25% spread": 0.0736,
+    "years that resemble the last (0.6), 25% spread": 0.0921,
+    "skewed areas, 25% spread": 0.0696,
+    "steady loss of 3% a year, 10% spread": 0.1517
+   },
+   "found": {
+    "drop of 20%, 5% spread": 0.904,
+    "drop of 20%, 10% spread": 0.426,
+    "drop of 20%, 25% spread": 0.133,
+    "drop of 30%, 5% spread": 0.997,
+    "drop of 30%, 10% spread": 0.727,
+    "drop of 30%, 25% spread": 0.21,
+    "drop of 50%, 5% spread": 1.0,
+    "drop of 50%, 10% spread": 0.981,
+    "drop of 50%, 25% spread": 0.428,
+    "drop of 80%, 5% spread": 1.0,
+    "drop of 80%, 10% spread": 1.0,
+    "drop of 80%, 25% spread": 0.768
+   }
+  }
+ ]
+}

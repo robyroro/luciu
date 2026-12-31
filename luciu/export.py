@@ -18,6 +18,7 @@ from .analyse import run as analyse_country
 from .lakes import country_lakes, european_lakes
 from .explain import Maps, best_scenes, changed_ground
 from .measure import assign_tiles
+from .store import write_json
 
 WEB = c.ROOT / "web" / "data"
 
@@ -66,20 +67,23 @@ def _start(tag):
 
 
 def _lake_file(job):
-    hid, box, pics, usual, past, detail, folder = job
+    hid, box, pics, usual, past, detail, folder, known = job
     m, *place = _maps.get(hid)
     side = 100 * usual ** 0.5
     tolerance = min(max(side / detail, 10), 150)
     # a shoreline that hardly moved is stored once; later summers point back to it by position
     rings, kept = [], []
     for i, k in enumerate(m):
+        if not known[i]:  # too few clear images: no area, so no shoreline either
+            rings.append(None)
+            continue
         twin = next((j for j in reversed(kept) if np.logical_xor(m[j], k).sum() <= 0.015 * max(m[j].sum(), 1)), None)
         if twin is not None:
             rings.append(twin)
             continue
         kept.append(i)
         rings.append(pack(outline(k, *place, tolerance)))
-    (folder / f"{hid}.json").write_text(json.dumps(dict(box=box, rings=rings, pics=pics, past=past), separators=(",", ":")))
+    write_json(folder / f"{hid}.json", dict(box=box, rings=rings, pics=pics, past=past), separators=(",", ":"))
 
 
 def num(x, d=1):
@@ -131,7 +135,8 @@ def export(code, tag, min_km2):
             ma=num(r.min_date_ha), dry=list(map(int, r.dry_years)), g=num(r.green_share, 2),
             rec=record_low(past[r.hylak_id]) if r.hylak_id in past else None))
         jobs.append((r.hylak_id, [round(v, 4) for v in r.geometry.bounds],
-                     [pictures.get(r.hylak_id, {}).get(y) for y in c.YEARS], r.usual, past.get(r.hylak_id), 120 if min_km2 < 1 or r.verdict in ("shrinking", "growing") else 60, shapes))
+                     [pictures.get(r.hylak_id, {}).get(y) for y in c.YEARS], r.usual, past.get(r.hylak_id), 120 if min_km2 < 1 or r.verdict in ("shrinking", "growing") else 60, shapes,
+                     [v is not None for v in years]))
     with ProcessPoolExecutor(6, initializer=_start, initargs=(tag,)) as pool:
         list(pool.map(_lake_file, jobs, chunksize=8))
     (c.CACHE / "web").mkdir(exist_ok=True)

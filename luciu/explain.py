@@ -32,6 +32,22 @@ class Maps:
         m = np.unpackbits(z[f"m{hid}"])[:n * h * w].reshape(n, h, w).astype(bool)
         return m, int(epsg), x0, y1, int(pixel)
 
+    def hidden(self, hid):
+        """Pixels no clear image showed, per summer. Runs from before 0.2 did not record them: then all False."""
+        z = self.files[self.where[hid]]
+        n, h, w = map(int, z[f"g{hid}"][:3])
+        if f"u{hid}" not in z.files:
+            return np.zeros((n, h, w), bool)
+        return np.unpackbits(z[f"u{hid}"])[:n * h * w].reshape(n, h, w).astype(bool)
+
+
+def changed_area(water, hidden, verdict):
+    """Pixels that turned dry (or wet) between the first and the last three summers.
+    A pixel nobody saw is not dry, so both ends need two summers in which it was seen."""
+    early, late = water[:3].sum(0) >= 2, water[-3:].sum(0) >= 2
+    seen = ((~hidden[:3]).sum(0) >= 2) & ((~hidden[-3:]).sum(0) >= 2)
+    return (early & ~late if verdict == "shrinking" else late & ~early) & seen
+
 
 class Frame:
     def __init__(self, shape, epsg, x0, y1, pixel):
@@ -71,8 +87,7 @@ def changed_ground(maps, scenes, results, workers=12):
 
     def one(r):
         m, *place = maps.get(r.hylak_id)
-        early, late = m[:3].sum(0) >= 2, m[-3:].sum(0) >= 2
-        area = early & ~late if r.verdict == "shrinking" else late & ~early
+        area = changed_area(m, maps.hidden(r.hylak_id), r.verdict)
         if area.sum() < 5 or r.hylak_id not in last:
             return r.hylak_id, np.nan
         g = last[r.hylak_id]

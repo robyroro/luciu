@@ -86,6 +86,8 @@ def site_index(web=WEB):
         w = json.loads((web / "world.json").read_text("utf-8"))
         areas["W"] = dict(period="month", years=[int(w["first"][:4]), int(w["last"][:4])], view=VIEW["W"], rows="world.json",
                           files=sorted(f"world/{f.name}" for f in (web / "world").iterdir()), lakes=len(w["lakes"]), method="+".join(w["methods"]))
+        if (web / "atlas" / "index.json").exists():  # every lake in the catalogue, see atlas.py
+            areas["W"]["atlas"] = json.loads((web / "atlas" / "index.json").read_text("utf-8"))["lakes"]
     write_json(web / "index.json", dict(schema=SITE, created=now(), areas=areas), indent=1)
     return areas
 

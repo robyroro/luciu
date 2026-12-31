@@ -3,6 +3,7 @@ import { T, HOW, fmt } from './i18n.js';
 import { $, el, svg, tip } from './dom.js';
 import { INK, bars } from './charts.js';
 import { panel, period, lastSeen } from './monthly.js';
+import * as atlas from './atlas.js';
 
 let site; let YEARS = []; // from data/index.json: which areas exist, for which years, in which files
 const COLOR = { shrinking: '#c2255c', growing: '#1f6f9f', stable: '#7b8c91', uncertain: '#ffffff', odd: '#c2255c', usual: '#1f6f9f', unjudged: '#ffffff' };
@@ -77,7 +78,20 @@ function drawList() {
   }));
   $('more').hidden = rows.length <= state.limit;
   if (mapReady) map.getSource('lakes').setData(points(rows));
+  drawFound();
 }
+// the world view also finds lakes by name that are only in the catalogue
+async function drawFound() {
+  const q = plain(state.q.trim()); const box = $('found'); const asked = `${state.area} ${state.lang} ${q}`; box.dataset.for = asked;
+  if (!info().atlas || q.length < 2) { box.hidden = true; return; }
+  let rows; try { rows = await atlas.search(q, plain); } catch { rows = []; }
+  if (box.dataset.for !== asked) return; // typed on meanwhile
+  const measured = new Set(data.W.map((l) => l.id)); rows = rows.filter((l) => !measured.has(l.id)).sort((a, b) => b.u - a.u);
+  box.hidden = !rows.length; const k = t().atlas;
+  box.replaceChildren(el('h2', { textContent: k.found(rows.length) }), el('ol', { className: 'list' }, ...rows.slice(0, 50).map((l) => el('li', {}, el('button', { type: 'button', onclick: () => { location.hash = address(l); } },
+    el('span', {}, el('span', { className: 'name', textContent: l.n }), el('span', { className: 'where', textContent: country(l.c) })), el('span'), el('span', { className: 'delta' }, `${n(l.u)} ha`))))));
+}
+const address = (l) => `W/${l.id}/@${l.y.toFixed(4)},${l.x.toFixed(4)}`;
 function country(c, lang = state.lang) { return c ? new Intl.DisplayNames([lang], { type: 'region' }).of(c) : ''; }
 const where = (l) => [l.near && t().near(l.near), t().kind[l.k], state.area !== 'RO' && country(l.c)].filter(Boolean).join(', ');
 
@@ -86,7 +100,8 @@ function drawOverview() {
   const by = (v) => rows.filter((l) => l.v === v).length;
   const [first, last] = info().years;
   if (monthly()) {
-    $('headline').textContent = k.w.headline(rows.length); $('lead').textContent = k.w.lead(rows.length, new Set(rows.map((l) => l.ct)).size, first, last);
+    $('headline').textContent = info().atlas ? k.atlas.headline(info().atlas, rows.length) : k.w.headline(rows.length);
+    $('lead').textContent = `${info().atlas ? `${k.atlas.lead} ` : ''}${k.w.lead(rows.length, new Set(rows.map((l) => l.ct)).size, first, last)}`;
   } else {
     const dry = rows.filter((l) => l.dry.length).length;
     $('headline').textContent = k.headline(by('shrinking'), first, state.area === 'EU');
@@ -109,7 +124,7 @@ function drawOverview() {
     options('country', { '': k.allCountries, ...Object.fromEntries(cs) }, state.country);
   }
   $('files').replaceChildren(...info().files.map((f) => el('a', { href: `data/${f}`, download: '', textContent: k.files[f.split('/').pop().replace('.csv', '')] || k.csv })));
-  $('legend').replaceChildren(...form().legend.map((v) => el('span', {}, el('i', { className: `dot ${v}` }), k.v[v])));
+  $('legend').replaceChildren(...form().legend.map((v) => el('span', {}, el('i', { className: `dot ${v}` }), k.v[v])), ...(info().atlas ? [el('span', {}, el('i', { className: 'dot listed' }), k.atlas.legend)] : []));
   drawList();
 }
 function options(id, map_, value) {
@@ -256,11 +271,11 @@ async function openLake(l) {
   const asked = YEARS.indexOf(+state.period);
   reveal(l, lake.box); set(asked < 0 ? lastSeen(l) : asked);
 }
-const heading = (l) => [el('button', { type: 'button', className: 'back', textContent: t().back, onclick: () => { location.hash = state.area; } }), el('h1', { textContent: title(l) }), el('span', { className: 'where', textContent: where(l) })];
+const heading = (l, none) => [el('button', { type: 'button', className: 'back', textContent: t().back, onclick: () => { location.hash = state.area; } }), el('h1', { textContent: l.n || none || title(l) }), el('span', { className: 'where', textContent: where(l) })];
 // the address always names the lake and the period on screen, so it can be shared
 function remember(p) { state.period = String(p); history.replaceState(null, '', `#${state.area}/${state.id}/${p}`); }
-function reveal(l, box) {
-  $('overview').hidden = true; $('lake').hidden = false; $('panel').scrollTop = 0; document.title = `${title(l)} | Luciu`;
+function reveal(l, box, none) {
+  $('overview').hidden = true; $('lake').hidden = false; $('panel').scrollTop = 0; document.title = `${l.n || none || title(l)} | Luciu`;
   if (mapReady) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: 70, maxZoom: 14, animate: arrived && !matchMedia('(prefers-reduced-motion: reduce)').matches });
 }
 function openMonthly(l) {
@@ -269,6 +284,21 @@ function openMonthly(l) {
   current = null; $('lake').replaceChildren(...heading(l), ...p.nodes);
   reveal(l, l.box); p.set(asked < 0 ? lastSeen(l) : asked);
   if (mapReady) { map.getSource('ring').setData(empty); map.getSource('first').setData(feature(unpack(l.o))); }
+}
+/* A lake that is only in the catalogue: where it is and how large it was drawn. It has no measurements, and the page says so. */
+async function openListed(id, place) {
+  const [lat, lon] = place.slice(1).split(',').map(Number); const k = t().atlas; state.id = id;
+  let l = null; try { if (Number.isFinite(lat) && Math.abs(lat) <= 85 && Math.abs(lon) <= 180) l = await atlas.lake(id, lon, lat); } catch { $('count').textContent = t().loadFail; }
+  if (state.id !== id) return;
+  if (!l) { closeLake(); return; }
+  if (l.in) { location.hash = `${l.in}/${id}`; return; }
+  const r = Math.max(0.005, (Math.sqrt(l.u / 100 / Math.PI) / 111) * 2.2); const w = r / Math.cos((l.y * Math.PI) / 180);
+  const box = [l.x - w, l.y - r, l.x + w, l.y + r]; current = null;
+  $('lake').replaceChildren(...heading(l, k.unnamed), el('p', { className: 'say', textContent: k.say(n(l.u)) }), el('p', { className: 'why', textContent: `${k.why}${l.n ? '' : ` ${k.label}`}` }),
+    ...(l.u <= 3e5 ? [el('h2', { textContent: k.how }), el('p', { className: 'why', textContent: k.howText }), el('pre', { textContent: `pip install luciu\nluciu --box ${box.map((v) => v.toFixed(3)).join(' ')}` })] : []),
+    el('p', { className: 'note' }, el('a', { href: `https://www.openstreetmap.org/#map=13/${l.y.toFixed(4)}/${l.x.toFixed(4)}`, textContent: k.osm })));
+  reveal(l, box, k.unnamed);
+  if (mapReady) { map.getSource('ring').setData(empty); map.getSource('first').setData(feature({ type: 'Point', coordinates: [l.x, l.y] })); }
 }
 function closeLake() {
   state.id = null; state.period = ''; current = null; $('lake').hidden = true; $('overview').hidden = false; document.title = t().title;
@@ -310,8 +340,14 @@ async function startMap() {
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
   map.touchZoomRotate.disableRotation();
   await new Promise((ok) => { map.once('style.load', ok); }); // not 'load': lakes must show even when background tiles are slow
+  maplibregl.addProtocol('luciu', async ({ url }) => { const [z, x, y] = url.slice(8).split('/').map(Number); return { data: await atlas.tile(z, x, y) }; });
+  map.addSource('atlas', { type: 'vector', tiles: ['luciu://{z}/{x}/{y}'], minzoom: 0, maxzoom: 7 });
+  const wide = (k) => ['*', k, ['+', 1, ['/', ['get', 's'], 9]]]; // `s` is 8 for 10 hectares and 32 for 100 km2
+  map.addLayer({ id: 'atlas', type: 'circle', source: 'atlas', 'source-layer': 'lakes', layout: { visibility: 'none' }, paint: { 'circle-color': '#5f8597',
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, wide(0.25), 5, wide(0.5), 8, wide(1.1), 12, wide(2.2)], 'circle-opacity': 0.55, 'circle-stroke-width': 0 } });
   for (const s of ['first', 'ring', 'lakes']) map.addSource(s, { type: 'geojson', data: empty });
   map.addLayer({ id: 'ring', type: 'fill', source: 'ring', paint: { 'fill-color': '#1f6f9f', 'fill-opacity': 0.5 } });
+  map.addLayer({ id: 'spot', type: 'circle', source: 'first', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 14, 'circle-color': 'transparent', 'circle-stroke-color': '#c2255c', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'first', type: 'line', source: 'first', paint: { 'line-color': '#c2255c', 'line-width': 2 } });
   const r = (k) => ['max', ['case', ['in', ['get', 'v'], ['literal', FORM.month.shows]], 6, 2.2], ['min', 22, ['*', k, ['^', ['get', 'u'], 0.32]]]];
   map.addLayer({ id: 'lakes', type: 'circle', source: 'lakes', layout: { 'circle-sort-key': ['get', 'w'] }, paint: {
@@ -325,8 +361,18 @@ async function startMap() {
   map.on('mousemove', 'lakes', (e) => { map.getCanvas().style.cursor = 'pointer'; const l = find(e); if (l) tip(e.originalEvent, title(l), `${t().v[l.v]}, ${n(monthly() ? l.u : l.l)} ha`); });
   map.on('mouseleave', 'lakes', () => { map.getCanvas().style.cursor = ''; $('tip').hidden = true; });
   map.on('click', 'lakes', (e) => { const l = find(e); if (l) location.hash = `${state.area}/${l.id}`; });
-  mapReady = true;
+  // the small grey dots give way to the measured lakes drawn over them, and are easier to hit than they are large
+  const near = (e) => { if (!info().atlas || map.queryRenderedFeatures(e.point, { layers: ['lakes'] }).length) return null;
+    const { x, y } = e.point; const all = map.queryRenderedFeatures([[x - 4, y - 4], [x + 4, y + 4]], { layers: ['atlas'] });
+    const far = (f) => { const p = map.project(f.geometry.coordinates); return Math.hypot(p.x - x, p.y - y); };
+    return all.sort((a, b) => far(a) - far(b))[0]; };
+  map.on('mousemove', (e) => { if (!info().atlas) return; const f = near(e); if (f) { map.getCanvas().style.cursor = 'pointer'; tip(e.originalEvent, t().atlas.legend, `${n(atlas.hectares(1000 * f.properties.s + 500))} ha`); }
+    else if (!map.queryRenderedFeatures(e.point, { layers: ['lakes'] }).length) { map.getCanvas().style.cursor = ''; $('tip').hidden = true; } });
+  map.on('click', (e) => { const f = near(e); if (f) { const [x, y] = f.geometry.coordinates; location.hash = address({ id: f.id, x, y }); } });
+  mapReady = true; showAtlas();
 }
+
+const showAtlas = () => { if (mapReady) map.setLayoutProperty('atlas', 'visibility', info().atlas ? 'visible' : 'none'); };
 
 // ---------- start ----------
 function words() {
@@ -342,7 +388,8 @@ async function route() {
   state.period = when; YEARS = Array.from({ length: info().years[1] - info().years[0] + 1 }, (_, i) => info().years[0] + i);
   for (const b of document.querySelectorAll('[data-area]')) b.setAttribute('aria-pressed', b.dataset.area === state.area);
   try { await load(state.area); } catch { $('headline').textContent = t().loadFail; return; }
-  drawOverview();
+  drawOverview(); showAtlas();
+  if (id && when.startsWith('@') && info().atlas && !data[state.area].some((x) => x.id === +id)) { await openListed(+id, when); return; }
   const l = id && data[state.area].find((x) => x.id === +id);
   if (l) await openLake(l); else { closeLake(); if (mapReady && (moved || !id)) map.fitBounds(info().view, { padding: 30, animate: false }); }
 }
@@ -359,4 +406,4 @@ words();
 try { const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status); site = await r.json(); } catch (e) { $('headline').textContent = t().loadFail; throw e; }
 for (const b of document.querySelectorAll('[data-area]')) b.hidden = !site.areas[b.dataset.area];
 await route();
-startMap().then(() => { drawList(); if (state.id) openLake(data[state.area].find((l) => l.id === state.id)); else map.fitBounds(info().view, { padding: 30, animate: false }); arrived = true; }).catch((e) => { console.warn(e); });
+startMap().then(async () => { drawList(); const l = data[state.area].find((x) => x.id === state.id); if (l) openLake(l); else if (state.id) await openListed(state.id, state.period); else map.fitBounds(info().view, { padding: 30, animate: false }); arrived = true; }).catch((e) => { console.warn(e); });

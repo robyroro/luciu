@@ -113,3 +113,6 @@ dialog p{max-width:64ch;margin:0 0 10px}
 .note{overflow-wrap:anywhere}
 .note a{color:inherit}
 .year.wide+.say{margin-top:12px}
+.dot.listed{background:#5f8597;opacity:.55;width:7px;height:7px}
+#found h2{margin-top:26px}
+#lake pre{background:var(--shore);padding:12px;overflow-x:auto;font-size:13px;line-height:1.6}

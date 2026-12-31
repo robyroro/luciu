@@ -1,6 +1,6 @@
 {
  "schema": "luciu-site/1",
- "created": "2026-12-31T07:48:48Z",
+ "created": "2026-12-31T08:20:47Z",
  "areas": {
   "RO": {
    "period": "summer",
@@ -71,7 +71,8 @@
     "world/observations-sentinel-2.csv"
    ],
    "lakes": 17,
-   "method": "s2-month-4"
+   "method": "s2-month-4",
+   "atlas": 1427688
   }
  }
 }

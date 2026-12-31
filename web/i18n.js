@@ -18,6 +18,12 @@ export const T = {
     continents: { Africa: 'Africa', Asia: 'Asia', Europe: 'Europa', Oceania: 'Oceania', 'North America': 'America de Nord', 'South America': 'America de Sud' },
     files: { RO: 'Descarcă datele (CSV)', EU: 'Descarcă datele (CSV)', 'observations-sentinel-2': 'Lunile, Sentinel-2 (CSV)', 'observations-landsat-8-9': 'Lunile, Landsat (CSV)', anomalies: 'Lunile neobișnuite (CSV)' },
     month: (i) => months.ro[i], short: (i, y) => `${months.ro[i].slice(0, 3)}. ${y}`, and: (y) => `${y.slice(0, -1).join(', ')} și ${y[y.length - 1]}`,
+    atlas: {
+      headline: (all, n) => `${fmt('ro', all)} de lacuri pe hartă, ${n} măsurate lună de lună`, lead: 'Punctele gri sunt lacurile din catalogul mondial HydroLAKES, de la 10 hectare în sus. Arată doar unde sunt și cât de mari au fost desenate. Apropie harta ca să apară și cele mici.',
+      legend: 'Nemăsurat lună de lună', unnamed: 'Lac fără nume în catalog', found: (n) => (n === 1 ? 'Un lac din catalogul mondial' : `${fmt('ro', n)}${de(n)} lacuri din catalogul mondial`),
+      say: (ha) => `Pe harta mondială a lacurilor are ${ha} ha. Luciu nu l-a măsurat încă.`, why: 'Mărimea vine din imagini de prin anii 2000–2010, deci azi poate fi alta. Nu știm dacă a scăzut sau a crescut.', label: 'Dacă are nume, de obicei îl vezi scris pe hartă când apropii.',
+      how: 'Îl poți măsura singur', howText: 'Cu Python instalat, comenzile de mai jos dau suprafața apei din fiecare vară. Dreptunghiul e aproximativ: verifică să cuprindă tot lacul și nimic altceva.', osm: 'Vezi locul pe OpenStreetMap',
+    },
     w: {
       headline: (n) => `${n} lacuri din toată lumea, măsurate lună de lună`,
       lead: (n, c, a, b) => `O probă pentru o hartă a întregii lumi: ${n} lacuri de pe ${c === 6 ? 'șase' : c} continente, din ${a} până în ${b}. Treisprezece au fost trase la sorți, patru au fost alese pentru că se știa ce au pățit. Sunt prea puține ca să spună ceva despre lacurile lumii.`,
@@ -72,6 +78,12 @@ export const T = {
     continents: { Africa: 'Africa', Asia: 'Asia', Europe: 'Europe', Oceania: 'Oceania', 'North America': 'North America', 'South America': 'South America' },
     files: { RO: 'Download the data (CSV)', EU: 'Download the data (CSV)', 'observations-sentinel-2': 'The months, Sentinel-2 (CSV)', 'observations-landsat-8-9': 'The months, Landsat (CSV)', anomalies: 'Unusual months (CSV)' },
     month: (i) => months.en[i], short: (i, y) => `${months.en[i].slice(0, 3)} ${y}`, and: (y) => `${y.slice(0, -1).join(', ')} and ${y[y.length - 1]}`,
+    atlas: {
+      headline: (all, n) => `${fmt('en', all)} lakes on the map, ${n} measured month by month`, lead: 'The grey dots are the lakes of the world catalogue HydroLAKES, from 10 hectares up. They only show where a lake is and how large it was drawn. Zoom in to see the small ones.',
+      legend: 'Not measured monthly', unnamed: 'Lake without a name in the catalogue', found: (n) => (n === 1 ? 'One lake in the world catalogue' : `${fmt('en', n)} lakes in the world catalogue`),
+      say: (ha) => `On the world map of lakes it covers ${ha} ha. Luciu has not measured it yet.`, why: 'That size comes from images of around 2000 to 2010, so it may be different today. We do not know whether it has shrunk or grown.', label: 'If it has a name, the map usually shows it when you zoom in.',
+      how: 'You can measure it yourself', howText: 'With Python installed, the commands below give the water area of each summer. The rectangle is approximate: check that it holds the whole lake and nothing else.', osm: 'See the place on OpenStreetMap',
+    },
     w: {
       headline: (n) => `${n} lakes around the world, measured month by month`,
       lead: (n, c, a, b) => `A trial run for a map of the whole world: ${n} lakes on ${c === 6 ? 'six' : c} continents, from ${a} to ${b}. Thirteen were drawn at random; four were chosen because what happened to them was already known. They are too few to say anything about the world's lakes.`,

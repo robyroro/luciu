@@ -93,7 +93,8 @@ dialog p{max-width:64ch;margin:0 0 10px}
   #map{inset:0 0 52% 0}
   #panel{inset:48% 0 0 0;width:auto;padding:0 18px 24px;border-top:3px solid var(--ink)}
   .legend{top:auto;bottom:calc(52% + 30px);right:auto;left:8px;padding:6px 10px;font-size:12px;grid-auto-flow:column;gap:10px}
-  .top{padding:12px 0}h1{font-size:28px}
+  .top{padding:12px 0;gap:8px}h1{font-size:28px}
+  .switch button{padding:6px 10px}.views button{font-size:14px}
   .list button{grid-template-columns:1fr 60px 84px}.spark{width:60px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

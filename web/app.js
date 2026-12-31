@@ -18,6 +18,7 @@ const info = () => site.areas[state.area];
 const form = () => FORM[info().period];
 const monthly = () => info().period === 'month';
 const data = {}; let map; let mapReady = false; let current = null;
+let arrived = false; // a shared link opens on its lake at once; only later moves are animated
 const t = () => T[state.lang];
 const n = (x, d) => fmt(state.lang, x, d ?? (Math.abs(x) < 10 ? 1 : 0));
 const plain = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -231,7 +232,8 @@ async function openLake(l) {
   try { lake = await (await fetch(`data/lakes/${l.id}.json`)).json(); } catch { $('count').textContent = k.loadFail; return; }
   if (state.id !== l.id) return;
   // a number means: same shoreline as in that earlier summer
-  lake.rings = lake.rings.map((r) => (typeof r === 'number' ? r : unpack(r))).map((r, i, all) => (typeof r === 'number' ? all[r] : r));
+  lake.rings = lake.rings.map((r) => (typeof r === 'number' ? r : unpack(r))).map((r, i, all) => (typeof r === 'number' ? all[r] : r))
+    .map((r, i) => (l.a[i] == null ? null : r)); // too few clear images for an area means too few for a shoreline
   current = lake;
   const [main, why] = sentences(l);
   const rings = ringsPicture(lake); const pics = photos(lake, l);
@@ -259,7 +261,7 @@ const heading = (l) => [el('button', { type: 'button', className: 'back', textCo
 function remember(p) { state.period = String(p); history.replaceState(null, '', `#${state.area}/${state.id}/${p}`); }
 function reveal(l, box) {
   $('overview').hidden = true; $('lake').hidden = false; $('panel').scrollTop = 0; document.title = `${title(l)} | Luciu`;
-  if (mapReady) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: 70, maxZoom: 14, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches });
+  if (mapReady) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: 70, maxZoom: 14, animate: arrived && !matchMedia('(prefers-reduced-motion: reduce)').matches });
 }
 function openMonthly(l) {
   const asked = l.a.findIndex((_, i) => period(l, i) === state.period);
@@ -357,4 +359,4 @@ words();
 try { const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status); site = await r.json(); } catch (e) { $('headline').textContent = t().loadFail; throw e; }
 for (const b of document.querySelectorAll('[data-area]')) b.hidden = !site.areas[b.dataset.area];
 await route();
-startMap().then(() => { drawList(); if (state.id) openLake(data[state.area].find((l) => l.id === state.id)); else map.fitBounds(info().view, { padding: 30, animate: false }); }).catch((e) => { console.warn(e); });
+startMap().then(() => { drawList(); if (state.id) openLake(data[state.area].find((l) => l.id === state.id)); else map.fitBounds(info().view, { padding: 30, animate: false }); arrived = true; }).catch((e) => { console.warn(e); });

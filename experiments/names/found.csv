@@ -1,0 +1,605 @@
+hylak_id,country,name,rule,source
+1209,NL,Oosterschelde,area,osm:3606846427
+10326,W,Cajuru,dam,gdw:1171
+11293,SE,Alanen Kilpisjärvi,area,osm:3600300110
+11596,SE,Vuolep Kaitumjaure,area,osm:3615714367
+11706,SE,Burgávrre,area,osm:3600065839
+11811,SE,Över-Uman,area,osm:3600066323
+11831,FI,Isohaara,dam,gdw:1249
+11925,SE,Barselet,river,osm:3600056333
+13932,FR,Estuaire de la Rance,area,osm:3610831120
+13965,HU,Zdrž Hrušov,area,osm:3603062407
+14059,HU,Hídvégi-tó,area,osm:3601732348
+14269,RO,Drăgășani,dam,gdw:1380
+14299,RO,Ipotești,dam,gdw:1386
+14461,IT,Saline di Margherita di Savoia,area,osm:3600009403
+14477,PT,Crestuma,dam,gdw:1463
+14546,PT,Albufeira da Aguieira,area,osm:3609451279
+14596,PT,Albufeira de Castelo do Bode,area,osm:3612244426
+14614,ES,Embalse de Sierra Brava,area,osm:3604223227
+14636,PT,Albufeira de Montargil,area,osm:3607684323
+14644,PT,Albufeira do Caia,area,osm:3602513732
+14746,PT,Albufeira de Santa Clara,area,osm:3605158024
+136443,FI,Vittankijärvi,area,osm:162313121
+136653,SE,Storrostavatnet - Rostojávri,area,osm:3602373384
+137702,FI,Mannajärvi,area,osm:3602371903
+138302,SE,Torneträsk,area,osm:3600060173
+140280,SE,Torneälven,river,osm:3600300862
+140866,SE,Lietit-Jaure / Guordesluoppal,parts,osm:25470291
+141687,SE,Gieptijávrre,area,osm:549608897
+141754,SE,Návdahávrre,area,osm:3603761752
+141808,SE,Alep Sarddá,area,osm:3609462721
+141843,SE,Lulep Stájnasjávrre,area,osm:3609464539
+142149,SE,Gáldesjávrre,area,osm:52869908
+142154,SE,Sjlaptjájávrre,area,osm:3622197975
+142382,SE,Luleälven,river,osm:3602343221
+142393,SE,Piertinjaur,area,osm:3618503366
+142421,SE,Yttre Lansjärv,area,osm:3602374674
+142602,SE,Vuolleluoppal,area,osm:30013024
+142707,FI,Karvastekemäjärvi,area,osm:3619968278
+142819,SE,Návstajávrre,area,osm:28933407
+142889,FI,Auttinjyrhämä,area,osm:551953453
+142948,FI,Oivanjärvi,area,osm:34132578
+143509,SE,Kvarnströmmen,river,osm:3600066180
+143821,SE,Årjjiesjávrrie,area,osm:3609448423
+143940,SE,Vittjärvs dämningsområde,wikidata,wikidata:Q18137569
+144002,SE,Raavrijejaevrie,area,osm:3611905248
+144218,SE,Västmarksträsket,area,osm:3614477288
+144220,SE,Långträsket,area,osm:3609448419
+144300,SE,Vuotnersjön,area,osm:3620169939
+144342,SE,Sörfjärden,area,osm:3614945916
+144360,SE,Lulefjärden,wikidata,wikidata:Q2961356
+144875,FI,Raasaka kraftverksdamm,wikidata,wikidata:Q31893637
+145305,SE,Skikkisjön,area,osm:3607794973
+145314,SE,Hornträsket,area,osm:3602406357
+145653,SE,Rengårdsdammen,wikidata,wikidata:Q17543514
+146006,SE,Skellefteå älv,river,osm:27409073
+146275,FI,Vuokkijarvi / Ozero Kamennoe,area,osm:3600087598
+146312,SE,Lycksträsket,area,osm:28506548
+146547,SE,Ångermanälven,river,osm:3602372150
+146581,SE,Murusjøen,area,osm:3610900715
+147878,SE,Nörd-Vangen,area,osm:279425222
+148234,FI,Byrkholmsfjärden,area,osm:3613703272
+148281,SE,Lillälgsjön,area,osm:606023900
+148288,SE,Fjällsjön,area,osm:3602079900
+148453,SE,Ångermanälven,river,osm:3600008146
+149563,FI,Lapinlahti,area,osm:26126107
+150053,FI,Väärä,area,osm:27593474
+150103,FI,Isojärvi,area,osm:188446411
+150355,SE,Binnsjön,area,osm:3603017046
+150453,SE,Norasundet,area,osm:3602825419
+150613,SE,Indalsälven,river,osm:3612556691
+150625,FI,Koitajoki,river,osm:3613691071
+151512,SE,Bergeforsens Kraftverk,barrier,osm:way/197025785
+151890,FI,Västerfjärden,wikidata,wikidata:Q28803689
+154219,FI,Kukkarolahti,area,osm:26257560
+154300,FI,Kylliönjärvi,area,osm:3600299800
+154521,FI,Siikanen,area,osm:3603520269
+154529,FI,Ruotsalainen,parts,osm:3600562588
+154546,FI,Ruotsalainen,area,osm:3600562588
+154917,SE,Mosjön,area,osm:3614016154
+155000,SE,Dynggrav,area,osm:3617982669
+155117,FI,Kymijoki,river,osm:3600456660
+155523,SE,Lång,area,osm:3613164154
+155637,FI,Isosalmi,river,osm:3614658187
+155843,SE,Ljusnetjärnarna,area,osm:3622900848
+156188,SE,Finnsjön,area,osm:3616202098
+156383,FI,Östra Kyrksundet,parts,osm:3600078698
+156681,SE,Dragsjön,area,osm:3600071828
+156689,FI,Morsfjärden,river,osm:3612092559
+157133,SE,Skjervangen,area,osm:3602365230
+157331,SE,Hølvannet,area,osm:3607575663
+157360,SE,Gunnern,area,osm:3608834083
+157389,SE,Hattsunden,wikidata,wikidata:Q32249983
+157397,SE,Lommaren,area,osm:8109997
+157438,SE,Kyrksjön,area,osm:8109986
+157610,SE,Torpsjön,area,osm:42430403
+157682,SE,Tärnan,area,osm:26409131
+157766,SE,Töck,area,osm:3603227229
+157773,SE,Mälaren,area,osm:3601433877
+157911,SE,Edsviken,area,osm:3603150348
+157992,SE,Duvnäsviken,wikidata,wikidata:Q109942806
+158025,SE,Våtsjön,area,osm:3602622285
+158110,SE,Torpe-Infjärden / Gropen,parts,osm:3605655707
+158171,SE,Måsnaren,area,osm:3607619896
+158406,SE,Långsjön,area,osm:3605540710
+158417,SE,Uren,area,osm:3603185540
+158426,SE,Färingen,area,osm:3602327533
+158481,SE,Strömsån,area,osm:3607400468
+158567,SE,Nynäsviken,wikidata,wikidata:Q49099849
+158642,SE,Bosjön,area,osm:3603790985
+158643,SE,Södra Bullaresjön,area,osm:3602925570
+158789,SE,Svingsjön,area,osm:3600195391
+158838,SE,Vrångsjön,area,osm:3613555024
+159043,SE,Hornborgasjön,area,osm:3604583055
+159064,EE,Laidevahe,wikidata,wikidata:Q16409364
+159292,SE,Stora Vrången,area,osm:3603728746
+159322,SE,Stråken,area,osm:3608027895
+159338,SE,Bunn,area,osm:3600009560
+159372,SE,Stråken,area,osm:3608027895
+159445,SE,Domneådammen,area,osm:3610523512
+159533,SE,Långsjön,area,osm:510791380
+160137,DK,Selbjerg Vejle,area,osm:3602814044
+160149,SE,Stråken,area,osm:3602390085
+160232,SE,Måssjö,area,osm:3602953456
+160237,SE,Vidöstern,area,osm:3600007131
+160412,LV,Skrundas zivju dīķi,area,osm:3614470978
+160483,SE,Traryd kraftverk,barrier,osm:way/50053227
+160557,SE,Kvesen,area,osm:3606046284
+160643,LV,Liepājas ezers,area,osm:3611824516
+161076,DK,Norsminde Fjord,wikidata,wikidata:Q23743343
+161315,LT,Ež. Čičirys,area,osm:3601727154
+161349,LT,Pelkė Degėsiai,river,osm:143568141
+161404,LT,Pavėžupio tvenkinys,area,osm:3602351590
+161411,LT,Pavėžupio tvenkinys,area,osm:3602351590
+161423,LT,Pavėžupio tvenkinys,area,osm:3602351590
+161903,DK,Kerteminde Fjord,wikidata,wikidata:Q12321735
+162058,DK,Korsør Nor,river,osm:3605816840
+162367,IE,Inch Lake,area,osm:3617068790
+162486,LT,Novoraisčio durpynas,river,osm:262444089
+162515,DE,Saltvandssøen,area,osm:3608405670
+162653,LT,Išlaužo tvenkinys,area,osm:150543300
+162754,LT,Margių tvenkiniai,area,osm:3603153820
+162886,DE,Salzwasserlagune,area,osm:3611088369
+163045,LT,Dusmenos tvenkinys,wikidata,wikidata:Q61383652
+163138,LT,Tribonių žuvininkystės tvenkinys,area,osm:3602321893
+163153,PL,Jasień,area,osm:3602210419
+163232,DE,Postsee,area,osm:3601477181
+163417,PL,Druzno,area,osm:35709874
+163419,DE,Kronenloch,area,osm:3606787367
+163496,IE,Lough Oughter,area,osm:3605170872
+163612,IE,Lough Gara,area,osm:3600338226
+163663,IE,Lough Gowna,area,osm:3602190930
+163676,IE,Lough Gowna,area,osm:3602190930
+163700,IE,Grange Lough,area,osm:3602638752
+163805,DE,Inselsee,area,osm:3600009154
+163869,PL,Jezioro Wulpińskie,area,osm:3601704668
+163879,PL,Jezioro Drwęckie,area,osm:3600088229
+163963,PL,Obiekt Stawowy Tylkowo,wikidata,wikidata:Q121329673
+164038,PL,Dłużek,area,osm:31342137
+164078,IE,Streamstown Bay,wikidata,wikidata:Q26715328
+164087,DE,Speicherbecken Leybuchtpolder,area,osm:3607446795
+164231,NL,Raskes,wikidata,wikidata:Q35723165
+164249,DE,Emder Hafen,river,osm:3601783479
+164284,PL,Kanał Lateralny,area,osm:3601308451
+164305,PL,Jezioro Wieczno Północne,area,osm:3608353255
+164478,PL,Stawy Ostrówek,area,osm:3606993418
+164501,IE,Vartry Reservoir Upper,area,osm:3616301522
+164610,PL,Stara Żwirownia,area,osm:193424252
+164646,DE,Ruppiner See,area,osm:3600151954
+164892,PL,Jezioro Bronisławskie,area,osm:3608265899
+165060,NL,Hoekplas / Krentenplas,parts,osm:3613007784
+165065,DE,Ketziner Havel,river,osm:3600022099
+165066,DE,Beetzsee,area,osm:5059009
+165085,NL,Grote Plas,river,osm:3601204571
+165146,DE,Havel,area,osm:3600173249
+165319,NL,Zuidplas,area,osm:3601357687
+165393,DE,Heerter See,area,osm:112594975
+165407,PL,Jezioro Wojnowskie,area,osm:3610110479
+165450,NL,Ravensberg,area,osm:3614671863
+165458,NL,Vrijhoef / Nieuwenbroek / Roggebroek / …,parts,osm:3606531633
+165477,NL,Rhederlaag,area,osm:3600911909
+165478,PL,Osadnik Gajówka,area,osm:63952936
+165490,DE,Sandteich / Waldteich / Birkenteich / …,parts,osm:172840690
+165511,NL,Eiland van Maurik,area,osm:3613928232
+165559,NL,Slufter,area,osm:140592566
+165636,NL,De Goudenham,area,osm:3601168171
+165657,NL,De Lithse Ham,area,osm:78801716
+165679,NL,Petrusplaat,area,osm:100213443
+165681,NL,Kraaijenbergse Plassen,area,osm:3613286238
+165697,NL,Honderd en Dertig,area,osm:100203292
+165702,DE,Grindsee,area,osm:12696718
+165708,NL,De Gijster,area,osm:99800241
+165729,DE,Xantener Nordsee,area,osm:9244506
+165742,DE,Xantener Südsee,area,osm:9244507
+165766,DE,Muldestausee,area,osm:3604675367
+165782,DE,Großer Goitzschesee,area,osm:3600049688
+165805,DE,Landschaftssee Köckern,area,osm:4720481
+165810,DE,Großer Goitzschesee,area,osm:3600049688
+165832,PL,Staw Murzynów Drugi / Staw Trzcielin Wielki,parts,osm:27313763
+165850,PL,Staw Sercowy / Staw Duży / Staw Śluzowy / …,parts,osm:44388468
+165851,PL,Staw Łąkowy / Staw Lubuski,parts,osm:105511769
+165856,PL,Andrzej,area,osm:188453820
+165858,PL,Staw Górnik / Staw Wrocławicki,parts,osm:190295463
+165864,PL,Staw Słoneczny Górny,area,osm:3618097260
+165868,PL,Staw Golica,area,osm:3603755093
+165876,PL,Staw Jasny Dolny,area,osm:235979132
+165879,PL,Staw Jan / Staw Niezawodny Dolny / Staw Niezawodny Górny,parts,osm:3603175490
+165882,PL,Staw Grabownica,area,osm:188453818
+165887,PL,Staw Duża Mewa,area,osm:3604733667
+165888,DE,Blunoer Südsee (Nordschlauch),area,osm:1184783683
+165891,PL,Staw Niezgoda I / Staw Niezgoda II,parts,osm:176928739
+165892,PL,Staw Duża Grabówka,area,osm:130519139
+165894,PL,Stary Staw,area,osm:172856917
+165897,PL,Staw Żabiniec Duży / Staw Żabieniec Duży / Staw Żabieniec Mały / …,parts,osm:130519133
+165903,PL,Jeleni II,area,osm:172856947
+165920,PL,Staw Rudy,area,osm:3603128437
+165937,PL,Stary Staw,area,osm:3623184014
+165942,DE,Speicherbecken Lohsa II,area,osm:3610922380
+165975,DE,Borschützer See,area,osm:25867028
+165995,DE,Speicherbecken Lohsa I (Mortkasee),area,osm:3600898944
+165998,DE,Teich 1 Lohsa / Teich 4 Lohsa,parts,osm:157924548
+166001,DE,Bärwalder See,area,osm:155704994
+166005,DE,Bärwalder See,area,osm:155704994
+166024,PL,Mikołaj,area,osm:288063112
+166059,BE,Verbindingsdok,river,osm:87646846
+166063,PL,Staw Wolno Stary,area,osm:112589177
+166083,PL,Zalew Wąglanka - Miedzna,area,osm:188608630
+166164,NL,Plas Hatenboer,area,osm:1077271674
+166168,NL,Lange Vlieter,area,osm:113206045
+166175,NL,Boschmolenplas,area,osm:3601585354
+166190,NL,Grote Hegge,area,osm:966312249
+166192,DE,Hochwasserrückhaltebecken Straußfurt,area,osm:26258528
+166200,NL,Vissenakkerplas,area,osm:3601585681
+166210,NL,Molenplas,area,osm:3613281370
+166217,DE,Groitzscher See,area,osm:24416300
+166265,BE,Negenoord-Oost,area,osm:3616050755
+166416,PL,Staw Wyrwidąb / Staw Nowy / Staw Marian,parts,osm:34262696
+166513,PL,Chańcza,area,osm:238074715
+166524,PL,Staw Posmyk,area,osm:3603583376
+166571,PL,Staw Sobieski,area,osm:127257855
+166678,W,Ozero Zhaksytuz,wikidata,wikidata:Q32207040
+166697,PL,Dzierżno Małe,area,osm:3601742284
+166730,PL,Pogoria 3,area,osm:34261695
+166739,PL,Krakowski / Kasztelan / Kanclerz / …,parts,osm:40397498
+166889,PL,Salm Duży / Babiczak Północny / Babiczak Południowy,parts,osm:62286877
+166952,PL,Suchy Zbiornik Przeciwpowodziowy Racibórz Dolny,area,osm:863352603
+166975,PL,Stara Trząska / Nowa Trząska / Staw Wiśniewski / …,parts,osm:43647723
+166986,PL,Nad Rzeką / Marynin Górny / Marynin Dolny / …,parts,osm:180176825
+166987,PL,Pilawa,area,osm:180176843
+166997,PL,Staw Cyranka / Staw Lekacz / Mała Mewa,parts,osm:192110289
+167001,PL,Staw Syryński / Staw Lubomski / Staw Świerkloch,parts,osm:1548300106
+167002,PL,Artur / Nowy Spytkowski / Róża / …,parts,osm:3612627403
+167104,CZ,Větrov / Dubový rybník / Mělčina / …,parts,osm:30448992
+167220,CZ,Bezruč,area,osm:3606833841
+167508,CZ,Hradecký rybník,area,osm:56030910
+167530,CZ,Tovačovské jezero III,area,osm:55987971
+167572,DE,Angelhofer Altrhein,area,osm:3602108284
+167619,FR,Lac des Deux Amants,area,osm:3601407882
+167626,FR,Tourbière de Sèves,area,osm:1339137813
+167632,CZ,Doubravický rybník / Pláňavský rybník / Němčický rybník,parts,osm:3603202083
+167648,DE,Erlichsee,area,osm:3601984975
+167697,FR,Grand lac de Bouafles,area,osm:3600013708
+167817,CZ,Volešek,area,osm:3603152494
+167825,DE,Landeshafen Wörth,area,osm:3600540099
+167831,FR,Lac de Moisson-Lavacourt,area,osm:171520563
+167879,CZ,Svět,area,osm:3606964137
+167897,FR,Bassin des Mouettes,area,osm:3607310444
+167899,CZ,Starý rybník,area,osm:3870486
+167927,CZ,Vrkoč,area,osm:3870646
+167986,CZ,Dvorský rybník / Výtopa / Komárovský rybník / …,parts,osm:51264823
+168050,CZ,Dolní Jaroslavický rybník,area,osm:51262939
+168114,SK,Senianske rybníky,area,osm:3611659080
+168129,DE,Laufwasserkraftwerk Landau,barrier,osm:way/95405958
+168166,SK,Jazero Geča,area,osm:3608493181
+168203,DE,Wasserkraftwerk Faimingen,barrier,osm:way/136274138
+168222,SK,Kechnec,area,osm:3603704583
+168229,DE,Haldensee / Karlshofsee / Emmausheimsee / …,parts,osm:173228166
+168396,HU,Rétközi-tó,area,osm:3611741410
+168480,FR,Plan d'eau de la Cantache,area,osm:3601249811
+168542,RO,Lacul Taraseni,area,osm:234918743
+168557,FR,Retenue de la Chèze,area,osm:3603365094
+168572,DE,Lechstaustufe 14 – Pitzling,barrier,osm:way/152069236
+168593,HU,Leveleki Víztározó,area,osm:33235542
+168596,HU,Gólem-tó,area,osm:3603404634
+168606,HU,Debreczeni-tó,area,osm:3602605627
+168610,FR,Baie de Kérogan,river,osm:3604055840
+168613,RO,Rogojești 2,area,osm:3603499988
+168634,HU,Egerszalóki-víztározó,area,osm:3614079198
+168651,HU,Hoór-völgye víztározó,area,osm:3614331519
+168770,HU,Kondás-tó,area,osm:3601756209
+168827,DE,Sylvensteinspeicher,area,osm:3602066758
+168828,HU,Fényes-tó,area,osm:252863549
+168845,HU,Csécs-mocsár III. / Csécs-mocsár VI. / Csécs-mocsár V.,parts,osm:252866185
+168862,HU,Bokodi-tó,area,osm:3603306977
+168922,RO,Eleșteele Jijiei și Miletinului,area,osm:84151899
+168929,RO,Eleșteele Jijiei și Miletinului,area,osm:84151899
+168945,RO,Eleșteele Jijiei și Miletinului,area,osm:84151899
+168979,HU,Zámolyi-víztározó,area,osm:3605645718
+169001,HU,Kecskeri tározó,area,osm:33235446
+169009,HU,Pátkai-víztározó,area,osm:3605646051
+169039,RO,Podu Iloaiei,dam,gdw:3771
+169041,HU,Napsugár 1 Horgásztó / Napsugár-horgásztó,parts,osm:way/170656586
+169050,RO,Lacul Vârșolț,area,osm:88372882
+169280,HU,Fehér-szék,river,osm:32921121
+169296,RO,Lacul de acumulare Floroiu,area,osm:336610708
+169303,HU,Halastavak,parts,osm:3617416187
+169318,FR,Lac du Cébron,area,osm:42254601
+169362,FR,Lac de la Sorme,area,osm:276604802
+169397,RO,Racova,barrier,osm:way/1458677567
+169403,HU,Veker-laposi-termáltó,area,osm:228357329
+169407,RO,Lacul de acumulare Beliș-Fântânele,area,osm:3609062865
+169452,HU,Marcali-víztározó,area,osm:3608168185
+169456,RO,Zau,area,osm:30053055
+169485,SI,Vuzenica,dam,gdw:3801
+169491,AT,Wehranlage St. Martin,barrier,osm:node/2139262201
+169492,SI,Vuhred,dam,gdw:3802
+169504,HU,Csaj-tó,area,osm:3603325576
+169619,FR,Lac de la Touche Poupard,area,osm:103150066
+169708,HU,Hársasberki halastó,area,osm:33593074
+170013,FR,Allement,dam,gdw:3819
+170174,FR,Retenue de Fades-Besserve,area,osm:42236320
+170307,HR,Stari Dunav,area,osm:3600299683
+170332,IT,Lago di Annone,area,osm:3601426711
+170381,HR,Ribnjak Donji Miholjac,area,osm:761965821
+170417,RO,Acumularea Avrig,area,osm:3602446363
+170493,IT,Torbiere del Sebino,parts,osm:3602215501
+170515,HR,Ribnjak Baranja,area,osm:3610566051
+170517,HR,Ribnjak Grudnjak,area,osm:39122198
+170520,IT,Valle Nova,area,osm:3601597339
+170533,HR,Ribnjak Baranja,area,osm:3610566051
+170536,HR,Ribnjak Crna Mlaka,area,osm:323217723
+170574,HR,Ribnjak Pisarovina,area,osm:3610565909
+170585,HR,Ribnjaci Poljana Pakračka,area,osm:320455345
+170608,HR,Ribnjaci Poljana Pakračka,area,osm:320455345
+170616,HR,Ribnjaci Garešnica,area,osm:320454771
+170630,RO,Lacul Siriu,area,osm:82413326
+170654,FR,Grangent,dam,gdw:3842
+170679,HR,Banova Jaruga,area,osm:15237406
+170695,HR,Ribnjaci Lipovljani,area,osm:3604550204
+170701,HR,Ribnjaci Lipovljani,area,osm:3604550204
+170714,RO,Lacul Rîușor,area,osm:28495304
+170784,IT,Lago di Candia,area,osm:86387291
+170796,IT,Laguna di Venezia,area,osm:3603049430
+170834,IT,Laguna di Venezia,area,osm:3603049430
+170868,FR,Lac de Marcillac,area,osm:42252811
+170872,FR,Lac du Barrage de l'Aigle,area,osm:252017885
+170943,RO,Acumularea Dăești,area,osm:3611555142
+170948,RO,Jirlău,area,osm:39724681
+170973,FR,Le Chastang,dam,gdw:3855
+170975,FR,Barrage de Lavalette,area,osm:39696119
+170980,HR,Ribnjaci Jasinje,area,osm:320562812
+170988,HR,Ribnjaci Jasinje,area,osm:320562812
+170996,HR,Ribnjaci Jasinje,area,osm:320562812
+170999,IT,Laghi di Mantova,area,osm:3603318151
+171016,RO,Balta Blasova,area,osm:88366206
+171042,RO,Zigoneni,dam,gdw:3858
+171043,FR,Lac d'Enchanet,area,osm:30433700
+171056,FR,Hautefage,dam,gdw:3861
+171132,FR,Lac de Monteynard-Avignonet,area,osm:3605489844
+171162,RO,Băbeni,dam,gdw:3870
+171202,RO,Ionești,dam,gdw:3872
+171221,FR,Lac du Barrage de Sarrans,area,osm:3611573017
+171286,FR,Réservoir de Montézic,area,osm:3603464137
+171306,FR,Lac de Couesques,area,osm:286600487
+171314,IT,Valle di Fattibello,area,osm:3617232348
+171344,RO,Lacul Strachina,area,osm:88364100
+171369,IT,Cassa Bassarone,area,osm:33848423
+171377,IT,Cassa Campotto,river,osm:33848425
+171409,IT,Chiaro Pola Longa,area,osm:3607443322
+171410,IT,Chiaro Vena del Largo,area,osm:3607428838
+171414,FR,Castelnau,dam,gdw:3880
+171423,IT,Pialassa Piomboni,area,osm:3610357242
+171424,IT,Chiaro Gondolini / Chiaro del Pontazzo / Pialassa della Risega / …,parts,osm:903805442
+171431,FR,La Durance,river,osm:82329605
+171450,RO,Slatina,dam,gdw:3882
+171469,HR,Velo blato,area,osm:525709800
+171695,FR,Bassin d'Éclusées de Cadarache,area,osm:356043687
+171697,FR,Lac de Montpezat,area,osm:703038814
+171723,FR,Lac du Laouzas,area,osm:3600446190
+171729,ES,Encoro das Forcadas,area,osm:3618098687
+171739,FR,Marais Central,area,osm:42248402
+171752,FR,Étang du Médard,area,osm:11113887
+171753,FR,Le salin d’Aigues-Mortes,river,osm:287499127
+171755,FR,Cuvette du Lairan,area,osm:11543319
+171768,FR,Clos du Pigeonnier,area,osm:9584011
+171773,FR,Étang de Pierre Blanche,area,osm:11013745
+171784,FR,Étang du Cabri,parts,osm:99198995
+171787,FR,Plaine de Saint-Jean,parts,osm:11408718
+171790,FR,Bras mort de Saint-Roman,area,osm:3601430506
+171797,FR,Étang d'Ingril,area,osm:39912371
+171802,FR,Étang de la Vignolle,area,osm:9587619
+171815,ES,Encoro do Eume,area,osm:25975058
+171816,BG,Yazovir Beli Lom,area,osm:181596332
+171824,ES,Embalse de Doiras,area,osm:229672952
+171825,FR,Salin de Giraud,area,osm:3610695338
+171826,IT,Lago di Cingoli,area,osm:3601872547
+171834,FR,Étang du Jonquier,area,osm:3613586975
+171836,FR,Jeu de Maille,area,osm:797646989
+171840,FR,Les Pointes / Baisses de Saint-Genest,parts,osm:9590676
+171845,FR,They de Sainte-Ursule,area,osm:3608505819
+171856,FR,Étang du Bagnas,area,osm:3603694822
+171857,BG,Yazovir Saedinenie,area,osm:179331433
+171858,BG,Yazovir Telish,area,osm:25236773
+171868,FR,Barrage le Manciès,barrier,osm:way/261654241
+171892,BG,Yazovir Dabnika,area,osm:914966402
+172022,FR,Étang de Leucate,area,osm:3600305495
+172056,BG,Yazovir Poroy,area,osm:25222243
+172111,BG,Atanasovsko ezero,area,osm:26243964
+172148,ES,San Esteban,dam,gdw:3999
+172179,ES,Encoro de Prada,area,osm:70926595
+172182,ES,Encoro de Castrelo de Miño,area,osm:3617067996
+172184,IT,Lago del Salto,area,osm:3615512833
+172204,ES,Encoro da Frieira,area,osm:3618103720
+172218,ES,Encoro das Portas,area,osm:39577971
+172267,ES,Encoro do Lindoso,area,osm:3616196443
+172275,ES,Laguna de Salina Grande,area,osm:3601436111
+172277,PT,Albufeira de Touvedo,area,osm:3602446035
+172296,PT,Albufeira de Vilarinho das Furnas,area,osm:3616202417
+172345,ES,Embalse de Castro,area,osm:53085064
+172350,PT,Albufeira do Azibo,area,osm:3602455968
+172355,ES,Embalse de Linares del Arroyo,area,osm:3603677231
+172364,ES,Embalse de Villalcampo,area,osm:3609048934
+172373,IT,Invaso Capaccio,area,osm:3602531010
+172377,IT,Saline di Margherita di Savoia,area,osm:3600009403
+172381,IT,Saline di Margherita di Savoia,area,osm:3600009403
+172384,IT,Saline di Margherita di Savoia,area,osm:3600009403
+172403,GR,Techniti Limni Thisavrou,area,osm:3602368655
+172405,GR,Techniti Limni Platanovrysi,area,osm:3602368658
+172448,IT,Invaso Capacciotti,area,osm:3601395329
+172450,PT,Albufeira da Valeira,area,osm:3603688753
+172454,PT,Albufeira da Régua,area,osm:3618334925
+172457,PT,Albufeira do Pocinho,area,osm:3603688749
+172468,PT,Albufeira do Torrão,area,osm:3605011894
+172472,PT,Albufeira do Carrapatelo,area,osm:3603688774
+172582,IT,Lago di Serra di Corvo,area,osm:28062233
+172623,ES,Bassa de l'Estrella,area,osm:23546720
+172635,ES,Gran Calaix,area,osm:3603979462
+172652,ES,L'Encanyissada,area,osm:3608384667
+172660,IT,Lago Maccheronis,area,osm:3618861496
+172662,PT,Ria de Aveiro,river,osm:3603970961
+172681,GR,Limni Cheimaditida,area,osm:273678218
+172684,IT,Lago di San Giuliano,area,osm:32959895
+172716,IT,Lago di Ponte Fontanelle,area,osm:130569969
+172742,GR,Techniti Limni Asomaton,area,osm:3616854893
+172773,PT,Albufeira do Sabugal,area,osm:3604774337
+172779,IT,Bacino Alento,area,osm:86677846
+172780,PT,Albufeira da Raiva,area,osm:159074165
+172786,ES,Vega del Porcal,area,osm:23658951
+172790,IT,Lago del Pertusillo,area,osm:69488894
+172792,PT,Albufeira da Meimoa,area,osm:3610867804
+172801,W,Çamlıgöze,dam,gdw:4171
+172815,ES,Embalse de Rivera de Gata,area,osm:3605304117
+172818,ES,Embalse de Borbollón,area,osm:3602130037
+172823,ES,Embalse de Valdeobispo,area,osm:29407149
+172833,ES,Embalse de Jerte - Plasencia,area,osm:37859439
+172864,PT,Albufeira da Marateca,area,osm:3607768755
+172871,PT,Albufeira da Barragem da Idanha,area,osm:3612629857
+172876,PT,Albufeira do Cabril,area,osm:3602665375
+172880,ES,Embalse de Portaje,area,osm:3605608737
+172884,PT,Albufeira da Bouçã,area,osm:3618346106
+172926,W,Embalse de Benagéber,wikidata,wikidata:Q11681438
+172957,PT,Albufeira de Pracana,area,osm:3619664417
+172965,ES,Embalse de Contreras,area,osm:3603015325
+172967,PT,Albufeira de Fratel,area,osm:3602643879
+172983,ES,Pantano de Guadiloba,area,osm:23094596
+172987,PT,Albufeira de Belver,area,osm:3602431470
+173051,IT,Lago di Genna is Abis,area,osm:458999761
+173055,ES,Embalse del Ruecas,area,osm:24003585
+173060,ES,Embalse de Cortes de Pallás,area,osm:3612484760
+173070,ES,Embalse de Cubilar,area,osm:3618080540
+173077,IT,Saline Contivecchi,area,osm:3617085790
+173107,ES,Embalse del Gargáligas,area,osm:24003647
+173126,IT,Stagno di Capoterra,area,osm:28721428
+173142,ES,Embalse de Horno Tejero,area,osm:24008980
+173144,ES,Embalse del Boquerón,area,osm:24008981
+173162,ES,Embalse Gasset,area,osm:26585965
+173199,IT,Stagno di Baiocco / Stagno di Porto Botte,parts,osm:137823923
+173203,PT,Albufeira de Maranhão,area,osm:3601977571
+173213,IT,Lago di Sant'Anna,area,osm:56023868
+173277,ES,Ses Salines,area,osm:74370200
+173286,GR,Limnothalassa Gyras,area,osm:3602988834
+173318,ES,Vega del Jabalón,area,osm:3605472711
+173333,PT,Albufeira do Divor,area,osm:83601312
+173335,ES,Embalse de Marisánchez - La Cabezuela,area,osm:28665255
+173371,ES,Embalse de Fresneda II,area,osm:42261209
+173380,ES,Embalse de los Molinos del Matachel,area,osm:37910244
+173385,PT,Albufeira de Monte Novo,area,osm:3615716272
+173401,ES,Embalse del Aguijón,area,osm:42865450
+173429,PT,Albufeira da Ribeira da Caridade,area,osm:3602124381
+173436,ES,Brovales,area,osm:42928432
+173448,ES,Embalse de ArroyoConejo,area,osm:3603659081
+173452,GR,Ichthyotrofeio Gourounopoules,area,osm:3608904925
+173453,ES,Embalse de Valuengo,area,osm:83077184
+173472,PT,Albufeira de Vale do Gaio,area,osm:3604831031
+173507,PT,Albufeira de Odivelas,area,osm:3601636770
+173513,ES,El Fondo de Ponent,area,osm:69968413
+173517,ES,El Fondo de Llevant,area,osm:69968417
+173526,GR,Limnothalassa Prokopos,area,osm:23538581
+173610,IT,Lago Poma,area,osm:738665255
+173611,PT,Albufeira do Enxoé,area,osm:3602025716
+173643,PT,Albufeira do Roxo,area,osm:3609318563
+173659,PT,Albufeira de Morgavel,area,osm:3608195849
+173680,PT,Albufeira de Campilhas,area,osm:3617915959
+173691,ES,Embalse de Zufre,area,osm:3603428381
+173710,ES,Embalse del Cobre,area,osm:410798060
+173712,PT,Albufeira do Monte da Rocha,area,osm:3615431557
+173716,ES,Embalse de Sotiel,area,osm:3613514346
+173730,ES,Embalse de la Minilla,area,osm:3618071614
+173787,ES,Embalse del Sancho,area,osm:3605414869
+173850,PT,Albufeira de Odeleite,area,osm:3601203341
+173851,ES,Canal de Alfonso XIII,river,osm:3603960988
+173871,PT,Albufeira de Beliche,area,osm:3602727413
+173878,PT,Albufeira do Funcho,area,osm:3610612864
+173903,PT,Albufeira de Odeáxere,area,osm:3601204358
+173924,ES,Embalse de la Puebla de Cazalla,area,osm:39349421
+173929,ES,Charco de la Boca,wikidata,wikidata:Q133459901
+173954,ES,Embalse Torre del Águila,area,osm:75238043
+173965,ES,Lucio de Mari López,area,osm:187671804
+173986,ES,Piscifactoría Veta la Palma,area,osm:576033974
+173992,ES,Piscifactoría Veta la Palma,area,osm:576033974
+173994,ES,Piscifactoría Veta la Palma,area,osm:576033974
+173995,ES,Piscifactoría Veta la Palma,area,osm:576033974
+173998,ES,Lucio de Sevilla,area,osm:1130989281
+173999,ES,Piscifactoría Veta la Palma,area,osm:576033974
+174000,ES,Lucio de los Ánsares,area,osm:187671812
+174003,ES,Piscifactoría Veta la Palma,area,osm:576033974
+174005,ES,Piscifactoría Veta la Palma,area,osm:576033974
+174009,ES,Piscifactoría Veta la Palma,area,osm:576033974
+174014,ES,Piscifactoría Veta la Palma,area,osm:576033974
+174018,ES,Salinas de Algaida,area,osm:220276160
+174019,ES,Lucio del Membrillo,area,osm:187671792
+174045,ES,Salina de Nuestra Señora del Rocío,river,osm:220276161
+179735,W,Kangimi Reservoir,wikidata,wikidata:Q34893860
+185007,W,Lake Ohakuri,wikidata,wikidata:Q1801028
+1347100,RO,Axinte,area,osm:234918749
+1349980,RO,Balta Arinis,area,osm:88373230
+1350050,RO,Acumularea Pîrcovaci,area,osm:33375327
+1350232,RO,Lacul Vlădeni,area,osm:971335953
+1350270,RO,Lacul Vlădeni,area,osm:971335953
+1350421,RO,Eleșteele Jijiei și Miletinului,area,osm:84151899
+1351410,RO,Lacul Ezăreni,area,osm:48437844
+1351752,RO,Amenajarea Piscicolă Schitu Duca,area,osm:166514675
+1351945,RO,Ferma Piscicolă Bălănești-Câmp,area,osm:258044461
+1352015,RO,Lacul Țaga Mare,area,osm:88372085
+1352056,RO,Acumularea Piscicolă Budurleni,area,osm:88372270
+1352361,RO,Negrești,area,osm:88373226
+1352966,RO,Ferma Piscicolă Glodeni,area,osm:88371580
+1353025,RO,Ferma Piscicolă Glodeni,area,osm:88371580
+1353052,RO,Ferma Piscicolă Glodeni,area,osm:88371580
+1353082,RO,Ferma Piscicolă Glodeni,area,osm:88371580
+1353180,RO,Zau,area,osm:30053055
+1354549,RO,Iazul de decantare Geamăna,area,osm:3620227383
+1355358,RO,Pereschiv,barrier,osm:node/5914461408
+1355453,RO,Lacul Ghioroc,wikidata,wikidata:Q6475988
+1356659,RO,Petrești,dam,gdw:5856
+1356927,RO,Siret,river,osm:3610534882
+1357428,RO,Lacul de acumulare Tău,area,osm:88365492
+1357813,RO,Lac de Acumulare Sântămăria-Orlea,area,osm:222140879
+1357899,RO,Lacul Pecineagu,area,osm:88365865
+1358492,RO,Lacul Mărul,area,osm:88363976
+1358702,RO,Lacul Poliacova,area,osm:3611564537
+1358923,RO,Gura Apelor,area,osm:23986698
+1358935,RO,Lacul Măneciu,area,osm:88365476
+1359117,RO,Lacul Bulbera,area,osm:3612722068
+1359140,RO,Lacul Bulbera,area,osm:3612722068
+1359151,RO,Olt,river,osm:3602435464
+1359166,RO,Acumularea Cîndești,area,osm:24362550
+1359260,RO,Lacul Paltinu,area,osm:3617905494
+1359276,RO,Lacul Băclăneștii Mari,area,osm:28726314
+1359290,RO,Olt,river,osm:3602435464
+1359349,RO,Delta Mică,river,osm:3601306988
+1359383,RO,Lacul Gozna,area,osm:5063191
+1359475,RO,Canalul Șontea,river,osm:363983364
+1359487,RO,Delta Mică,river,osm:3601306988
+1359518,RO,Amenajarea Obretin,area,osm:3601306996
+1359541,RO,Lacul Misăilă,area,osm:88117688
+1359759,RO,Lacul Vatafu (Bijan),area,osm:3618071597
+1359977,RO,Lacul Gorgoștel,area,osm:26789350
+1360061,RO,Lacul Traian,area,osm:88117040
+1360316,RO,Lacul de acumulare Prisaca,area,osm:3612242363
+1360317,RO,Lacul Babadag,area,osm:88365741
+1360439,RO,Coada Calului,area,osm:449519311
+1360464,RO,Holbina Trei Bibani,area,osm:449555617
+1360487,RO,Lacul Orlova,area,osm:449555616
+1360492,RO,Holbina Trei Bibani,area,osm:449555617
+1360494,RO,Holbina Trei Bibani,area,osm:449555617
+1360512,RO,Vararia,area,osm:449519310
+1360522,RO,Vararia,area,osm:449519310
+1360767,RO,Fermă Piscicolă Cornești,area,osm:88363014
+1360791,RO,Lacul Cosnei,area,osm:88365284
+1360887,RO,Balta Barbuceanu,area,osm:88362103
+1361009,RO,Zăvoiu Orbului,dam,gdw:5885
+1361074,RO,Saratuica,area,osm:88363281
+1361189,RO,Lacul Sinoe,area,osm:3601395380
+1361209,RO,Cătrunești 2,area,osm:950045196
+1361328,RO,Lacul Săpunari,area,osm:88361508
+1361384,RO,Brănești II,area,osm:21548719
+1361441,RO,Lacul Nucetu,area,osm:1211314388
+1361466,RO,Balta Milcov,area,osm:88359656
+1361536,RO,Lacul Podu Pitarului,area,osm:88360277
+1361621,RO,Dyno Lake,area,osm:214684205
+1361954,RO,Bălăsan,river,osm:88342657
+1362005,RO,Lacul Conacu,area,osm:88360063
+1362139,RO,Lacul Tătlăgeac,area,osm:3616278352
+1362179,RO,Lacul Furculești,area,osm:88101018

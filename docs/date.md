@@ -6,7 +6,7 @@ Un rând este un lac. Codarea este UTF-8, separatorul este virgula, zecimalele a
 | Coloană | Ce înseamnă |
 |---|---|
 | `hylak_id` | numărul lacului în HydroLAKES 1.0 |
-| `name` | numele, dacă există în OpenStreetMap, Wikidata, GeoNames sau HydroLAKES |
+| `name` | numele, dacă există în OpenStreetMap, Wikidata, GeoNames, Global Dam Watch sau HydroLAKES; mai multe nume despărțite de „/” înseamnă că acel contur cuprinde mai multe ape. Sursa numelor căutate ulterior: [experiments/names/found.csv](../experiments/names/found.csv) |
 | `nearest_settlement` | cea mai apropiată localitate |
 | `managed_as` | `reservoir` = are un baraj cunoscut, `fishpond` = heleșteu, gol = niciunul cunoscut |
 | `usual_ha` | suprafața obișnuită: valoarea sub care se află 80% din veri |

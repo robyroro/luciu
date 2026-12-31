@@ -1,6 +1,7 @@
 # Monthly pilot: 17 water bodies on six continents.
 # The first 13 come from draw.py (random, fixed seed). The last four were chosen because their changes are known from
 # elsewhere, so they test the method; they say nothing about lakes in general.
+# Names come from HydroLAKES, Wikidata or Global Dam Watch, never from OpenStreetMap: these results are published under CC BY.
 name = "pilot"
 years = [2016, 2026]
 months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
@@ -26,18 +27,21 @@ climate = "tropical"
 id = 179735
 chosen = "random"
 label = "Nigeria, reservoir"
+name = "Kangimi Reservoir"  # Wikidata Q34893860, Global Dam Watch
 climate = "tropical"
 
 [[lake]]
 id = 166678
 chosen = "random"
 label = "Kazakhstan, steppe lake"
+name = "Ozero Zhaksytuz"  # Wikidata Q32207040
 climate = "semi-arid, salt crust"
 
 [[lake]]
 id = 172801
 chosen = "random"
 label = "Turkey, reservoir"
+name = "Çamlıgöze"  # Wikidata Q1090346 (the dam), Global Dam Watch
 climate = "temperate"
 
 [[lake]]
@@ -50,6 +54,7 @@ climate = "cold, frozen in winter"
 id = 172926
 chosen = "random"
 label = "Spain, reservoir"
+name = "Embalse de Benagéber"  # Wikidata Q11681438, Global Dam Watch
 climate = "semi-arid"
 
 [[lake]]
@@ -75,6 +80,7 @@ climate = "arid"
 id = 185007
 chosen = "random"
 label = "New Zealand, reservoir"
+name = "Lake Ohakuri"  # Wikidata Q1801028, Global Dam Watch
 climate = "temperate"
 
 [[lake]]
@@ -87,6 +93,7 @@ climate = "tropical"
 id = 10326
 chosen = "random"
 label = "Brazil, Minas Gerais reservoir"
+name = "Cajuru"  # Global Dam Watch (the dam)
 climate = "tropical highland"
 
 [[lake]]

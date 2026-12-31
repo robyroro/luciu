@@ -1,4 +1,7 @@
-"""Lake names from GeoNames, Wikidata and OpenStreetMap, matched by position."""
+"""Lake names from GeoNames, Wikidata and OpenStreetMap, matched by position.
+
+    python -m luciu.names        # puts the names of experiments/names/found.csv on the maps already made, without measuring again
+"""
 import io
 import json
 import re
@@ -12,7 +15,7 @@ import pandas as pd
 import pyogrio
 import requests
 
-from .config import EU, RAW
+from .config import CACHE, EU, OUT, RAW, ROOT
 
 AGENT = {"User-Agent": "lake-area-research/0.1"}
 WATER_CODES = {"LK", "LKS", "LKN", "LKO", "LKC", "LKI", "LKX", "LGN", "LGNS", "RSV", "RSVI", "PND", "PNDS", "PNDSF"}
@@ -150,6 +153,14 @@ def _nice(name):
     return name.translate(str.maketrans("ŞşŢţ", "ȘșȚț"))
 
 
+FOUND = ROOT / "experiments" / "names" / "found.csv"
+
+
+def found_later():
+    """Names looked up lake by lake for those the sources above leave nameless; each row says where the name comes from."""
+    return pd.read_csv(FOUND).set_index("hylak_id").name.to_dict() if FOUND.exists() else {}
+
+
 # names that no source writes properly
 FIXED = {14221: "Balta Albă"}
 
@@ -201,6 +212,7 @@ def attach(lakes, code):
     metric = lakes[["hylak_id", "geometry"]].to_crs(3035)
     metric["geometry"] = metric.buffer(100)
     names, kinds, seen, found = {}, {}, {}, {}
+    ids = set(lakes.hylak_id)
     shore = metric.set_index("hylak_id").geometry.boundary
     own = lakes.set_index("hylak_id").lake_name.dropna()
     for source in (osm, wikidata, geonames):
@@ -223,6 +235,9 @@ def attach(lakes, code):
         if n:
             names.setdefault(hid, _nice(n))
     names.update({k: v for k, v in FIXED.items() if k in set(lakes.hylak_id)})
+    for hid, n in found_later().items():
+        if hid in ids:
+            names.setdefault(hid, n)
     # same name with and without accents: keep the properly written one
     for hid, n in names.items():
         same = [m for m in seen.get(hid, []) if _bare(m) == _bare(n)] or [n]
@@ -241,3 +256,33 @@ def attach(lakes, code):
     near = gpd.sjoin_nearest(metric, p[["name", "geometry"]]).drop_duplicates("hylak_id").set_index("hylak_id").name
     out["near"] = out.hylak_id.map(near).map(_nice)
     return out
+
+
+def refresh(code, new):
+    """Fills the empty names in a country's finished tables. A name that is already there is never replaced, and no number changes."""
+    page, sheet, full = CACHE / "web" / f"{code}.json", OUT / "results" / f"{code}.csv", CACHE / f"result_{code}.parquet"
+    if not page.exists():
+        return 0
+    rows = json.loads(page.read_text("utf-8"))
+    empty = [r for r in rows if not r["n"] and r["id"] in new]
+    for r in empty:
+        r["n"] = new[r["id"]]
+    page.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    d = pd.read_csv(sheet, dtype=str, keep_default_na=False)  # as text, so that every other cell stays as it was written
+    d["name"] = [n or new.get(int(i), "") for n, i in zip(d.name, d.hylak_id)]
+    d.to_csv(sheet, index=False, encoding="utf-8")
+    d = pd.read_parquet(full)
+    d["name"] = d.name.where(d.name.notna(), d.hylak_id.map(new))
+    d.to_parquet(full)
+    return len(empty)
+
+
+if __name__ == "__main__":
+    import shutil
+
+    from .export import WEB, join_eu
+    names = found_later()
+    print({code: n for code in EU if (n := refresh(code, names))})
+    for where, name in ((CACHE / "web", "RO.json"), (OUT / "results", "RO.csv")):
+        shutil.copy(where / name, WEB)
+    join_eu()

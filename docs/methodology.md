@@ -7,6 +7,7 @@ Luciu measures how much open water a lake shows to a satellite. It has two metho
 | `s2-summer-1` | the published maps of Romania and the EU | July–September, 2016–2026 | frozen baseline |
 | `s2-month-4` | the world pilot | calendar months | current |
 | `landsat-month-4` | checking the monthly method | calendar months | current |
+| `s2-month-5`, `landsat-month-5` | nothing yet | calendar months | written, not checked on new lakes |
 | `luciu-anomaly/2` | unusual months | calendar months | current |
 
 Numbers 1 to 3 of the monthly method were tried during development and never published. What was wrong with them is told [below](#why-the-monthly-method-is-at-number-4).
@@ -86,7 +87,9 @@ A pixel the index calls dry is therefore *in doubt* if it is darker than dry gro
 
 ### A known fault: two looks
 
-With only two clear looks a pixel is water if one of them says so, and the month can come out larger than either image. That happens by 5% or more in 10% of Sentinel-2 months with two looks and in 0.6% of those with three. [Measured here](../experiments/dry-lakes/README.md#3-another-fault-found-on-the-way), not yet corrected.
+With only two clear looks a pixel is water if one of them says so, and the month can come out larger than either image. That happens by 5% or more in 10% of Sentinel-2 months with two looks and in 0.6% of those with three. [Measured here](../experiments/dry-lakes/README.md#3-another-fault-found-on-the-way).
+
+Method 5 counts such pixels as half. On lakes already looked at the gain is small, and for Sentinel-2 none can be seen ([estimate](../experiments/two-looks/README.md)). It must pass on a new draw before it replaces method 4.
 
 ### Why the monthly method is at number 4
 

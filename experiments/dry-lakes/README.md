@@ -37,4 +37,4 @@ A month can come out **larger than every image that shows the whole lake**. A pi
 | two | 10.3% | 6.0% |
 | three | 0.6% | 0.4% |
 
-In these months the satellites differ by 6.3% of the lake's size in the median, against 1.1% in the others. This is **not corrected**: `s2-month-4` and its numbers stay as they are. A new method needs new measurements and a new draw. Until then, compare `open_water_area_ha` with `largest_look_ha`: if it is clearly larger, trust it less.
+In these months the satellites differ by 6.3% of the lake's size in the median, against 1.1% in the others. This is **not corrected** in the published numbers. A [method 5](../two-looks/README.md) is written, but it needs new measurements and a new draw. Until then, compare `open_water_area_ha` with `largest_look_ha`: if it is clearly larger, trust it less.

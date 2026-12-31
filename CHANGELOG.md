@@ -1,5 +1,8 @@
 # Changelog
 
+## Not released yet
+- **Monthly method 5**, only on request (`method = 5`): a pixel that was water in exactly half of its clear looks counts half. Method 4 stays the default and gives the same numbers as before. The expected gain is small ([estimate](experiments/two-looks/README.md)).
+
 ## 0.2.2 (2026-12-31)
 Areas are measured exactly as before.
 

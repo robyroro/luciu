@@ -9,7 +9,7 @@ _NO_DATA = (0, 1)
 _CLOUD = (8, 9, 10)
 _SHADOW = 3
 _WATER_CLASS = 6
-_BLACK_GREEN, _BLACK_SWIR = 0.03, 0.05  # darker than this in both bands: black water, or deep shadow
+BLACK_GREEN, BLACK_SWIR = 0.03, 0.05  # darker than this in both bands: black water, or deep shadow
 
 
 def reflectance(dn, baseline):
@@ -30,7 +30,7 @@ def classify(green, swir, scl, threshold=0.0):
     so nearly black pixels count too when ESA's own classification calls them water.
     The limits are tight on purpose: looser ones also take in the wet, grassy edge of ordinary lakes.
     Open water is often mistaken for cloud shadow, so shadow is only discarded where nothing says water."""
-    wet = (mndwi(green, swir) > threshold) | ((scl == _WATER_CLASS) & (green < _BLACK_GREEN) & (swir < _BLACK_SWIR))
+    wet = (mndwi(green, swir) > threshold) | ((scl == _WATER_CLASS) & (green < BLACK_GREEN) & (swir < BLACK_SWIR))
     out = np.where(wet, WATER, DRY).astype("uint8")
     unknown = np.isin(scl, _NO_DATA + _CLOUD) | ((scl == _SHADOW) & ~wet)
     out[unknown] = UNKNOWN

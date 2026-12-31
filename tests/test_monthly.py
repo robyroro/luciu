@@ -48,8 +48,10 @@ class Fake:
             out[:] = DRY
         elif state == "ice":
             out[lake.core] = BRIGHT
-        elif state in ("half", "low"):
+        elif state == "half":
             out[:, out.shape[1] // 2:] = DRY
+        elif state == "low":    # the last fifth has fallen dry
+            out[:, np.flatnonzero(lake.core.any(axis=0))[-10]:] = DRY
         elif state == "left":   # this tile ends in the middle of the lake
             out[:, out.shape[1] // 2:] = UNKNOWN
         elif state == "right":
@@ -57,8 +59,7 @@ class Fake:
         return out
 
     veil = classmethod(lambda cls, state: np.where(cls.picture(state, cls.lake) == UNKNOWN, UNKNOWN, DRY))
-    labels = classmethod(lambda cls, item, lake, q: cls.picture(q, lake))
-    says_water = classmethod(lambda cls, state: cls.lake.core & (state in ("water", "half", "glint")))
+    labels = classmethod(lambda cls, item, lake, q: (cls.picture(q, lake), lake.core & (q in ("water", "half", "glint"))))
 
 
 @pytest.fixture
@@ -101,7 +102,7 @@ def test_low_sun_is_not_measured(lake):
 def test_one_look_is_marked_and_the_spread_is_kept(lake):
     assert july(lake, "water")["quality_status"] == obs.SINGLE
     r = july(lake, "water", "low", "water")
-    assert r["open_water_area_ha"] == 100 and r["smallest_look_ha"] == pytest.approx(50, abs=2) and r["largest_look_ha"] == 100
+    assert r["open_water_area_ha"] == 100 and r["smallest_look_ha"] == pytest.approx(80, abs=1) and r["largest_look_ha"] == 100
 
 
 def test_two_tiles_make_one_look(lake):
@@ -142,7 +143,7 @@ def test_a_failed_month_is_said_and_tried_again(lake, tmp_path, monkeypatch):
     monkeypatch.setattr(o.time, "sleep", lambda s: None)
     Fake.days, Fake.broken = [day("2020-07-01", "water"), day("2020-07-02", "water")], {"2020-07-02A"}
     d = go(tmp_path, [2020])
-    manifest = tmp_path / "runs" / "sentinel-2" / "manifest.json"
+    manifest = tmp_path / "runs" / Fake.method / "manifest.json"
     assert d.quality_status.tolist() == [obs.FAILED] and np.isnan(d.open_water_area_ha[0])
     assert json.loads(manifest.read_text())["status"] == "incomplete"
     Fake.broken = set()
@@ -154,8 +155,8 @@ def test_ice_looks_like_water_to_the_index_but_is_set_apart(lake, monkeypatch):
     bands = dict(green=6000, swir=400)
     monkeypatch.setattr(sensors, "read_band", lambda href, k: np.full((k.h, k.w), bands[href], "uint16"))
     item = SimpleNamespace(green="green", swir="swir", baseline="02.12")
-    assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 11)) == BRIGHT).all()
-    assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 6)) == WATER).all()
+    assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 11))[0] == BRIGHT).all()
+    assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 6))[0] == WATER).all()
 
 
 # ---------- the table ----------
@@ -246,9 +247,28 @@ def test_old_and_new_catalogue_entries_name_the_same_tile():
 
 
 def test_a_mirror_of_the_sun_is_not_a_dry_lake(lake):
-    """South Sudan, November 2023: the index saw 6 ha where Landsat saw 742, because the water reflected the sun."""
+    """South Sudan, March 2022: the sun stood high, all bands read about 0.10, and the index called a full lake dry."""
     r = july(lake, "glint", "glint", "glint", "water", "water")
     assert r["open_water_area_ha"] == 100 and r["doubtful_looks"] == 3 and r["quality_status"] == obs.GOOD
     only = july(lake, "glint", "glint")
     assert only["quality_status"] == obs.CONFLICT and "open_water_area_ha" not in only
     assert july(lake, "dry", "dry")["open_water_area_ha"] == 0  # both agree that it is dry
+
+
+def test_black_water_is_not_dry_ground(lake, monkeypatch):
+    """South Sudan, November 2023: green 0.013 and short-wave infrared 0.023, "unclassified" to ESA. The index saw 6 ha, Landsat 742."""
+    def doubtful(green, swir, scl):
+        bands = dict(green=green, swir=swir)
+        monkeypatch.setattr(sensors, "read_band", lambda href, k: np.full((k.h, k.w), bands[href], "uint16"))
+        labels, doubt = Sentinel2.labels(SimpleNamespace(green="green", swir="swir", baseline="02.12"), lake, np.full((lake.h, lake.w), scl))
+        assert (labels == DRY).all()
+        return doubt.all()
+    assert doubtful(130, 230, 7) and doubtful(1000, 1050, 6)     # nearly black; called water by ESA
+    assert not doubtful(900, 2600, 5) and not doubtful(500, 1800, 4)  # bare soil; plants
+    # Lake Nuntasi, 29 September and 19 October 2020, and a desert lake in January 2023: really dry, though ESA calls them water
+    assert not doubtful(1070, 1960, 6) and not doubtful(690, 1470, 6) and not doubtful(1750, 2200, 6)
+
+
+def test_looks_that_contradict_each_other_make_no_month(lake):
+    r = july(lake, "water", "dry", "dry")
+    assert r["quality_status"] == obs.CONFLICT and "open_water_area_ha" not in r and r["look_disagreement_fraction"] > 0.25

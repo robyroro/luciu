@@ -7,7 +7,7 @@ from shapely.geometry import shape
 
 from .measure import GDAL, _warped, _window, open_image
 from .scenes import _post, tile_of
-from .water import DRY, UNKNOWN, WATER, classify, mndwi, reflectance
+from .water import BLACK_GREEN, BLACK_SWIR, DRY, UNKNOWN, WATER, classify, mndwi, reflectance
 
 BRIGHT = 2    # snow, ice or salt crust: neither surely open water nor surely dry ground
 MAX_ZENITH = 70  # degrees; with the sun lower than 20 degrees above the horizon reflectance is not dependable
@@ -15,6 +15,15 @@ MAX_ZENITH = 70  # degrees; with the sun lower than 20 degrees above the horizon
 
 class Damaged(RuntimeError):
     """The file is there but unusable, today and tomorrow: go on without it."""
+
+
+FLAT = 0.03  # a mirror adds the same light to every band; dry beds are brighter in short-wave infrared than in green by 0.04 or more
+
+
+def doubt(labels, green, swir, called_water):
+    """Pixels the index calls dry although they are darker than dry ground ever is, or although the provider calls them water and
+    their spectrum is flat, as sun glint is. The provider's word alone is not enough: ESA also calls many freshly dried beds water."""
+    return (labels == DRY) & ((called_water & (swir - green < FLAT)) | ((green < BLACK_GREEN) & (swir < BLACK_SWIR)))
 
 
 def pages(body):
@@ -45,7 +54,7 @@ def read_band(href, lake, nearest_fit=True):
 
 class Sentinel2:
     name, collection, pixel = "sentinel-2", "sentinel-2-l2a", 20
-    method = "s2-month-1"
+    method = "s2-month-4"
 
     @staticmethod
     def search(box, start, end, max_cloud):
@@ -67,10 +76,6 @@ class Sentinel2:
         return read_band(item.quality, lake)
 
     @staticmethod
-    def says_water(scl):
-        return scl == 6
-
-    @staticmethod
     def veil(scl):
         """What the quality layer alone says is hidden. Shadow is left open: dark water is often mistaken for it."""
         return np.where(np.isin(scl, (0, 1, 8, 9, 10)), UNKNOWN, np.where(scl == 11, BRIGHT, DRY)).astype("uint8")
@@ -79,18 +84,19 @@ class Sentinel2:
     def labels(item, lake, scl):
         """The published rule for water, plus one thing it never needed in summer: ice is bright in green and dark in
         short-wave infrared, exactly like water. So what ESA's classification calls snow or ice is set apart. That class also takes in
-        the white crust of salt lakes, in any season."""
+        the white crust of salt lakes, in any season. Returns the labels and where they are in doubt."""
         g, w = read_band(item.green, lake), read_band(item.swir, lake)
         scl = np.where((w == 0) | (g == 0), 0, scl)
-        out = classify(reflectance(g, item.baseline), reflectance(w, item.baseline), scl)
+        green, swir = reflectance(g, item.baseline), reflectance(w, item.baseline)
+        out = classify(green, swir, scl)
         out[(scl == 11)] = BRIGHT
-        return out
+        return out, doubt(out, green, swir, scl == 6)
 
 
 class Landsat:
     """Landsat 8 and 9. Same index as above, but another satellite, another atmospheric correction and another cloud mask."""
     name, collection, pixel = "landsat-8-9", "landsat-c2-l2", 30
-    method = "landsat-month-1"
+    method = "landsat-month-4"
 
     @staticmethod
     def search(box, start, end, max_cloud):
@@ -112,10 +118,6 @@ class Landsat:
         return read_band(item.quality, lake, False)
 
     @staticmethod
-    def says_water(qa):
-        return (qa & 128) > 0
-
-    @staticmethod
     def veil(qa):
         hidden = ((qa & 0b1111) > 0) | (qa == 0)
         return np.where(hidden, UNKNOWN, np.where((qa & 32) > 0, BRIGHT, DRY)).astype("uint8")
@@ -130,7 +132,7 @@ class Landsat:
         veil = Landsat.veil(qa)
         out[veil == BRIGHT] = BRIGHT
         out[(veil == UNKNOWN) | (g == 0) | (w == 0)] = UNKNOWN
-        return out
+        return out, doubt(out, green, swir, (qa & 128) > 0)
 
 
 SENSORS = {s.name: s for s in (Sentinel2, Landsat)}

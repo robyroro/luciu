@@ -51,7 +51,7 @@ def atomic(path):
 
 def write_json(path, value, **kw):
     with atomic(path) as t:
-        t.write_text(json.dumps(value, ensure_ascii=False, default=str, **kw), "utf-8")
+        t.write_text(json.dumps(value, ensure_ascii=False, default=str, **kw), "utf-8", newline="\n")
 
 
 def fingerprint(value):

@@ -4,10 +4,11 @@
     python -m luciu.observe experiments/pilot/pilot.toml                # measure; run again to continue or to add new months
 
 How a month is measured: the images are taken in order of cloud over the scene, but judged by what is hidden over the lake
-itself, until three clear ones are found. A look on which the water index and the provider's own classification contradict each other over
-more than a tenth of the lake is not used: sun glint makes a full lake look dry. Then the yearly method's rule applies: water is what was water in at least half of the
-clear looks, connected to the known lake. A month is left empty when more than 5% of the lake was never seen, or was white
-with snow, ice or salt."""
+itself, until three clear ones are found. The water index can take a full lake for dry ground when the water mirrors the sun or is
+nearly black. So a look is not used when more than a tenth of the lake is "dry" to the index but darker than dry ground ever is, or
+water to the provider's own classification with the flat spectrum of a mirror. Then the yearly method's rule applies: water is what was water in at least half of the
+clear looks, connected to the known lake. A month is left empty when more than 5% of the lake was never seen, when it was white
+with snow, ice or salt, or when its clear looks contradict each other over more than a quarter of the lake."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, replace
@@ -43,7 +44,8 @@ class Rules:
     max_cloud: float = 80     # % of the whole scene
     max_unknown: float = c.MAX_UNKNOWN
     max_bright: float = 0.05     # share of the outline that is white: snow, ice or salt
-    max_conflict: float = 0.10  # share of the lake where the provider's classification says water and the index says dry
+    max_conflict: float = 0.10   # share of the known outline the index calls dry against other evidence, in one look
+    max_disagreement: float = 0.25  # share of the known outline that is water in one look of the month and dry in another
     max_zenith: float = MAX_ZENITH
     buffer_m: int = c.BUFFER
 
@@ -90,9 +92,10 @@ def observe_month(lake, outline, items, sensor, rules):
 
     def use(parts, raw):
         """Read the bands and keep the look, unless the two ways of seeing water contradict each other."""
-        labels = patch([sensor.labels(i, lake, q) for i, q in zip(parts, raw)])
-        against = np.any([sensor.says_water(q) for q in raw], axis=0) & (labels == DRY)
-        share = float(against[lake.zone].mean())
+        seen = [sensor.labels(i, lake, q) for i, q in zip(parts, raw)]
+        labels = patch([s for s, _ in seen])
+        inside = lake.core if lake.core.any() else lake.zone  # not the rim: a shaded slope is as dark as black water
+        share = float((np.any([a for _, a in seen], axis=0) & (labels == DRY))[inside].mean())
         if share > rules.max_conflict:
             base["doubtful_looks"] += 1
         else:
@@ -124,14 +127,17 @@ def observe_month(lake, outline, items, sensor, rules):
              if np.isin(k[lake.zone], (UNKNOWN, BRIGHT)).mean() <= rules.max_unknown]
     unknown, bright = float((clear[lake.zone] == 0).mean()), float(white[lake.core].mean()) if lake.core.any() else 0.0
     typical = float(np.median(clear[lake.zone]))
+    torn = float((np.any([k == WATER for k in stack], axis=0) & np.any([k == DRY for k in stack], axis=0))[lake.core].mean()) if lake.core.any() else 0.0
     out = dict(base, scene_ids=[i.id for parts in best for i in parts], observation_dates=sorted({parts[0].date for parts in best}),
                valid_observation_count=len(areas), median_clear_looks=typical, unknown_pixel_fraction=round(unknown, 4),
                data_coverage=round(1 - unknown, 4), bright_fraction=round(bright, 4),
-               conflict_fraction=round(max(conflicts), 4))
+               conflict_fraction=round(max(conflicts), 4), look_disagreement_fraction=round(torn, 4))
     if bright > rules.max_bright:
         return dict(out, quality_status=obs.BRIGHT)
     if unknown > rules.max_unknown:
         return dict(out, quality_status=obs.HIDDEN)
+    if torn > rules.max_disagreement:
+        return dict(out, quality_status=obs.CONFLICT)
     counted = lake_water(water, lake.zone, lake.core)
     return dict(out, open_water_area_ha=round(float(counted.sum() * lake.pixel_ha), 4),
                 rim_water_fraction=round(float(counted[lake.rim].mean()), 4) if lake.rim.any() else np.nan,
@@ -235,7 +241,7 @@ def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", ru
     years, months, folder = list(years), sorted(months), Path(folder)
     near = near if "waterbody_id" in near else near.assign(waterbody_id=near.index.astype(str))
     lakes = lakes if "outline_source" in lakes else lakes.assign(outline_source=HYDROLAKES)
-    job = Job(folder / "runs" / sensor.name, dict(kind="monthly", sensor=sensor.name, method=sensor.method))
+    job = Job(folder / "runs" / sensor.method, dict(kind="monthly", sensor=sensor.name, method=sensor.method))
     ready, own = {}, {r.waterbody_id: rules_for(r, rules) for r in lakes.itertuples()}
     marks = {r.waterbody_id: mark_of(r, near, sensor, own[r.waterbody_id]) for r in lakes.itertuples()}
     locks = {b: Lock() for b in marks}
@@ -293,8 +299,13 @@ def load(path):
     return e, lakes, range(first, last + 1), e.get("months", list(range(1, 13))), Rules(**e.get("rules", {}))
 
 
-def estimate(lakes, years, months, rules, seconds=0.55, megabytes=0.35, threads=24):
-    """Upper bound: every month inspects all its candidates. `seconds` and `megabytes` per image read were measured in the pilot."""
+# seconds and megabytes per image read, from the pilot: whole run divided by the reads counted below, everything the computer received included
+COST = {"sentinel-2": (0.25, 0.58), "landsat-8-9": (0.18, 0.20)}
+
+
+def estimate(lakes, years, months, rules, sensor="sentinel-2", threads=24):
+    """What a run would take, if its lakes are like those of the pilot (1 to 160 km2) and every month inspects all its candidates."""
+    seconds, megabytes = COST[sensor]
     n = len(lakes) * len(years) * len(months)
     reads = n * (rules.candidates + 2 * rules.looks)
     return dict(lakes=len(lakes), lake_months=n, searches=len(lakes) * (len(years) + 1), image_reads=reads,
@@ -313,7 +324,7 @@ if __name__ == "__main__":
     if a.years:
         first, _, last = a.years.partition("-")
         years = range(int(first), int(last or first) + 1)
-    print(json.dumps(estimate(lakes, years, months, rules, threads=a.threads)))
+    print(json.dumps(estimate(lakes, years, months, rules, a.sensor, a.threads)))
     if not a.estimate:
         d = run(c.CACHE / "monthly" / e["name"], lakes, catalog.around(lakes, 4 * max(rules.buffer_m, np.nanmax([*lakes.buffer_m, 0]))), years, months, a.sensor, rules, a.threads)
         out = Path(a.experiment).parent / "results"

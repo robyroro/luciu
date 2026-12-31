@@ -12,6 +12,7 @@ max_cloud = 80
 max_unknown = 0.05
 max_bright = 0.05
 max_conflict = 0.10
+max_disagreement = 0.25
 max_zenith = 70
 buffer_m = 120
 
@@ -61,6 +62,7 @@ climate = "cold, frozen in winter"
 id = 9493
 chosen = "random"
 label = "Lake Blackshear, United States"
+name = "Lake Blackshear"
 climate = "temperate"
 
 [[lake]]
@@ -97,30 +99,38 @@ climate = "arctic, frozen most of the year"
 id = 171404
 chosen = "known event"
 label = "Lake Nuntași, Romania"
+name = "Lacul Nuntași"
 climate = "semi-arid"
 event = "dried out at the end of summer 2020"
+event_ro = "a secat la sfârșitul verii 2020"
 
 [[lake]]
 id = 16612
 chosen = "known event"
 label = "Theewaterskloof Dam, South Africa"
+name = "Theewaterskloof Dam"
 climate = "mediterranean"
 event = "about 10% full in early 2018, full again in October 2020"
+event_ro = "plin cam 10% la începutul lui 2018, plin din nou în octombrie 2020"
 source = "https://earthobservatory.nasa.gov/images/92428/cape-towns-reservoirs-rebound"
 
 [[lake]]
 id = 121751
 chosen = "known event"
 label = "Lake Peñuelas, Chile"
+name = "Lago Peñuelas"
 climate = "mediterranean"
 event = "almost completely dry in March 2022"
+event_ro = "aproape complet secat în martie 2022"
 source = "https://www.copernicus.eu/en/node/11521"
 
 [[lake]]
 id = 1591
 chosen = "known event"
 label = "Lake Naivasha, Kenya"
+name = "Lake Naivasha"
 climate = "tropical highland"
 buffer_m = 2000    # it has grown far beyond its outline from around 2000
 event = "about 40% larger than in 2010"
+event_ro = "cu circa 40% mai întins decât în 2010"
 source = "https://science.nasa.gov/earth/earth-observatory/rising-waters-swamp-lake-naivasha/"

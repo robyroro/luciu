@@ -114,12 +114,16 @@ def runs(periods, status):
     return out
 
 
+def write(scores, path):
+    with atomic(path) as t:
+        scores.to_parquet(t) if str(path).endswith(".parquet") else scores.round(5).to_csv(t, index=False, lineterminator="\n")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("observations")
     p.add_argument("out", help=".csv or .parquet")
     a = p.parse_args()
     d = score(obs.read(a.observations))
-    with atomic(a.out) as t:
-        d.to_parquet(t) if a.out.endswith(".parquet") else d.round(5).to_csv(t, index=False, lineterminator="\n")
+    write(d, a.out)
     print(d.status.value_counts().to_string())

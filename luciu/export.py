@@ -103,10 +103,10 @@ def history():
 
 def record_low(series, recent=5):
     """Year of the lowest area since 1985, if it falls in the last summers and beats the earlier ones by 5%."""
-    old, new = [v for v in series[:-11] if v is not None], [v for v in series[-recent:] if v is not None]
+    old, new = [v for v in series[:-len(c.YEARS)] if v is not None], [v for v in series[-recent:] if v is not None]
     if len(old) < 20 or not new or min(new) >= 0.95 * min(v for v in series[:-recent] if v is not None):
         return None
-    return 2026 - recent + 1 + [v if v is not None else np.inf for v in series[-recent:]].index(min(new))
+    return c.YEARS[-1] - recent + 1 + [v if v is not None else np.inf for v in series[-recent:]].index(min(new))
 
 
 def export(code, tag, min_km2):

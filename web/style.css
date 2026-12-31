@@ -97,3 +97,18 @@ dialog p{max-width:64ch;margin:0 0 10px}
   .list button{grid-template-columns:1fr 60px 84px}.spark{width:60px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.dot.odd{background:var(--loss)}.dot.usual{background:var(--water)}.dot.unjudged{background:#fff;border:2px solid var(--calm)}
+.files{display:contents}
+.views{border-radius:99px;margin:18px 0 10px;width:fit-content;max-width:100%}
+.keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;color:var(--soft);font-size:13px}
+.keys span{display:flex;align-items:center;gap:6px}
+.calendar text{font-size:11.5px}
+.cell{cursor:pointer}
+.year.wide{grid-template-columns:1fr auto}
+.year.wide output{font-size:26px}
+.year.wide input{grid-column:1/-1;grid-row:2}
+.single img{clip-path:none}
+.single::after{display:none}
+.note{overflow-wrap:anywhere}
+.note a{color:inherit}
+.year.wide+.say{margin-top:12px}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luciu: ce lacuri dispar</title>
-<meta name="description" content="Suprafața de apă a lacurilor din România și UE, măsurată din satelit în fiecare vară, 2016–2026.">
+<meta name="description" content="Suprafața de apă a lacurilor din România și UE, măsurată din satelit în fiecare vară, și a unor lacuri de pe șase continente, lună de lună.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='17' rx='14' ry='10' fill='none' stroke='%231F6F9F' stroke-width='2'/%3E%3Cellipse cx='17' cy='18' rx='8' ry='5' fill='%23C2255C'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
@@ -21,6 +21,7 @@
     <div class="switch" role="group" data-t-label="area">
       <button type="button" data-area="RO" data-t="ro"></button>
       <button type="button" data-area="EU" data-t="eu"></button>
+      <button type="button" data-area="W" data-t="world"></button>
     </div>
     <button type="button" class="lang" id="lang"></button>
   </header>
@@ -33,13 +34,14 @@
       <div class="row">
         <label><span data-t="type"></span><select id="kind"></select></label>
         <label><span data-t="sort"></span><select id="sort"></select></label>
+        <label id="continentBox"><span data-t="continent"></span><select id="continent"></select></label>
         <label id="countryBox"><span data-t="country"></span><select id="country"></select></label>
       </div>
     </div>
     <p id="count" class="count" aria-live="polite"></p>
     <ol id="list" class="list"></ol>
     <button type="button" id="more" class="more" data-t="more"></button>
-    <footer class="foot"><button type="button" class="link" id="openHow" data-t="how"></button><a href="raport.html" data-t="report"></a><a id="csv" download data-t="csv"></a></footer>
+    <footer class="foot"><button type="button" class="link" id="openHow" data-t="how"></button><a href="raport.html" data-t="report"></a><a href="https://github.com/robyroro/luciu/blob/main/docs/methodology.md" data-t="method"></a><span id="files" class="files"></span></footer>
   </section>
   <section id="lake" hidden></section>
 </main>

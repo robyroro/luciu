@@ -1,0 +1,77 @@
+{
+ "schema": "luciu-site/1",
+ "created": "2026-12-31T06:20:09Z",
+ "areas": {
+  "RO": {
+   "period": "summer",
+   "years": [
+    2016,
+    2026
+   ],
+   "view": [
+    [
+     20.2,
+     43.5
+    ],
+    [
+     29.8,
+     48.4
+    ]
+   ],
+   "rows": "RO.json",
+   "files": [
+    "RO.csv"
+   ],
+   "lakes": 912,
+   "method": "s2-summer-1"
+  },
+  "EU": {
+   "period": "summer",
+   "years": [
+    2016,
+    2026
+   ],
+   "view": [
+    [
+     -10.5,
+     34.5
+    ],
+    [
+     34.6,
+     70.2
+    ]
+   ],
+   "rows": "EU.json",
+   "files": [
+    "EU.csv"
+   ],
+   "lakes": 9040,
+   "method": "s2-summer-1"
+  },
+  "W": {
+   "period": "month",
+   "years": [
+    2016,
+    2026
+   ],
+   "view": [
+    [
+     -150,
+     -48
+    ],
+    [
+     178,
+     72
+    ]
+   ],
+   "rows": "world.json",
+   "files": [
+    "world/anomalies.csv",
+    "world/observations-landsat-8-9.csv",
+    "world/observations-sentinel-2.csv"
+   ],
+   "lakes": 17,
+   "method": "s2-month-4"
+  }
+ }
+}

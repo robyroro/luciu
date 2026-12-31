@@ -14,22 +14,44 @@ export const T = {
     title: 'Luciu: ce lacuri dispar', skip: 'Sari la listă', map: 'Harta lacurilor', area: 'Zona', ro: 'România', eu: 'UE',
     otherLang: 'English', search: 'Caută un lac sau o localitate', show: 'Arată', type: 'Tip', sort: 'Ordonează după', country: 'Țara',
     more: 'Arată încă 100', how: 'Cum am măsurat', report: 'Raportul complet', csv: 'Descarcă datele (CSV)', close: 'Închide',
-    v: { shrinking: 'Se micșorează', growing: 'Crește', stable: 'Stabil', uncertain: 'Neclar', dry: 'Aproape fără apă într-o vară', rec: 'Minim din 1985' },
+    world: 'Lume', continent: 'Continentul', all: 'Toate', method: 'Metoda pe larg (în engleză)',
+    continents: { Africa: 'Africa', Asia: 'Asia', Europe: 'Europa', Oceania: 'Oceania', 'North America': 'America de Nord', 'South America': 'America de Sud' },
+    files: { RO: 'Descarcă datele (CSV)', EU: 'Descarcă datele (CSV)', 'observations-sentinel-2': 'Lunile, Sentinel-2 (CSV)', 'observations-landsat-8-9': 'Lunile, Landsat (CSV)', anomalies: 'Lunile neobișnuite (CSV)' },
+    month: (i) => months.ro[i], short: (i, y) => `${months.ro[i].slice(0, 3)}. ${y}`, and: (y) => `${y.slice(0, -1).join(', ')} și ${y[y.length - 1]}`,
+    w: {
+      headline: (n) => `${n} lacuri din toată lumea, măsurate lună de lună`,
+      lead: (n, c, a, b) => `O probă pentru o hartă a întregii lumi: ${n} lacuri de pe ${c === 6 ? 'șase' : c} continente, din ${a} până în ${b}. Treisprezece au fost trase la sorți, patru au fost alese pentru că se știa ce au pățit. Sunt prea puține ca să spună ceva despre lacurile lumii.`,
+      search: 'Caută un lac sau o țară', choose: 'Luna', view: 'Ce arată graficul', views: { all: 'Toate lunile', same: (m) => `Doar ${m}`, year: 'Media pe an' }, chart: 'Suprafața apei în fiecare lună, în hectare',
+      plain: (m, y, a) => `În ${m} ${y} apa se întindea pe ${a} ha.`,
+      none: (m, y) => `Pentru ${m} ${y} nu avem o suprafață.`,
+      says: { n: (m, y, a) => `În ${m} ${y} apa se întindea pe ${a} ha, ca de obicei pentru luna asta.`, l: (m, y, a) => `În ${m} ${y} erau doar ${a} ha de apă, neobișnuit de puțin pentru luna asta.`, h: (m, y, a) => `În ${m} ${y} erau ${a} ha de apă, neobișnuit de mult pentru luna asta.` },
+      before: (c, lo, hi, mid) => `În aceeași lună din cei ${c} ani măsurați înainte au fost între ${lo} și ${hi} ha, de regulă în jur de ${mid} ha.`,
+      few: (m, c, min) => `Nu spunem dacă e neobișnuit: ${c === 0 ? 'nu avem măsurători sigure' : c === 1 ? 'avem o singură măsurătoare sigură' : `avem doar ${c} măsurători sigure`} pentru ${m} din anii dinainte, iar pentru un verdict cerem cel puțin ${min}.`,
+      row: (c) => `E a ${c}-a lună neobișnuită la rând.`, noCause: 'Harta nu arată cauza, iar suprafața nu spune câtă apă s-a pierdut.',
+      why: { 1: 'Vine dintr-o singură imagine clară. O pâclă subțire poate ascunde jumătate de lac, așa că nu tragem nicio concluzie din ea.', c: 'Lacul a fost acoperit de nori sau a lipsit din imagini. Nu înseamnă că era secat.', w: 'Era alb în imagini: zăpadă, gheață sau crustă de sare. Sateliții folosiți aici nu le pot deosebi sigur de apă.', x: 'Imaginile se contrazic, de obicei din cauza soarelui oglindit în apă. Nu înseamnă că era secat.', n: 'Nu există nicio imagine potrivită din luna asta. Nu înseamnă că lacul era secat.', f: 'Fișierul cu imaginea e deteriorat la sursă.' },
+      short: { g: 'imagini clare', 1: 'o singură imagine clară', c: 'nori sau goluri', w: 'zăpadă, gheață sau sare', x: 'imagini care se contrazic', n: 'nicio imagine', f: 'fișier deteriorat' },
+      odd: { l: 'neobișnuit de puțin', h: 'neobișnuit de mult' }, oddKey: 'lună neobișnuită', second: 'Landsat, ca verificare', later: 'încă nemăsurat', fewMonths: 'prea puține luni măsurate',
+      yearRule: 'Un an are medie numai dacă s-au măsurat cel puțin 9 luni, din toate anotimpurile.',
+      grid: 'Ce s-a putut măsura', scale: 'mai puțină apă, mai multă apă', rim: 'Apa ajunge până la marginea zonei în care o căutăm, deci lacul poate fi și mai mare decât arată cifrele.',
+      photo: 'Din satelit', used: (id) => `Una dintre imaginile folosite: ${id}. Linia roșie de pe hartă este conturul cunoscut, din jurul anului 2000.`, noPicture: 'Nicio imagine din luna asta nu a fost bună de măsurat.',
+      month: 'luna', state: 'cum s-a văzut', known: 'Ce se știa dinainte', source: 'sursa', knownNote: 'Lacul a fost ales tocmai ca să vedem dacă metoda regăsește schimbarea.',
+    },
+    v: { odd: 'Au avut luni neobișnuite', usual: 'Nimic neobișnuit', unjudged: 'Prea puține luni', shrinking: 'Se micșorează', growing: 'Crește', stable: 'Stabil', uncertain: 'Neclar', dry: 'Aproape fără apă într-o vară', rec: 'Minim din 1985' },
     kinds: { all: 'Toate', natural: 'Fără baraj cunoscut', managed: 'Cu baraj sau heleșteu' },
-    sorts: { ha: 'suprafața pierdută', pct: 'procentul pierdut', size: 'mărime' }, allCountries: 'Toate',
-    headline: (s, n, eu) => `În ${eu ? 'UE' : 'România'}, ${s === 1 ? 'un lac are' : `${fmt('ro', s)}${de(s)} lacuri au`} mai puțin luciu de apă decât în 2016`,
-    lead: (n, g, d, km, plants) => `Am măsurat din satelit ${roLakes(n)} de peste ${km}, în fiecare vară din 2016 până în 2026. La ${fmt('ro', g)} apa s\u2060-\u2060a întins, iar ${fmt('ro', d)} au rămas aproape fără apă la vedere în cel puțin o vară.${plants ? ` La ${fmt('ro', plants)} dintre cele în scădere, locul apei e acum verde: poate fi stuf, nu neapărat secetă.` : ''}`,
+    sorts: { ha: 'suprafața pierdută', pct: 'procentul pierdut', size: 'mărime', seen: 'luni măsurate' }, allCountries: 'Toate',
+    headline: (s, first, eu) => `În ${eu ? 'UE' : 'România'}, ${s === 1 ? 'un lac are' : `${fmt('ro', s)}${de(s)} lacuri au`} mai puțin luciu de apă decât în ${first}`,
+    lead: (n, g, d, km, plants, first, last) => `Am măsurat din satelit ${roLakes(n)} de peste ${km}, în fiecare vară din ${first} până în ${last}. La ${fmt('ro', g)} apa s\u2060-\u2060a întins, iar ${fmt('ro', d)} au rămas aproape fără apă la vedere în cel puțin o vară.${plants ? ` La ${fmt('ro', plants)} dintre cele în scădere, locul apei e acum verde: poate fi stuf, nu neapărat secetă.` : ''}`,
     size: { RO: '10 hectare', EU: '1 km²' },
     count: (n) => (n ? roLakes(n)[0].toUpperCase() + roLakes(n).slice(1) : 'Niciun lac nu se potrivește. Șterge căutarea sau alege „Toate”.'),
     unnamed: 'Lac fără nume', near: (p) => `lângă ${p}`, perDecade: 'în 10 ani', back: 'Înapoi la listă',
     kind: { reservoir: 'lac cu baraj', fishpond: 'heleșteu', '': '' },
     say: {
-      shrinking: (l) => `A pierdut cam ${l.pct}% din suprafață: de la ${l.f} ha în 2016–2018 la ${l.l} ha în 2024–2026.`,
-      growing: (l) => `A crescut cu cam ${l.pct}%: de la ${l.f} ha în 2016–2018 la ${l.l} ha în 2024–2026.`,
+      shrinking: (l) => `A pierdut cam ${l.pct}% din suprafață: de la ${l.f} ha în ${l.from} la ${l.l} ha în ${l.to}.`,
+      growing: (l) => `A crescut cu cam ${l.pct}%: de la ${l.f} ha în ${l.from} la ${l.l} ha în ${l.to}.`,
       stable: (l) => `A rămas cam la fel: în jur de ${l.u} ha în fiecare vară.`,
-      uncertain: (l) => `Schimbarea nu e destul de clară pentru un verdict: poate fi doar variația de la o vară la alta. Suprafața a fost ${l.f} ha în 2016–2018 și ${l.l} ha în 2024–2026.`,
+      uncertain: (l) => `Schimbarea nu e destul de clară pentru un verdict: poate fi doar variația de la o vară la alta. Suprafața a fost ${l.f} ha în ${l.from} și ${l.l} ha în ${l.to}.`,
     },
-    from0: (l) => `Suprafața medie a trecut de la ${l.f} ha în 2016–2018 la ${l.l} ha în 2024–2026.`,
+    from0: (l) => `Suprafața medie a trecut de la ${l.f} ha în ${l.from} la ${l.l} ha în ${l.to}.`,
     dry: (y) => `Aproape că nu avea apă la vedere în ${y.length > 1 ? 'verile' : 'vara'} ${y.join(', ')}. Poate fi secat, golit sau acoperit de plante.`,
     low: (ha, d) => `Cea mai mică suprafață confirmată de două imagini din aceeași vară: ${ha} ha, pe ${day('ro', d)}.`,
     gone: 'Dacă malurile din imagini sunt drepte, e posibil să fie un heleșteu golit, nu un lac secat natural.',
@@ -46,22 +68,44 @@ export const T = {
     title: 'Luciu: which lakes are disappearing', skip: 'Skip to list', map: 'Map of lakes', area: 'Area', ro: 'Romania', eu: 'EU',
     otherLang: 'Română', search: 'Search for a lake or a place', show: 'Show', type: 'Type', sort: 'Sort by', country: 'Country',
     more: 'Show 100 more', how: 'How we measured', report: 'Full report', csv: 'Download the data (CSV)', close: 'Close',
-    v: { shrinking: 'Shrinking', growing: 'Growing', stable: 'Stable', uncertain: 'Unclear', dry: 'Almost no water one summer', rec: 'Lowest since 1985' },
+    world: 'World', continent: 'Continent', all: 'All', method: 'The method in full',
+    continents: { Africa: 'Africa', Asia: 'Asia', Europe: 'Europe', Oceania: 'Oceania', 'North America': 'North America', 'South America': 'South America' },
+    files: { RO: 'Download the data (CSV)', EU: 'Download the data (CSV)', 'observations-sentinel-2': 'The months, Sentinel-2 (CSV)', 'observations-landsat-8-9': 'The months, Landsat (CSV)', anomalies: 'Unusual months (CSV)' },
+    month: (i) => months.en[i], short: (i, y) => `${months.en[i].slice(0, 3)} ${y}`, and: (y) => `${y.slice(0, -1).join(', ')} and ${y[y.length - 1]}`,
+    w: {
+      headline: (n) => `${n} lakes around the world, measured month by month`,
+      lead: (n, c, a, b) => `A trial run for a map of the whole world: ${n} lakes on ${c === 6 ? 'six' : c} continents, from ${a} to ${b}. Thirteen were drawn at random; four were chosen because what happened to them was already known. They are too few to say anything about the world's lakes.`,
+      search: 'Search for a lake or a country', choose: 'Month', view: 'What the chart shows', views: { all: 'Every month', same: (m) => `Only ${m}`, year: 'Yearly mean' }, chart: 'Water area each month, in hectares',
+      plain: (m, y, a) => `In ${m} ${y} the water covered ${a} ha.`,
+      none: (m, y) => `There is no area for ${m} ${y}.`,
+      says: { n: (m, y, a) => `In ${m} ${y} the water covered ${a} ha, as usual for that month.`, l: (m, y, a) => `In ${m} ${y} there were only ${a} ha of water, unusually little for that month.`, h: (m, y, a) => `In ${m} ${y} there were ${a} ha of water, unusually much for that month.` },
+      before: (c, lo, hi, mid) => `In the same month of the ${c} earlier years measured, it was between ${lo} and ${hi} ha, typically around ${mid} ha.`,
+      few: (m, c, min) => `We do not say whether that is unusual: there ${c === 0 ? 'is no dependable measurement' : c === 1 ? 'is only one dependable measurement' : `are only ${c} dependable measurements`} for ${m} in earlier years, and a verdict needs at least ${min}.`,
+      row: (c) => `That makes ${c} unusual months in a row.`, noCause: 'The map does not show the cause, and area does not tell how much water was lost.',
+      why: { 1: 'It comes from a single clear image. Thin haze can hide half a lake, so we draw no conclusion from it.', c: 'The lake was under cloud or missing from the images. That does not mean it was dry.', w: 'It was white in the images: snow, ice or salt crust. The satellites used here cannot reliably tell these from water.', x: 'The images contradict each other, usually because the water mirrored the sun. That does not mean it was dry.', n: 'There is no usable image from this month. That does not mean the lake was dry.', f: 'The image file is damaged at its source.' },
+      short: { g: 'clear images', 1: 'a single clear image', c: 'cloud or gaps', w: 'snow, ice or salt', x: 'contradictory images', n: 'no image', f: 'damaged file' },
+      odd: { l: 'unusually little', h: 'unusually much' }, oddKey: 'unusual month', second: 'Landsat, as a check', later: 'not measured yet', fewMonths: 'too few months measured',
+      yearRule: 'A year has a mean only if at least 9 months were measured, from every season.',
+      grid: 'What could be measured', scale: 'less water, more water', rim: 'The water reaches the edge of the zone we search, so the lake may be even larger than the numbers say.',
+      photo: 'From space', used: (id) => `One of the images used: ${id}. The red line on the map is the known outline, from around the year 2000.`, noPicture: 'No image from this month was good enough to measure.',
+      month: 'month', state: 'how it was seen', known: 'What was known beforehand', source: 'source', knownNote: 'This lake was chosen to see whether the method finds the change again.',
+    },
+    v: { odd: 'Had unusual months', usual: 'Nothing unusual', unjudged: 'Too few months', shrinking: 'Shrinking', growing: 'Growing', stable: 'Stable', uncertain: 'Unclear', dry: 'Almost no water one summer', rec: 'Lowest since 1985' },
     kinds: { all: 'All', natural: 'No known dam', managed: 'Dammed or fishpond' },
-    sorts: { ha: 'area lost', pct: 'share lost', size: 'size' }, allCountries: 'All',
-    headline: (s, n, eu) => `${enLakes(s)} in ${eu ? 'the EU' : 'Romania'} ${s === 1 ? 'has' : 'have'} less open water than in 2016`,
-    lead: (n, g, d, km, plants) => `We measured ${enLakes(n)} larger than ${km} from space, every summer from 2016 to 2026. In ${fmt('en', g)} the water spread, and ${fmt('en', d)} were left with almost no open water in at least one summer.${plants ? ` In ${fmt('en', plants)} of the shrinking ones the lost area is now green: that may be reeds, not necessarily drought.` : ''}`,
+    sorts: { ha: 'area lost', pct: 'share lost', size: 'size', seen: 'months measured' }, allCountries: 'All',
+    headline: (s, first, eu) => `${enLakes(s)} in ${eu ? 'the EU' : 'Romania'} ${s === 1 ? 'has' : 'have'} less open water than in ${first}`,
+    lead: (n, g, d, km, plants, first, last) => `We measured ${enLakes(n)} larger than ${km} from space, every summer from ${first} to ${last}. In ${fmt('en', g)} the water spread, and ${fmt('en', d)} were left with almost no open water in at least one summer.${plants ? ` In ${fmt('en', plants)} of the shrinking ones the lost area is now green: that may be reeds, not necessarily drought.` : ''}`,
     size: { RO: '10 hectares', EU: '1 km²' },
     count: (n) => (n ? enLakes(n) : 'No lake matches. Clear the search or choose “All”.'),
     unnamed: 'Unnamed lake', near: (p) => `near ${p}`, perDecade: 'over 10 years', back: 'Back to the list',
     kind: { reservoir: 'dammed lake', fishpond: 'fishpond', '': '' },
     say: {
-      shrinking: (l) => `Lost about ${l.pct}% of its area: from ${l.f} ha in 2016–2018 to ${l.l} ha in 2024–2026.`,
-      growing: (l) => `Grew by about ${l.pct}%: from ${l.f} ha in 2016–2018 to ${l.l} ha in 2024–2026.`,
+      shrinking: (l) => `Lost about ${l.pct}% of its area: from ${l.f} ha in ${l.from} to ${l.l} ha in ${l.to}.`,
+      growing: (l) => `Grew by about ${l.pct}%: from ${l.f} ha in ${l.from} to ${l.l} ha in ${l.to}.`,
       stable: (l) => `Stayed about the same: around ${l.u} ha every summer.`,
-      uncertain: (l) => `The change is not clear enough for a verdict: it may be ordinary variation between summers. The area was ${l.f} ha in 2016–2018 and ${l.l} ha in 2024–2026.`,
+      uncertain: (l) => `The change is not clear enough for a verdict: it may be ordinary variation between summers. The area was ${l.f} ha in ${l.from} and ${l.l} ha in ${l.to}.`,
     },
-    from0: (l) => `The average area went from ${l.f} ha in 2016–2018 to ${l.l} ha in 2024–2026.`,
+    from0: (l) => `The average area went from ${l.f} ha in ${l.from} to ${l.l} ha in ${l.to}.`,
     dry: (y) => `It had almost no open water in the ${y.length > 1 ? 'summers' : 'summer'} of ${y.join(', ')}. It may have dried out, been emptied, or been covered by plants.`,
     low: (ha, d) => `Smallest area confirmed by two images of the same summer: ${ha} ha, on ${day('en', d)}.`,
     gone: 'If its banks look straight in the images, it may be an emptied fishpond rather than a lake that dried naturally.',
@@ -82,6 +126,9 @@ export const HOW = {
 <h2>Când spunem că un lac se micșorează</h2>
 <p>Numai dacă scăderea trece de 5% în 10 ani și e puțin probabil să fie întâmplătoare. Pentru că verificăm multe lacuri deodată, pragul e mai strict decât pentru unul singur. Dacă nu e clar, scriem „Neclar”.</p>
 <p>În Suedia și Finlanda, unde am testat mii de lacuri, pragul ajunge atât de strict încât niciun lac nu trece de el. Nu înseamnă că acolo nu scade nimic.</p>
+<h2>Lacurile din lume, lună de lună</h2>
+<p>Aici luăm până la trei imagini clare din fiecare lună. O lună rămâne goală dacă lacul a fost sub nori, alb de zăpadă, gheață sau sare, sau dacă imaginile se contrazic. O lună goală nu înseamnă un lac secat.</p>
+<p>O lună e „neobișnuită” numai față de aceeași lună din cel puțin șase ani dinainte, dacă iese din tot ce s-a văzut atunci și diferă cu peste 10% din mărimea obișnuită a lacului. Chiar și așa, 4 până la 8 din o sută de luni obișnuite pot fi marcate din întâmplare.</p>
 <h2>Ce nu poate spune harta</h2>
 <p>Nu arată cauza. Un lac poate scădea din secetă, din irigații, din lucrări la baraj sau pentru că a fost golit pentru pește.</p>
 <p>Stuful și plantele de la suprafață ascund apa, mai ales în Deltă. Harta măsoară suprafața, nu adâncimea: un lac cu maluri abrupte poate pierde multă apă fără să pară mai mic.</p>
@@ -95,6 +142,9 @@ export const HOW = {
 <h2>When we say a lake is shrinking</h2>
 <p>Only if the loss is more than 5% over 10 years and unlikely to be chance. Because many lakes are tested at once, the bar is stricter than for a single one. If it is not clear, we write “Unclear”.</p>
 <p>In Sweden and Finland, where thousands of lakes were tested, the bar becomes so strict that no single lake passes it. That does not mean nothing is shrinking there.</p>
+<h2>Lakes of the world, month by month</h2>
+<p>Here we take up to three clear images from each month. A month stays empty if the lake was under cloud, white with snow, ice or salt, or if the images contradict each other. An empty month does not mean a dry lake.</p>
+<p>A month is “unusual” only compared with the same month of at least six earlier years, if it falls outside everything seen then and differs by more than 10% of the lake's usual size. Even so, 4 to 8 in a hundred ordinary months may be marked by chance.</p>
 <h2>What the map cannot tell</h2>
 <p>It does not show the cause. A lake can drop because of drought, irrigation, work on a dam, or because it was emptied for fish.</p>
 <p>Reeds and floating plants hide water, especially in the Danube Delta. The map measures area, not depth: a lake with steep banks can lose a lot of water without looking smaller.</p>

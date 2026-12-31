@@ -2,11 +2,11 @@
 
 Cât s-au schimbat lacurile din România și din UE, vară de vară, din 2016 până în 2026. Totul e măsurat din imagini de satelit gratuite.
 
-- **Harta**: fiecare lac are malul din fiecare vară, imagini de atunci și de acum și un grafic.
-- **Raportul**: `web/raport.html`, cu rezultate, verificări și limite.
+- **[Harta](https://robyroro.github.io/luciu/)**: 912 lacuri din România (peste 10 ha) și 9.040 din UE (peste 1 km²; Malta nu are lacuri atât de mari). Fiecare lac are malul din fiecare vară, imagini de atunci și de acum și un grafic.
+- **[Raportul](https://robyroro.github.io/luciu/raport.html)**, cu rezultate, verificări și limite.
 - **Datele**: `web/data/RO.csv` și `web/data/EU.csv`; coloanele sunt explicate în [docs/date.md](docs/date.md).
 
-## Cum deschizi harta
+## Cum deschizi harta pe calculatorul tău
 
 Ai nevoie doar de Python, fără nimic instalat în plus:
 
@@ -16,12 +16,10 @@ python -m http.server 8765 --directory web
 
 Apoi deschide http://localhost:8765. Fundalul hărții și fotografiile din satelit se încarcă de pe internet.
 
-Pentru o adresă publică, urcă proiectul pe GitHub și alege *Settings → Pages → Source: GitHub Actions*. Restul e deja pregătit în `.github/workflows/pages.yml`.
-
 ## Măsoară alt lac, oriunde în lume
 
 ```
-pip install luciu
+pip install git+https://github.com/robyroro/luciu
 luciu lac.geojson                              # conturul unui lac
 luciu --box 27.28 45.24 27.40 45.33 --csv suprafete.csv   # sau o casetă: vest, sud, est, nord
 ```
@@ -74,7 +72,7 @@ Datele arată că suprafața apei s-a schimbat, nu de ce. Nu măsurăm adâncime
 
 ## English
 
-Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. To measure any other lake in the world: `pip install luciu`, then `luciu lake.geojson` ([details](docs/pypi.md)). Serve the `web` folder to see the interactive map (Romanian and English). The tables are in `web/data`. The numbers show change in open water, not its cause.
+Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. To measure any other lake in the world: `pip install git+https://github.com/robyroro/luciu`, then `luciu lake.geojson` ([details](docs/pypi.md)). The [interactive map](https://robyroro.github.io/luciu/) is in Romanian and English. The tables are in `web/data`. The numbers show change in open water, not its cause.
 
 ## Surse și licențe
 

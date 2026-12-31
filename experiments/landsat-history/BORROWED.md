@@ -1,5 +1,7 @@
 # Landsat 8, 2013–2015, as earlier years for nine lakes
 
+*Measured since: [BORROWED-RESULTS.md](BORROWED-RESULTS.md). The text below is as it was written before.*
+
 The [comparison](RESULTS.md) allows nine pilot lakes to borrow Landsat 8 and 9 years. This measures the missing ones.
 
 **Written on 31 December 2026, before any of these months was measured.** The commit that adds this file holds no result.

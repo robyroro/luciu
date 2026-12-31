@@ -1,0 +1,87 @@
+{
+ "measured": 324,
+ "quality": {
+  "insufficient_coverage": 106,
+  "single_look": 88,
+  "good": 82,
+  "no_imagery": 44,
+  "snow_ice_or_salt": 2,
+  "conflicting_evidence": 2
+ },
+ "good_by_lake": {
+  "hydrolakes:10326": 13,
+  "hydrolakes:121751": 20,
+  "hydrolakes:1591": 12,
+  "hydrolakes:16612": 9,
+  "hydrolakes:171404": 5,
+  "hydrolakes:172801": 10,
+  "hydrolakes:179735": 4,
+  "hydrolakes:185007": 3,
+  "hydrolakes:9493": 6
+ },
+ "pilot_months": 2227,
+ "judged_before": 392,
+ "judged_now": 474,
+ "newly_judged": {
+  "normal": 77,
+  "unusually_low": 3,
+  "unusually_high": 2
+ },
+ "newly_judged_by_lake": {
+  "hydrolakes:10326": 12,
+  "hydrolakes:121751": 20,
+  "hydrolakes:1591": 12,
+  "hydrolakes:16612": 9,
+  "hydrolakes:171404": 6,
+  "hydrolakes:172801": 11,
+  "hydrolakes:179735": 4,
+  "hydrolakes:185007": 2,
+  "hydrolakes:9493": 6
+ },
+ "judged_already": 272,
+ "same_verdict": 265,
+ "changed": [
+  {
+   "waterbody_id": "hydrolakes:10326",
+   "observation_period": "2023-05",
+   "status_published": "unusually_low",
+   "status": "normal"
+  },
+  {
+   "waterbody_id": "hydrolakes:10326",
+   "observation_period": "2023-08",
+   "status_published": "unusually_low",
+   "status": "normal"
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2025-01",
+   "status_published": "unusually_high",
+   "status": "normal"
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2025-03",
+   "status_published": "unusually_high",
+   "status": "normal"
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2025-04",
+   "status_published": "unusually_high",
+   "status": "normal"
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2025-05",
+   "status_published": "unusually_high",
+   "status": "normal"
+  },
+  {
+   "waterbody_id": "hydrolakes:171404",
+   "observation_period": "2025-08",
+   "status_published": "unusually_low",
+   "status": "normal"
+  }
+ ]
+}

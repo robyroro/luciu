@@ -2,6 +2,7 @@
 
 ## Not released yet
 - **May Landsat supply earlier years for unusual months?** Checked lake by lake on months already measured, with the rules written first. One expectation of three failed: 65% of the lakes agree, not 80%. In those, 99.5% of the verdicts stay the same ([results](experiments/landsat-history/RESULTS.md)). Nothing is in use yet, and no published number changed.
+- **Nine lakes with Landsat 8 years from 2013 to 2015**: 474 of 2,227 pilot months can be judged instead of 392, fewer than expected. Of nine months called unusual, only two remain so with the longer memory ([results](experiments/landsat-history/BORROWED-RESULTS.md)). The map still shows the old verdicts.
 - **All 1,427,688 lakes of HydroLAKES on the world map**, as dots with the size they had when the catalogue was drawn, and a search by name or number. They are marked as not measured (`luciu.atlas`).
 - **598 of the 1,087 published lakes without a name now have one**, looked up one by one, each with its source ([how](experiments/names/README.md)). 489 stay without one, because no source names them. No measurement changed.
 - **Monthly method 5**, only on request (`method = 5`): a pixel that was water in exactly half of its clear looks counts half. Method 4 stays the default and gives the same numbers as before. The expected gain is small ([estimate](experiments/two-looks/README.md)).

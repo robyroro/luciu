@@ -108,6 +108,8 @@ The change must also cover 5% of the mapped outline. Version 1 lacked this, and 
 
 From `experiments/anomaly-thresholds`: about 4 to 8% of ordinary months are marked anyway. A halving is found 78 to 93% of the time in a lake that usually varies by 10%, but only 22 to 28% of the time in one that varies by 25%. **Most months cannot be judged at all**: in the pilot 1,835 of 2,227, because the archive starts in 2016 and white, cloudy or doubtful months do not count. Landsat months could stand in as earlier years, but only in [lakes where the two satellites agree](../experiments/landsat-history/RESULTS.md): 56 of the 86 that could be judged. This is not in use yet.
 
+**A verdict can change when more years are known.** In nine pilot lakes, Landsat years from 2013 to 2015 were added as a test, and [seven of nine unusual months](../experiments/landsat-history/BORROWED-RESULTS.md) were no longer unusual.
+
 ## How well it agrees with other sources
 
 ### Summers against Landsat
@@ -146,7 +148,7 @@ In 2020, the last year of that data set, the median month lies between JRC's per
 | Nuntași, Romania | [95% dry in August 2020, with water again by November](https://financialintelligence.ro/dupa-ce-secase-in-proportie-de-95-lacul-nuntasi-din-rezervatia-biosferei-delta-dunarii-are-din-nou-apa/) | 770 ha in July, 18 ha in September, 864 ha in November 2020; the summer value (414 ha) hides it |
 | Naivasha, Kenya | [far larger than in 2010](https://science.nasa.gov/earth/earth-observatory/rising-waters-swamp-lake-naivasha/) | about 14,000 ha in 2016, about 16,300 ha in 2026 |
 
-None of these is marked "unusual": each came too early in the archive for six earlier years. The high water at Peñuelas in early 2025 is marked.
+None of these is marked "unusual": each came too early in the archive for six earlier years. The high water at Peñuelas in early 2025 is marked, but with three more years of memory four of its five months would not be.
 
 ## Other limits worth knowing
 

@@ -25,7 +25,7 @@ from . import catalog, config as c
 from . import observations as obs
 from .lakes import HYDROLAKES
 from .measure import Lake, assign_tiles, pixel_for, tile_grids
-from .sensors import ICE, MAX_ZENITH, SENSORS
+from .sensors import ICE, MAX_ZENITH, SENSORS, Damaged
 from .store import Job, fingerprint, now, outlines_digest, write_json
 from .water import UNKNOWN, WATER, lake_water
 
@@ -85,15 +85,25 @@ def observe_month(lake, outline, items, sensor, rules):
         return dict(base, quality_status=obs.NO_IMAGE)
     judged = []
     for look, parts in looks[:rules.candidates]:
-        raw = [sensor.quality(i, lake) for i in parts]
+        try:
+            raw = [sensor.quality(i, lake) for i in parts]
+        except Damaged:
+            continue
         veil = patch([sensor.veil(q) for q in raw])
         judged.append(((veil[lake.zone] == UNKNOWN).mean(), len(judged), parts, raw))
         if sum(j[0] <= rules.max_unknown for j in judged) >= rules.looks:
             break
-    best = [j for j in sorted(judged, key=lambda j: j[:2]) if j[0] < 0.5][:rules.looks]
+    best, stack = [], []
+    for j in sorted(judged, key=lambda j: j[:2]):
+        if j[0] >= 0.5 or len(best) == rules.looks:
+            break
+        try:
+            stack.append(patch([sensor.labels(i, lake, q) for i, q in zip(*j[2:])]))
+            best.append(j)
+        except Damaged:
+            continue
     if not best:
         return dict(base, quality_status=obs.HIDDEN)
-    stack = [patch([sensor.labels(i, lake, q) for i, q in zip(parts, raw)]) for _, _, parts, raw in best]
     water, clear, ice = majority(stack)
     areas = [lake_water(k, lake.zone, lake.core).sum() * lake.pixel_ha for k in stack
              if np.isin(k[lake.zone], (UNKNOWN, ICE)).mean() <= rules.max_unknown]
@@ -286,3 +296,5 @@ if __name__ == "__main__":
         for kind in ("parquet", "csv"):
             obs.write(d, out / f"observations-{a.sensor}.{kind}")
         print(d.quality_status.value_counts().to_string())
+        whole = len(lakes) * sum(over(y, m, date.today()) for y in years for m in months)
+        raise SystemExit(bool((d.quality_status == obs.FAILED).any() or len(d) < whole))

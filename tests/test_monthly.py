@@ -225,3 +225,20 @@ def test_a_lake_that_outgrows_its_outline_is_flagged(lake):
     finally:
         Fake.picture = keep
     assert july(lake, "water", "water")["rim_water_fraction"] == 0
+
+
+def test_a_damaged_file_costs_one_look_not_the_month(lake, monkeypatch):
+    good = Fake.quality.__func__
+
+    def quality(cls, item, k):
+        if item.id == "2020-07-01A":
+            raise sensors.Damaged(item.id)
+        return good(cls, item, k)
+    monkeypatch.setattr(Fake, "quality", classmethod(quality))
+    r = july(lake, "water", "water", "water")
+    assert r["open_water_area_ha"] == 100 and r["valid_observation_count"] == 2
+
+
+def test_old_and_new_catalogue_entries_name_the_same_tile():
+    from luciu.scenes import tile_of
+    assert tile_of({"properties": {"s2:mgrs_tile": "37MBV"}}) == tile_of({"properties": {"grid:code": "MGRS-37MBV"}}) == "37MBV"

@@ -6,11 +6,15 @@ import requests
 from shapely.geometry import shape
 
 from .measure import GDAL, _warped, _window, open_image
-from .scenes import _post
+from .scenes import _post, tile_of
 from .water import DRY, UNKNOWN, WATER, classify, mndwi, reflectance
 
 ICE = 2       # snow or ice: neither open water nor dry ground
 MAX_ZENITH = 70  # degrees; with the sun lower than 20 degrees above the horizon reflectance is not dependable
+
+
+class Damaged(RuntimeError):
+    """The file is there but unusable, today and tomorrow: go on without it."""
 
 
 def pages(body):
@@ -25,6 +29,8 @@ def pages(body):
 def read_band(href, lake, nearest_fit=True):
     """One band on the lake's own grid. The quick aligned read is used only when both grids share their corners."""
     with rasterio.Env(**GDAL), open_image(href) as d:
+        if d.crs is None:
+            raise Damaged(href)
         off = [(lake.x0 - d.bounds.left) / lake.pixel, (d.bounds.top - lake.y1) / lake.pixel]
         aligned = nearest_fit and d.crs.to_epsg() == lake.epsg and lake.pixel >= d.res[0] and np.allclose(off, np.round(off), atol=1e-6)
         return _window(d, lake) if aligned else _warped(d, lake)
@@ -41,10 +47,10 @@ class Sentinel2:
                         "query": {"eo:cloud_cover": {"lt": max_cloud}}, "fields": {"include": [
                             "id", "geometry", "links", "assets.B03.href", "assets.B11.href", "assets.SCL.href", "properties.datetime",
                             "properties.eo:cloud_cover", "properties.s2:mgrs_tile", "properties.s2:processing_baseline",
-                            "properties.s2:mean_solar_zenith"]}}):
+                            "properties.s2:mean_solar_zenith", "properties.grid:code", "properties.view:sun_elevation"]}}):
             p, a = f["properties"], f["assets"]
-            rows.append(dict(id=f["id"], date=p["datetime"][:10], look=f["id"].split("_")[2], tile=p["s2:mgrs_tile"], cloud=p["eo:cloud_cover"],
-                             zenith=p.get("s2:mean_solar_zenith", np.nan), baseline=p["s2:processing_baseline"], geometry=shape(f["geometry"]),
+            rows.append(dict(id=f["id"], date=p["datetime"][:10], look=f["id"].split("_")[2], tile=tile_of(f), cloud=p["eo:cloud_cover"],
+                             zenith=p.get("s2:mean_solar_zenith", 90 - p.get("view:sun_elevation", np.nan)), baseline=p["s2:processing_baseline"], geometry=shape(f["geometry"]),
                              green=a["B03"]["href"], swir=a["B11"]["href"], quality=a["SCL"]["href"]))
         d = pd.DataFrame(rows, columns=["id", "date", "look", "tile", "cloud", "zenith", "baseline", "geometry", "green", "swir", "quality"])
         return d.sort_values(["baseline", "id"]).drop_duplicates(["tile", "look"], keep="last").reset_index(drop=True)

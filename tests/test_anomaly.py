@@ -1,0 +1,64 @@
+import numpy as np
+import pytest
+
+from luciu import anomaly as an, observations as obs
+from test_monthly import row
+
+STEADY = [100, 102, 98, 101, 99, 103, 97, 100]
+
+
+def test_low_high_normal():
+    assert an.judge(STEADY, 40, 100)["status"] == an.LOW
+    assert an.judge(STEADY, 160, 100)["status"] == an.HIGH
+    assert an.judge(STEADY, 99, 100)["status"] == an.NORMAL
+    assert an.judge(STEADY, 0.0, 100)["status"] == an.LOW  # a dry lake is evidence, not a gap
+
+
+def test_too_little_to_compare_with():
+    assert an.judge(STEADY[:5], 0, 100)["status"] == an.UNKNOWN
+    assert an.judge(STEADY[:5] + [np.nan] * 5, 0, 100)["status"] == an.UNKNOWN
+    assert an.judge(STEADY, np.nan, 100)["status"] == an.UNKNOWN
+
+
+def test_a_constant_lake_does_not_explode():
+    r = an.judge([100.0] * 8, 99.0, 100)
+    assert np.isfinite(r["z"]) and r["status"] == an.NORMAL
+
+
+def test_measurable_but_seen_before_is_normal():
+    assert an.judge([100, 101, 99, 100, 100, 60, 101, 99], 65, 100)["status"] == an.NORMAL
+
+
+def test_false_alarms_stay_near_what_is_promised():
+    rng = np.random.default_rng(3)
+    x = 100 + 20 * rng.normal(size=(3000, 9))
+    odd = [an.judge(r[:-1], r[-1], 100)["status"] != an.NORMAL for r in x]
+    assert 0.02 < np.mean(odd) < 0.06
+
+
+def test_july_is_compared_with_july():
+    """The lake is half empty every December. That is a season, not an anomaly."""
+    rng = np.random.default_rng(0)
+    rows = [row(f"{y}-{m:02d}", float({7: 100, 12: 50}[m] + rng.normal())) for y in range(2016, 2027) for m in (7, 12)]
+    s = an.score(obs.table(rows))
+    assert set(s.status[s.earlier_years >= 6]) == {an.NORMAL}
+    assert (s.status[s.earlier_years < 6] == an.UNKNOWN).all()
+
+
+def test_later_data_never_change_an_earlier_verdict():
+    rng = np.random.default_rng(1)
+    rows = [row(f"{y}-07", float(100 + 5 * rng.normal())) for y in range(2016, 2027)]
+    a, b = an.score(obs.table(rows[:-2])), an.score(obs.table(rows))
+    assert a.z.equals(b.z[:len(a)]) and a.status.equals(b.status[:len(a)])
+
+
+def test_rows_of_unusual_months():
+    L, H, N, U = an.LOW, an.HIGH, an.NORMAL, an.UNKNOWN
+    months = [f"2024-{m:02d}" for m in range(1, 9)]
+    assert an.runs(months, [L, L, U, L, N, L, H, H]) == [1, 2, 0, 3, 0, 1, 1, 2]
+    assert an.runs(months[:5], [L, U, U, L, L]) == [1, 0, 0, 1, 2]  # two blind months: no longer the same event
+
+
+def test_mixed_methods_are_refused():
+    with pytest.raises(ValueError, match="different ways"):
+        an.score(obs.table([row("2020-07"), dict(row("2021-07"), method_version="other")]))

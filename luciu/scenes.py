@@ -10,9 +10,15 @@ from shapely.geometry import shape
 API = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 FIELDS = ["id", "geometry", "links", "assets.B03.href", "assets.B11.href", "assets.SCL.href", "assets.visual.href",
           "properties.datetime", "properties.eo:cloud_cover", "properties.s2:mgrs_tile",
-          "properties.s2:processing_baseline", "properties.proj:epsg", "properties.proj:code"]
+          "properties.s2:processing_baseline", "properties.grid:code", "properties.proj:epsg", "properties.proj:code"]
 
 COLUMNS = ["id", "time", "year", "month", "cloud", "tile", "baseline", "green", "swir", "scl", "visual", "geometry", "look"]
+
+
+def tile_of(feature):
+    """The catalogue stopped filling in `s2:mgrs_tile` for images from the end of 2026; newer ones say MGRS-37MBV in `grid:code`."""
+    p = feature["properties"]
+    return p.get("s2:mgrs_tile") or p["grid:code"].removeprefix("MGRS-")
 
 
 def _post(session, body, tries=9):
@@ -44,7 +50,7 @@ def _month(box, year, month, max_cloud):
             for f in page["features"]:
                 p, a = f["properties"], f["assets"]
                 rows.append(dict(id=f["id"], time=p["datetime"], year=year, month=month,
-                                 cloud=p["eo:cloud_cover"], tile=p["s2:mgrs_tile"],
+                                 cloud=p["eo:cloud_cover"], tile=tile_of(f),
                                  baseline=p["s2:processing_baseline"],
                                  green=a["B03"]["href"], swir=a["B11"]["href"], scl=a["SCL"]["href"],
                                  visual=a["visual"]["href"], geometry=shape(f["geometry"])))

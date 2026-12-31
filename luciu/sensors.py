@@ -9,7 +9,7 @@ from .measure import GDAL, _warped, _window, open_image
 from .scenes import _post, tile_of
 from .water import DRY, UNKNOWN, WATER, classify, mndwi, reflectance
 
-ICE = 2       # snow or ice: neither open water nor dry ground
+BRIGHT = 2    # snow, ice or salt crust: neither surely open water nor surely dry ground
 MAX_ZENITH = 70  # degrees; with the sun lower than 20 degrees above the horizon reflectance is not dependable
 
 
@@ -28,7 +28,14 @@ def pages(body):
 
 def read_band(href, lake, nearest_fit=True):
     """One band on the lake's own grid. The quick aligned read is used only when both grids share their corners."""
-    with rasterio.Env(**GDAL), open_image(href) as d:
+    with rasterio.Env(**GDAL):
+        try:
+            d = open_image(href)
+        except rasterio.errors.RasterioIOError as e:
+            if "not recognized" in str(e):  # it answers, but not with an image; open_image has already tried four times
+                raise Damaged(href) from e
+            raise
+    with rasterio.Env(**GDAL), d:
         if d.crs is None:
             raise Damaged(href)
         off = [(lake.x0 - d.bounds.left) / lake.pixel, (d.bounds.top - lake.y1) / lake.pixel]
@@ -60,18 +67,23 @@ class Sentinel2:
         return read_band(item.quality, lake)
 
     @staticmethod
+    def says_water(scl):
+        return scl == 6
+
+    @staticmethod
     def veil(scl):
         """What the quality layer alone says is hidden. Shadow is left open: dark water is often mistaken for it."""
-        return np.where(np.isin(scl, (0, 1, 8, 9, 10)), UNKNOWN, np.where(scl == 11, ICE, DRY)).astype("uint8")
+        return np.where(np.isin(scl, (0, 1, 8, 9, 10)), UNKNOWN, np.where(scl == 11, BRIGHT, DRY)).astype("uint8")
 
     @staticmethod
     def labels(item, lake, scl):
         """The published rule for water, plus one thing it never needed in summer: ice is bright in green and dark in
-        short-wave infrared, exactly like water, so what ESA's classification calls snow or ice is set apart."""
+        short-wave infrared, exactly like water. So what ESA's classification calls snow or ice is set apart. That class also takes in
+        the white crust of salt lakes, in any season."""
         g, w = read_band(item.green, lake), read_band(item.swir, lake)
         scl = np.where((w == 0) | (g == 0), 0, scl)
         out = classify(reflectance(g, item.baseline), reflectance(w, item.baseline), scl)
-        out[(scl == 11)] = ICE
+        out[(scl == 11)] = BRIGHT
         return out
 
 
@@ -100,9 +112,13 @@ class Landsat:
         return read_band(item.quality, lake, False)
 
     @staticmethod
+    def says_water(qa):
+        return (qa & 128) > 0
+
+    @staticmethod
     def veil(qa):
         hidden = ((qa & 0b1111) > 0) | (qa == 0)
-        return np.where(hidden, UNKNOWN, np.where((qa & 32) > 0, ICE, DRY)).astype("uint8")
+        return np.where(hidden, UNKNOWN, np.where((qa & 32) > 0, BRIGHT, DRY)).astype("uint8")
 
     @staticmethod
     def labels(item, lake, qa):
@@ -112,7 +128,7 @@ class Landsat:
         out = np.where(wet, WATER, DRY).astype("uint8")
         out[((qa & 16) > 0) & ~wet] = UNKNOWN
         veil = Landsat.veil(qa)
-        out[veil == ICE] = ICE
+        out[veil == BRIGHT] = BRIGHT
         out[(veil == UNKNOWN) | (g == 0) | (w == 0)] = UNKNOWN
         return out
 

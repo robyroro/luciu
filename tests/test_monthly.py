@@ -11,7 +11,7 @@ from shapely.geometry import box
 
 from luciu import observations as obs, observe as o, sensors
 from luciu.measure import Lake
-from luciu.sensors import ICE, Sentinel2
+from luciu.sensors import BRIGHT, Sentinel2
 from luciu.water import DRY, UNKNOWN, WATER
 
 GRID = dict(epsg=32635, bounds=(500000, 4990200, 609800, 5100000))
@@ -44,11 +44,11 @@ class Fake:
         out = np.where(lake.core, WATER, DRY).astype("uint8")
         if state == "cloud":
             out[:] = UNKNOWN
-        elif state == "dry":
+        elif state in ("dry", "glint"):
             out[:] = DRY
         elif state == "ice":
-            out[lake.core] = ICE
-        elif state == "half":
+            out[lake.core] = BRIGHT
+        elif state in ("half", "low"):
             out[:, out.shape[1] // 2:] = DRY
         elif state == "left":   # this tile ends in the middle of the lake
             out[:, out.shape[1] // 2:] = UNKNOWN
@@ -58,6 +58,7 @@ class Fake:
 
     veil = classmethod(lambda cls, state: np.where(cls.picture(state, cls.lake) == UNKNOWN, UNKNOWN, DRY))
     labels = classmethod(lambda cls, item, lake, q: cls.picture(q, lake))
+    says_water = classmethod(lambda cls, state: cls.lake.core & (state in ("water", "half", "glint")))
 
 
 @pytest.fixture
@@ -81,9 +82,9 @@ def july(lake, *states, **kw):
 def test_dry_cloudy_frozen_and_unseen_are_four_different_things(lake):
     dry, cloudy, ice, nothing = july(lake, "dry", "dry"), july(lake, "cloud", "cloud"), july(lake, "ice", "ice"), july(lake)
     assert dry["open_water_area_ha"] == 0 and dry["quality_status"] == obs.GOOD
-    for r, status in ((cloudy, obs.HIDDEN), (ice, obs.ICE), (nothing, obs.NO_IMAGE)):
+    for r, status in ((cloudy, obs.HIDDEN), (ice, obs.BRIGHT), (nothing, obs.NO_IMAGE)):
         assert r["quality_status"] == status and "open_water_area_ha" not in r
-    assert ice["ice_fraction"] == 1
+    assert ice["bright_fraction"] == 1
 
 
 def test_the_lake_decides_which_images_are_clear_not_the_scene(lake):
@@ -99,7 +100,7 @@ def test_low_sun_is_not_measured(lake):
 
 def test_one_look_is_marked_and_the_spread_is_kept(lake):
     assert july(lake, "water")["quality_status"] == obs.SINGLE
-    r = july(lake, "water", "half", "water")
+    r = july(lake, "water", "low", "water")
     assert r["open_water_area_ha"] == 100 and r["smallest_look_ha"] == pytest.approx(50, abs=2) and r["largest_look_ha"] == 100
 
 
@@ -153,7 +154,7 @@ def test_ice_looks_like_water_to_the_index_but_is_set_apart(lake, monkeypatch):
     bands = dict(green=6000, swir=400)
     monkeypatch.setattr(sensors, "read_band", lambda href, k: np.full((k.h, k.w), bands[href], "uint16"))
     item = SimpleNamespace(green="green", swir="swir", baseline="02.12")
-    assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 11)) == ICE).all()
+    assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 11)) == BRIGHT).all()
     assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 6)) == WATER).all()
 
 
@@ -189,7 +190,7 @@ def test_the_same_month_twice_is_refused():
 def test_a_year_needs_every_season():
     year = [row(f"2020-{m:02d}", float(m)) for m in range(1, 13)]
     assert obs.aggregate(obs.table(year), "year").open_water_area_ha[0] == 6.5
-    no_winter = [r if i not in (0, 1) else row(f"2020-{i + 1:02d}", np.nan, obs.ICE) for i, r in enumerate(year)]
+    no_winter = [r if i not in (0, 1) else row(f"2020-{i + 1:02d}", np.nan, obs.BRIGHT) for i, r in enumerate(year)]
     short = obs.aggregate(obs.table(no_winter), "year")
     assert np.isnan(short.open_water_area_ha[0]) and short.quality_status[0] == obs.FEW
 
@@ -242,3 +243,12 @@ def test_a_damaged_file_costs_one_look_not_the_month(lake, monkeypatch):
 def test_old_and_new_catalogue_entries_name_the_same_tile():
     from luciu.scenes import tile_of
     assert tile_of({"properties": {"s2:mgrs_tile": "37MBV"}}) == tile_of({"properties": {"grid:code": "MGRS-37MBV"}}) == "37MBV"
+
+
+def test_a_mirror_of_the_sun_is_not_a_dry_lake(lake):
+    """South Sudan, November 2023: the index saw 6 ha where Landsat saw 742, because the water reflected the sun."""
+    r = july(lake, "glint", "glint", "glint", "water", "water")
+    assert r["open_water_area_ha"] == 100 and r["doubtful_looks"] == 3 and r["quality_status"] == obs.GOOD
+    only = july(lake, "glint", "glint")
+    assert only["quality_status"] == obs.CONFLICT and "open_water_area_ha" not in only
+    assert july(lake, "dry", "dry")["open_water_area_ha"] == 0  # both agree that it is dry

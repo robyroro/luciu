@@ -24,7 +24,7 @@ from shapely.strtree import STRtree
 from . import catalog, config as c
 from .lakes import HYDROLAKES, country_lakes, european_lakes
 from .scenes import find
-from .store import Job, StaleCache, atomic, outlines_digest
+from .store import Job, StaleCache, atomic, brief, outlines_digest
 from .water import UNKNOWN, WATER, classify, lake_water, reflectance
 
 GDAL = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
@@ -346,7 +346,7 @@ def run(tag, lakes, max_cloud=c.MAX_TILE_CLOUD, neighbours=None, adopt=False):
                     job.task(tile, status="done", images=calls, unreadable=failed)
                 print(f"[{n}/{len(jobs)}] {tile} {calls} images, {failed} failed, {time.time() - t0:.0f}s", flush=True)
             except Exception as e:
-                job.task(futures[f], status="failed", error=f"{type(e).__name__}: {e}"[:300])
+                job.task(futures[f], status="failed", error=brief(e))
                 print(f"[{n}/{len(jobs)}] {futures[f]} FAILED {e}", flush=True)
     bad = job.finish()
     print(f"done in {time.time() - t0:.0f}s, {len(bad)} tiles failed {bad}", flush=True)

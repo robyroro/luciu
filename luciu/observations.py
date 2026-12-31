@@ -12,18 +12,21 @@ import pyarrow.parquet as pq
 from .store import atomic
 
 VERSION = "luciu-observation/1"
-GOOD, SINGLE = "good", "single_look"                                  # with an area
-ICE, HIDDEN, NO_IMAGE = "ice", "insufficient_coverage", "no_imagery"  # seen but frozen; clouds or gaps; nothing to look at
+GOOD = "good"                         # two clear looks or more
+SINGLE = "single_look"                # one clear look: thin haze can halve a lake, so it is shown but never used as evidence
+BRIGHT = "snow_ice_or_salt"           # white in the image; the bands used here cannot tell these from each other or from water
+CONFLICT = "conflicting_evidence"   # clear, but the water index and the provider's own classification contradict each other: sun glint, mostly
+HIDDEN, NO_IMAGE = "insufficient_coverage", "no_imagery"  # clouds or gaps; nothing to look at
 FAILED, FEW = "read_failed", "insufficient_months"                    # to be tried again; an average over too few months
-WITH_AREA, WITHOUT_AREA = (GOOD, SINGLE), (ICE, HIDDEN, NO_IMAGE, FAILED, FEW)
+WITH_AREA, WITHOUT_AREA = (GOOD, SINGLE), (BRIGHT, CONFLICT, HIDDEN, NO_IMAGE, FAILED, FEW)
 
 COLUMNS = pa.schema([
     ("waterbody_id", pa.string()), ("observation_period", pa.string()), ("period_type", pa.string()),
     ("period_start", pa.string()), ("period_end", pa.string()),
     ("open_water_area_ha", pa.float64()), ("smallest_look_ha", pa.float64()), ("largest_look_ha", pa.float64()),
     ("quality_status", pa.string()), ("data_coverage", pa.float64()), ("unknown_pixel_fraction", pa.float64()),
-    ("ice_fraction", pa.float64()), ("rim_water_fraction", pa.float64()), ("median_clear_looks", pa.float64()), ("valid_observation_count", pa.int32()),
-    ("candidate_count", pa.int32()), ("sensor", pa.string()), ("spatial_resolution_m", pa.float64()),
+    ("bright_fraction", pa.float64()), ("rim_water_fraction", pa.float64()), ("median_clear_looks", pa.float64()), ("valid_observation_count", pa.int32()),
+    ("candidate_count", pa.int32()), ("doubtful_looks", pa.int32()), ("conflict_fraction", pa.float64()), ("sensor", pa.string()), ("spatial_resolution_m", pa.float64()),
     ("scene_ids", pa.list_(pa.string())), ("observation_dates", pa.list_(pa.string())),
     ("method_version", pa.string()), ("outline_source", pa.string()), ("settings", pa.string()), ("processing_timestamp", pa.string()),
 ])
@@ -93,7 +96,7 @@ def local_season(m, lat):
 
 
 def aggregate(months, to="season"):
-    """Mean area of the accepted months. A season needs 2 of its 3 months; a year needs 9 of 12, with at least 2 in every season,
+    """Mean area of the months with status "good". A season needs 2 of its 3 months; a year needs 9 of 12, with at least 2 in every season,
     because a year seen only when the lake is full would look like a full year. December counts towards the next year's DJF."""
     d = months[months.period_type == "month"].copy()
     year, m = d.observation_period.str[:4].astype(int), d.observation_period.str[5:].astype(int)
@@ -109,17 +112,17 @@ def aggregate(months, to="season"):
         for k in ("method_version", "settings", "outline_source"):
             if g[k].nunique() > 1:
                 raise ValueError(f"{body} {period}: months measured in different ways ({k}) cannot be averaged")
-        ok = g[g.quality_status.isin(WITH_AREA)]
+        ok = g[g.quality_status == GOOD]
         enough = len(ok) >= needed and (to == "season" or (len(ok._season.unique()) == 4 and ok._season.value_counts().min() >= 2))
         first = g.iloc[0]
         rows.append(dict(
             waterbody_id=body, observation_period=period, period_type=to, period_start=g.period_start.min(), period_end=g.period_end.max(),
             open_water_area_ha=ok.open_water_area_ha.mean() if enough else np.nan, smallest_look_ha=ok.smallest_look_ha.min(),
-            largest_look_ha=ok.largest_look_ha.max(), quality_status=(GOOD if (ok.quality_status == GOOD).all() else SINGLE) if enough else FEW,
-            data_coverage=len(ok) / expected, unknown_pixel_fraction=ok.unknown_pixel_fraction.mean(), ice_fraction=g.ice_fraction.mean(),
+            largest_look_ha=ok.largest_look_ha.max(), quality_status=GOOD if enough else FEW,
+            data_coverage=len(ok) / expected, unknown_pixel_fraction=ok.unknown_pixel_fraction.mean(), bright_fraction=g.bright_fraction.mean(),
             rim_water_fraction=ok.rim_water_fraction.max(),
             median_clear_looks=ok.median_clear_looks.median(), valid_observation_count=int(ok.valid_observation_count.sum()),
-            candidate_count=int(g.candidate_count.sum()), sensor=sensor, spatial_resolution_m=first.spatial_resolution_m,
+            candidate_count=int(g.candidate_count.sum()), doubtful_looks=int(g.doubtful_looks.sum()), conflict_fraction=ok.conflict_fraction.max(), sensor=sensor, spatial_resolution_m=first.spatial_resolution_m,
             scene_ids=[s for v in ok.scene_ids for s in v], observation_dates=[s for v in ok.observation_dates for s in v],
             method_version=first.method_version + "+mean-of-months", outline_source=first.outline_source, settings=first.settings,
             processing_timestamp=g.processing_timestamp.max()))

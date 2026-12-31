@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 import tempfile
 import time
 from pathlib import Path
@@ -11,6 +12,11 @@ from pathlib import Path
 import shapely
 
 SCHEMA = 1  # layout of the cache folders; raise it when files change meaning
+
+
+def brief(error):
+    """An error in a few words, without the signed part of web addresses."""
+    return re.sub(r"\?\S*", "", f"{type(error).__name__}: {error}")[:300]
 
 
 class StaleCache(RuntimeError):

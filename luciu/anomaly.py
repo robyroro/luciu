@@ -73,13 +73,13 @@ COLUMNS = ["waterbody_id", "sensor", "observation_period", "open_water_area_ha",
 
 
 def score(months, **rules):
-    """One row per month of the observation table. Only earlier years are used, so a verdict never changes when new data arrive."""
+    """One row per month of the observation table; only months with status "good" count as evidence. Only earlier years are used, so a verdict never changes when new data arrive."""
     d = months[months.period_type == "month"].sort_values(["waterbody_id", "sensor", "observation_period"])
     rows = []
     for (body, sensor), g in d.groupby(["waterbody_id", "sensor"], sort=False):
         if g[["method_version", "settings"]].drop_duplicates().shape[0] > 1:
             raise ValueError(f"{body}: months measured in different ways cannot be compared")
-        period, area = g.observation_period.to_numpy(), g.open_water_area_ha.to_numpy(float)
+        period, area = g.observation_period.to_numpy(), g.open_water_area_ha.where(g.quality_status == obs.GOOD).to_numpy(float)
         year, m = np.array([int(p[:4]) for p in period]), np.array([int(p[5:]) for p in period])
         for i in range(len(g)):
             before = (year < year[i]) & ~np.isnan(area)

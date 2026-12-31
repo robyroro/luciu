@@ -10,7 +10,8 @@ looks = 3
 candidates = 6
 max_cloud = 80
 max_unknown = 0.05
-max_ice = 0.05
+max_bright = 0.05
+max_conflict = 0.10
 max_zenith = 70
 buffer_m = 120
 
@@ -30,7 +31,7 @@ climate = "tropical"
 id = 166678
 chosen = "random"
 label = "Kazakhstan, steppe lake"
-climate = "semi-arid, frozen in winter"
+climate = "semi-arid, salt crust"
 
 [[lake]]
 id = 172801

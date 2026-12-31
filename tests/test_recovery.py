@@ -150,3 +150,8 @@ def test_ground_nobody_saw_is_not_lost_water():
     hidden[-3:, 0, 0] = True      # clouds over the first pixel in the last summers
     assert changed_area(water, hidden, "shrinking").tolist() == [[False, True, True]]
     assert not changed_area(water, hidden, "growing").any()
+
+
+def test_signed_addresses_stay_out_of_the_logs():
+    from luciu.store import brief
+    assert brief(OSError("'/vsicurl/https://a.net/b.tif?st=2025&sig=SECRET' not found")) == "OSError: '/vsicurl/https://a.net/b.tif not found"

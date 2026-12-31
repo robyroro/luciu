@@ -59,6 +59,12 @@ def test_rows_of_unusual_months():
     assert an.runs(months[:5], [L, U, U, L, L]) == [1, 0, 0, 1, 2]  # two blind months: no longer the same event
 
 
+def test_a_single_look_is_never_evidence():
+    """Naivasha, February 2016: thin haze hid a quarter of the lake from the only image of the month."""
+    rows = [row(f"{y}-07", 100.0) for y in range(2016, 2024)] + [row("2024-07", 60.0, obs.SINGLE)]
+    assert an.score(obs.table(rows)).status.iloc[-1] == an.UNKNOWN
+
+
 def test_mixed_methods_are_refused():
     with pytest.raises(ValueError, match="different ways"):
         an.score(obs.table([row("2020-07"), dict(row("2021-07"), method_version="other")]))

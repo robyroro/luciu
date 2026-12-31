@@ -4,8 +4,10 @@
     python -m luciu.observe experiments/pilot/pilot.toml                # measure; run again to continue or to add new months
 
 How a month is measured: the images are taken in order of cloud over the scene, but judged by what is hidden over the lake
-itself, until three clear ones are found. Then the yearly method's rule applies: water is what was water in at least half of the
-clear looks, connected to the known lake. A month is left empty when more than 5% of the lake was never seen, or was frozen."""
+itself, until three clear ones are found. A look on which the water index and the provider's own classification contradict each other over
+more than a tenth of the lake is not used: sun glint makes a full lake look dry. Then the yearly method's rule applies: water is what was water in at least half of the
+clear looks, connected to the known lake. A month is left empty when more than 5% of the lake was never seen, or was white
+with snow, ice or salt."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, replace
@@ -25,9 +27,9 @@ from . import catalog, config as c
 from . import observations as obs
 from .lakes import HYDROLAKES
 from .measure import Lake, assign_tiles, pixel_for, tile_grids
-from .sensors import ICE, MAX_ZENITH, SENSORS, Damaged
-from .store import Job, fingerprint, now, outlines_digest, write_json
-from .water import UNKNOWN, WATER, lake_water
+from .sensors import BRIGHT, MAX_ZENITH, SENSORS, Damaged
+from .store import Job, brief, fingerprint, now, outlines_digest, write_json
+from .water import DRY, UNKNOWN, WATER, lake_water
 
 LATENCY = 7               # days after the end of a month before its images are expected to be complete
 SEARCHES = Semaphore(3)   # the catalogue is shared; never more than three questions at once
@@ -40,7 +42,8 @@ class Rules:
     candidates: int = 6       # images inspected at most
     max_cloud: float = 80     # % of the whole scene
     max_unknown: float = c.MAX_UNKNOWN
-    max_ice: float = 0.05     # share of the outline under snow or ice
+    max_bright: float = 0.05     # share of the outline that is white: snow, ice or salt
+    max_conflict: float = 0.10  # share of the lake where the provider's classification says water and the index says dry
     max_zenith: float = MAX_ZENITH
     buffer_m: int = c.BUFFER
 
@@ -48,13 +51,13 @@ class Rules:
 # ---------- one month ----------
 
 def majority(stack):
-    """(water map, clear looks per pixel, ice per pixel) from labels of several looks."""
+    """(water map, clear looks per pixel, white pixels) from labels of several looks."""
     stack = np.asarray(stack)
-    clear = ((stack != UNKNOWN) & (stack != ICE)).sum(axis=0)
-    wet, ice = (stack == WATER).sum(axis=0), (stack == ICE).sum(axis=0)
+    clear = ((stack != UNKNOWN) & (stack != BRIGHT)).sum(axis=0)
+    wet, white = (stack == WATER).sum(axis=0), (stack == BRIGHT).sum(axis=0)
     out = np.where(2 * wet >= np.maximum(clear, 1), WATER, 0).astype("uint8")
     out[clear == 0] = UNKNOWN
-    return out, clear, ice > clear
+    return out, clear, white > clear
 
 
 def patch(parts):
@@ -80,40 +83,53 @@ def observe_month(lake, outline, items, sensor, rules):
     """Measured fields of one month. `items`: this month's images of the tiles the lake lies on."""
     looks = looks_of(items, outline, rules)
     base = dict(candidate_count=len(looks), scene_ids=[], observation_dates=[], valid_observation_count=0, median_clear_looks=0.0,
-                unknown_pixel_fraction=1.0, data_coverage=0.0)
+                unknown_pixel_fraction=1.0, data_coverage=0.0, doubtful_looks=0)
     if not looks:
         return dict(base, quality_status=obs.NO_IMAGE)
-    judged = []
-    for look, parts in looks[:rules.candidates]:
+    best, stack, conflicts, partly = [], [], [], []
+
+    def use(parts, raw):
+        """Read the bands and keep the look, unless the two ways of seeing water contradict each other."""
+        labels = patch([sensor.labels(i, lake, q) for i, q in zip(parts, raw)])
+        against = np.any([sensor.says_water(q) for q in raw], axis=0) & (labels == DRY)
+        share = float(against[lake.zone].mean())
+        if share > rules.max_conflict:
+            base["doubtful_looks"] += 1
+        else:
+            best.append(parts), stack.append(labels), conflicts.append(share)
+
+    for n, (_, parts) in enumerate(looks[:rules.candidates]):
         try:
             raw = [sensor.quality(i, lake) for i in parts]
+            hidden = (patch([sensor.veil(q) for q in raw])[lake.zone] == UNKNOWN).mean()
+            if hidden <= rules.max_unknown:
+                use(parts, raw)
+            elif hidden < 0.5:
+                partly.append((hidden, n, parts, raw))
         except Damaged:
             continue
-        veil = patch([sensor.veil(q) for q in raw])
-        judged.append(((veil[lake.zone] == UNKNOWN).mean(), len(judged), parts, raw))
-        if sum(j[0] <= rules.max_unknown for j in judged) >= rules.looks:
+        if len(best) == rules.looks:
             break
-    best, stack = [], []
-    for j in sorted(judged, key=lambda j: j[:2]):
-        if j[0] >= 0.5 or len(best) == rules.looks:
+    for _, _, parts, raw in sorted(partly, key=lambda k: k[:2]):  # gaps in one image may be filled by another
+        if len(best) == rules.looks:
             break
         try:
-            stack.append(patch([sensor.labels(i, lake, q) for i, q in zip(*j[2:])]))
-            best.append(j)
+            use(parts, raw)
         except Damaged:
             continue
     if not best:
-        return dict(base, quality_status=obs.HIDDEN)
-    water, clear, ice = majority(stack)
+        return dict(base, quality_status=obs.CONFLICT if base["doubtful_looks"] else obs.HIDDEN)
+    water, clear, white = majority(stack)
     areas = [lake_water(k, lake.zone, lake.core).sum() * lake.pixel_ha for k in stack
-             if np.isin(k[lake.zone], (UNKNOWN, ICE)).mean() <= rules.max_unknown]
-    unknown, frozen = float((clear[lake.zone] == 0).mean()), float(ice[lake.core].mean()) if lake.core.any() else 0.0
+             if np.isin(k[lake.zone], (UNKNOWN, BRIGHT)).mean() <= rules.max_unknown]
+    unknown, bright = float((clear[lake.zone] == 0).mean()), float(white[lake.core].mean()) if lake.core.any() else 0.0
     typical = float(np.median(clear[lake.zone]))
-    out = dict(base, scene_ids=[i.id for _, _, parts, _ in best for i in parts], observation_dates=sorted({p[0].date for _, _, p, _ in best}),
+    out = dict(base, scene_ids=[i.id for parts in best for i in parts], observation_dates=sorted({parts[0].date for parts in best}),
                valid_observation_count=len(areas), median_clear_looks=typical, unknown_pixel_fraction=round(unknown, 4),
-               data_coverage=round(1 - unknown, 4), ice_fraction=round(frozen, 4))
-    if frozen > rules.max_ice:
-        return dict(out, quality_status=obs.ICE)
+               data_coverage=round(1 - unknown, 4), bright_fraction=round(bright, 4),
+               conflict_fraction=round(max(conflicts), 4))
+    if bright > rules.max_bright:
+        return dict(out, quality_status=obs.BRIGHT)
     if unknown > rules.max_unknown:
         return dict(out, quality_status=obs.HIDDEN)
     counted = lake_water(water, lake.zone, lake.core)
@@ -193,11 +209,24 @@ def measure_year(folder, row, ready, sensor, rules, year, months, mark, today):
         try:
             got = steady(lambda: observe_month(lake, row.geometry, mine, sensor, rules))
         except Exception as e:
-            failed, got = failed + 1, dict(quality_status=obs.FAILED, candidate_count=len(mine), error=f"{type(e).__name__}: {e}"[:200])
+            failed, got = failed + 1, dict(quality_status=obs.FAILED, candidate_count=len(mine), error=brief(e))
         rows[f"{year}-{m:02d}"] = dict(got, **obs.month(year, m), waterbody_id=row.waterbody_id, sensor=sensor.name, spatial_resolution_m=lake.pixel,
                                        method_version=sensor.method, outline_source=row.outline_source, settings=mark, processing_timestamp=now())
     write_json(path, dict(settings=mark, rows=[rows[k] for k in sorted(rows)]))
     return dict(measured=len(todo) - failed, failed=failed, kept=len(rows) - len(todo))
+
+
+def rules_for(row, rules):
+    """A lake may ask for a wider buffer than the others."""
+    wide = getattr(row, "buffer_m", None)
+    return rules if wide is None or np.isnan(wide) else replace(rules, buffer_m=int(wide))
+
+
+def mark_of(row, near, sensor, rules):
+    """Fingerprint of everything that shaped a lake's numbers: method, rules, its outline and those of its neighbours."""
+    touching = near[near.intersects(row.geometry.buffer(max(0.01, 2 * rules.buffer_m / catalog.METRES_PER_DEGREE)))]
+    return fingerprint(dict(method=sensor.method, collection=sensor.collection, rules=asdict(rules), outlines=outlines_digest(touching),
+                            body=row.waterbody_id, source=row.outline_source))
 
 
 def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", rules=Rules(), threads=24, today=None, say=print):
@@ -207,13 +236,8 @@ def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", ru
     near = near if "waterbody_id" in near else near.assign(waterbody_id=near.index.astype(str))
     lakes = lakes if "outline_source" in lakes else lakes.assign(outline_source=HYDROLAKES)
     job = Job(folder / "runs" / sensor.name, dict(kind="monthly", sensor=sensor.name, method=sensor.method))
-    marks, ready, own = {}, {}, {}
-    for r in lakes.itertuples():
-        wide = getattr(r, "buffer_m", None)
-        own[r.waterbody_id] = mine = rules if wide is None or np.isnan(wide) else replace(rules, buffer_m=int(wide))
-        touching = near[near.intersects(r.geometry.buffer(max(0.01, 2 * mine.buffer_m / catalog.METRES_PER_DEGREE)))]
-        marks[r.waterbody_id] = fingerprint(dict(method=sensor.method, collection=sensor.collection, rules=asdict(mine),
-                                                 outlines=outlines_digest(touching), body=r.waterbody_id, source=r.outline_source))
+    ready, own = {}, {r.waterbody_id: rules_for(r, rules) for r in lakes.itertuples()}
+    marks = {r.waterbody_id: mark_of(r, near, sensor, own[r.waterbody_id]) for r in lakes.itertuples()}
     locks = {b: Lock() for b in marks}
 
     def one(r, year):
@@ -233,7 +257,7 @@ def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", ru
                 got = f.result()
                 job.task(name, status="failed" if got["failed"] else "done", **{k: v for k, v in got.items() if k != "failed"}, months_failed=got["failed"])
             except Exception as e:
-                job.task(name, status="failed", error=f"{type(e).__name__}: {e}"[:300])
+                job.task(name, status="failed", error=brief(e))
             if n % 20 == 0 or n == len(calls):
                 say(f"{n}/{len(calls)} lake-years, {time.time() - t0:.0f}s")
     bad = job.finish()

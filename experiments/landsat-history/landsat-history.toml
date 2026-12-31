@@ -1,0 +1,46 @@
+# The nine pilot lakes in which Landsat 8/9 and Sentinel-2 agree (lakes.csv), with Landsat 8 before Sentinel-2 began.
+# Rules, outlines and the wide buffer of Naivasha are those of experiments/pilot/pilot.toml.
+#
+#     python -m luciu.observe experiments/landsat-history/landsat-history.toml --sensor landsat-8-9
+name = "landsat-history"
+years = [2013, 2015]
+months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+[rules]
+looks = 3
+candidates = 6
+max_cloud = 80
+max_unknown = 0.05
+max_bright = 0.05
+max_conflict = 0.10
+max_disagreement = 0.25
+max_zenith = 70
+buffer_m = 120
+
+[[lake]]
+id = 179735   # Kangimi Reservoir, Nigeria
+
+[[lake]]
+id = 172801   # Çamlıgöze, Turkey
+
+[[lake]]
+id = 9493     # Lake Blackshear, United States
+
+[[lake]]
+id = 185007   # Lake Ohakuri, New Zealand
+
+[[lake]]
+id = 10326    # Cajuru, Brazil
+
+[[lake]]
+id = 171404   # Lacul Nuntași, Romania
+
+[[lake]]
+id = 16612    # Theewaterskloof Dam, South Africa
+
+[[lake]]
+id = 121751   # Lago Peñuelas, Chile
+
+[[lake]]
+id = 1591     # Lake Naivasha, Kenya
+buffer_m = 2000

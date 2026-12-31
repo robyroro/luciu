@@ -15,6 +15,7 @@ from shapely.geometry import box
 
 from . import config as c
 from .analyse import analyse
+from .catalog import tidy
 from .export import outline
 from .measure import (Lake, _process_item, _process_mosaic, assign_tiles, choose_looks, pixel_for, search_boxes,
                       tile_grids)
@@ -26,12 +27,12 @@ def measure(shapes, years=c.YEARS, months=c.MONTHS, max_cloud=c.MAX_TILE_CLOUD, 
 
     Returns (summary, areas, shores): one row per shape with its trend, a table of hectares per shape and year,
     and the yearly shorelines. Rows keep the index of `shapes`."""
-    lakes = gpd.GeoDataFrame(dict(hylak_id=range(len(shapes))), geometry=shapes.geometry.to_crs(4326).values, crs=4326)
-    if lakes.geometry.isna().any() or lakes.geometry.is_empty.any() or not lakes.geom_type.isin(["Polygon", "MultiPolygon"]).all():
-        raise ValueError("every shape must be a polygon")
+    lakes = gpd.GeoDataFrame(dict(hylak_id=range(len(shapes))), geometry=tidy(shapes).geometry.values, crs=4326)
     years = list(years)
     say(f"searching images for {len(lakes)} shape(s), {years[0]}-{years[-1]}")
     items = find(search_boxes(lakes, 1), years, months, max_cloud)
+    if items.empty:
+        raise RuntimeError("no usable images for these shapes")
     grids = tile_grids(items)
     lakes["home"], lakes["tiles"] = assign_tiles(lakes, grids)
     looks = choose_looks(lakes, items)
@@ -105,6 +106,9 @@ def main(argv=None):
     shapes = gpd.read_file(a.file) if a.file else gpd.GeoDataFrame(geometry=[box(*a.box)], crs=4326)
     if shapes.crs is None:
         shapes = shapes.set_crs(4326)
+    south = shapes.to_crs(4326).geometry.bounds.maxy.max() < 0
+    if south and a.months == list(c.MONTHS):
+        print("note: July to September is winter here; --months 1-3 measures the summer", file=sys.stderr)
     summary, areas, shores = measure(shapes, a.years, a.months, say=lambda s: print(s, file=sys.stderr, flush=True))
     for i in shapes.index:
         s = summary.loc[i]

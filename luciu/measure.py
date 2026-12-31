@@ -20,7 +20,7 @@ from shapely import union_all
 from shapely.geometry import box
 from shapely.strtree import STRtree
 
-from . import config as c
+from . import catalog, config as c
 from .lakes import HYDROLAKES, country_lakes, european_lakes
 from .scenes import find
 from .store import Job, StaleCache, atomic, outlines_digest
@@ -54,7 +54,8 @@ def search_boxes(lakes, size=3):
         for x in range(floor(r.minx / size), floor(r.maxx / size) + 1):
             for y in range(floor(r.miny / size), floor(r.maxy / size) + 1):
                 cells.add((x, y))
-    return [[x * size, y * size, (x + 1) * size, (y + 1) * size] for x, y in sorted(cells)]
+    cells = {((x * size + 180) % 360 - 180, y * size) for x, y in cells}  # outlines past the 180th meridian come back round
+    return [[x, max(y, -90), min(x + size, 180), min(y + size, 90)] for x, y in sorted(cells)]
 
 
 def tile_grids(items):
@@ -97,11 +98,14 @@ def assign_tiles(lakes, grids):
 def choose_looks(lakes, items):
     """The clearest images per lake and month, among those that show the whole lake."""
     out = []
-    groups = {k: g for k, g in items.groupby("tile")}
+    everywhere = {k: g for k, g in items.groupby("tile")}
     for lake in lakes.itertuples():
         if not lake.home:
             continue
         zone = box(*lake.geometry.bounds)
+        groups = everywhere
+        if zone.bounds[2] > 180:  # across the 180th meridian: bring the image outlines to the same side
+            groups = {t: everywhere[t].assign(geometry=[catalog.beside(f, 180) for f in everywhere[t].geometry]) for t in lake.tiles}
         if len(lake.tiles) == 1:
             g = groups[lake.home]
             g = g[[f.contains(zone) for f in g.geometry]]
@@ -348,17 +352,20 @@ def run(tag, lakes, max_cloud=c.MAX_TILE_CLOUD, neighbours=None, adopt=False):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("countries", help="two-letter EU codes, e.g. RO or ES,PT,FR")
+    p.add_argument("countries", help="two-letter EU codes, or country names as in HydroLAKES, e.g. RO or ES,PT,FR or Kenya")
     p.add_argument("--min-km2", type=float, default=0.1)
     p.add_argument("--ids", help="comma separated HydroLAKES ids, for a quick trial")
     p.add_argument("--tag")
     p.add_argument("--max-cloud", type=int, default=c.MAX_TILE_CLOUD)
     p.add_argument("--adopt", action="store_true", help="accept a cache folder from before 0.2, which does not record its settings")
     a = p.parse_args()
-    lakes = pd.concat([country_lakes(k, a.min_km2) for k in a.countries.split(",")]).reset_index(drop=True)
+    wanted = a.countries.split(",")
+    europe = all(k in c.EU for k in wanted)
+    lakes = pd.concat([country_lakes(k, a.min_km2) for k in wanted]) if europe else catalog.select(countries=wanted, min_km2=a.min_km2)
+    lakes = lakes.reset_index(drop=True)
     if a.ids:
         lakes = lakes[lakes.hylak_id.isin([int(i) for i in a.ids.split(",")])].reset_index(drop=True)
-    raise SystemExit(bool(run(a.tag or a.countries, lakes, a.max_cloud, adopt=a.adopt)))
+    raise SystemExit(bool(run(a.tag or a.countries, lakes, a.max_cloud, None if europe else catalog.around(lakes), a.adopt)))
 
 
 if __name__ == "__main__":

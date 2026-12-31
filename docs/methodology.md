@@ -106,7 +106,7 @@ A month is compared only with the same calendar month of **earlier** years, at l
 
 The change must also cover 5% of the mapped outline. Version 1 lacked this, and in a lake that is nearly always dry it could call a few pixels an event. [Why 5%](../experiments/dry-lakes/README.md).
 
-From `experiments/anomaly-thresholds`: about 4 to 8% of ordinary months are marked anyway. A halving is found 78 to 93% of the time in a lake that usually varies by 10%, but only 22 to 28% of the time in one that varies by 25%. **Most months cannot be judged at all**: in the pilot 1,835 of 2,227, because the archive starts in 2016 and white, cloudy or doubtful months do not count.
+From `experiments/anomaly-thresholds`: about 4 to 8% of ordinary months are marked anyway. A halving is found 78 to 93% of the time in a lake that usually varies by 10%, but only 22 to 28% of the time in one that varies by 25%. **Most months cannot be judged at all**: in the pilot 1,835 of 2,227, because the archive starts in 2016 and white, cloudy or doubtful months do not count. Landsat months could stand in as earlier years, but only in [lakes where the two satellites agree](../experiments/landsat-history/RESULTS.md): 56 of the 86 that could be judged. This is not in use yet.
 
 ## How well it agrees with other sources
 

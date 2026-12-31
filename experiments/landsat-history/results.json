@@ -1,0 +1,273 @@
+{
+ "lakes_asked": 117,
+ "lakes_with_a_common_month": 114,
+ "verdicts": {
+  "agrees": 56,
+  "not known": 28,
+  "disagrees": 22,
+  "constant difference": 8
+ },
+ "agrees_pct_of_judged": 65.1,
+ "by_experiment": {
+  "blind": {
+   "agrees": 47,
+   "not known": 25,
+   "disagrees": 18,
+   "constant difference": 7
+  },
+  "pilot": {
+   "agrees": 9,
+   "disagrees": 4,
+   "not known": 3,
+   "constant difference": 1
+  }
+ },
+ "swap": {
+  "all": {
+   "lakes": 49,
+   "months": 650,
+   "same_pct": 98.9,
+   "reversed": 0,
+   "unusual_with_sentinel_2": 24,
+   "unusual_with_landsat": 29,
+   "both": 23,
+   "extra_points": 0.77
+  },
+  "lakes_that_agree": {
+   "lakes": 38,
+   "months": 555,
+   "same_pct": 99.5,
+   "reversed": 0,
+   "unusual_with_sentinel_2": 24,
+   "unusual_with_landsat": 25,
+   "both": 23,
+   "extra_points": 0.18
+  },
+  "other_lakes": {
+   "lakes": 11,
+   "months": 95,
+   "same_pct": 95.8,
+   "reversed": 0,
+   "unusual_with_sentinel_2": 0,
+   "unusual_with_landsat": 4,
+   "both": 0,
+   "extra_points": 4.21
+  }
+ },
+ "lasting": {
+  "agrees": {
+   "lakes": 50,
+   "later_months": 738,
+   "within_limit_pct": 98.9,
+   "median_difference": 0.0
+  },
+  "constant difference": {
+   "lakes": 7,
+   "later_months": 101,
+   "within_limit_pct": 91.1,
+   "median_difference": -0.178
+  },
+  "disagrees": {
+   "lakes": 18,
+   "later_months": 186,
+   "within_limit_pct": 81.7,
+   "median_difference": -0.035
+  },
+  "not known": {
+   "lakes": 37,
+   "later_months": 173,
+   "within_limit_pct": 89.0,
+   "median_difference": 0.014
+  }
+ },
+ "older_satellites": {
+  "landsat_5_to_8": {
+   "year": 2013,
+   "lakes": 265,
+   "median_pct": -3.62,
+   "typical_size_pct": 6.36
+  },
+  "landsat_5_and_7": [
+   {
+    "year": 1990,
+    "lakes": 264,
+    "median_pct": 1.48,
+    "typical_size_pct": 8.67
+   },
+   {
+    "year": 1991,
+    "lakes": 263,
+    "median_pct": -1.28,
+    "typical_size_pct": 7.1
+   },
+   {
+    "year": 1992,
+    "lakes": 263,
+    "median_pct": -3.29,
+    "typical_size_pct": 8.59
+   },
+   {
+    "year": 1993,
+    "lakes": 263,
+    "median_pct": -5.52,
+    "typical_size_pct": 8.72
+   },
+   {
+    "year": 1994,
+    "lakes": 259,
+    "median_pct": -4.01,
+    "typical_size_pct": 7.47
+   },
+   {
+    "year": 1995,
+    "lakes": 260,
+    "median_pct": -1.86,
+    "typical_size_pct": 7.33
+   },
+   {
+    "year": 1996,
+    "lakes": 260,
+    "median_pct": -0.69,
+    "typical_size_pct": 6.51
+   },
+   {
+    "year": 1997,
+    "lakes": 265,
+    "median_pct": 0.18,
+    "typical_size_pct": 6.69
+   },
+   {
+    "year": 1998,
+    "lakes": 264,
+    "median_pct": -0.1,
+    "typical_size_pct": 5.81
+   },
+   {
+    "year": 1999,
+    "lakes": 259,
+    "median_pct": -1.33,
+    "typical_size_pct": 5.91
+   },
+   {
+    "year": 2000,
+    "lakes": 260,
+    "median_pct": -3.29,
+    "typical_size_pct": 6.14
+   },
+   {
+    "year": 2001,
+    "lakes": 260,
+    "median_pct": -3.59,
+    "typical_size_pct": 6.51
+   },
+   {
+    "year": 2002,
+    "lakes": 261,
+    "median_pct": -2.65,
+    "typical_size_pct": 6.04
+   },
+   {
+    "year": 2003,
+    "lakes": 261,
+    "median_pct": -0.93,
+    "typical_size_pct": 5.6
+   },
+   {
+    "year": 2004,
+    "lakes": 265,
+    "median_pct": -0.31,
+    "typical_size_pct": 5.63
+   },
+   {
+    "year": 2005,
+    "lakes": 265,
+    "median_pct": 0.07,
+    "typical_size_pct": 6.15
+   },
+   {
+    "year": 2006,
+    "lakes": 265,
+    "median_pct": -1.18,
+    "typical_size_pct": 6.51
+   },
+   {
+    "year": 2007,
+    "lakes": 261,
+    "median_pct": -2.73,
+    "typical_size_pct": 7.13
+   },
+   {
+    "year": 2008,
+    "lakes": 261,
+    "median_pct": -2.98,
+    "typical_size_pct": 7.72
+   }
+  ],
+  "landsat_8_and_9_only": [
+   {
+    "year": 2018,
+    "lakes": 265,
+    "median_pct": -3.88,
+    "typical_size_pct": 6.03
+   },
+   {
+    "year": 2019,
+    "lakes": 264,
+    "median_pct": -5.01,
+    "typical_size_pct": 5.75
+   },
+   {
+    "year": 2020,
+    "lakes": 264,
+    "median_pct": -8.24,
+    "typical_size_pct": 8.9
+   },
+   {
+    "year": 2021,
+    "lakes": 263,
+    "median_pct": -10.96,
+    "typical_size_pct": 12.4
+   },
+   {
+    "year": 2022,
+    "lakes": 263,
+    "median_pct": -12.92,
+    "typical_size_pct": 13.95
+   },
+   {
+    "year": 2023,
+    "lakes": 262,
+    "median_pct": -13.3,
+    "typical_size_pct": 14.49
+   }
+  ]
+ },
+ "found_afterwards": {
+  "by_satellite": {
+   "LC08": {
+    "months": 290,
+    "median_difference": 0.0,
+    "within_limit_pct": 98.3
+   },
+   "LC08+LC09": {
+    "months": 1371,
+    "median_difference": 0.0,
+    "within_limit_pct": 98.8
+   },
+   "LC09": {
+    "months": 86,
+    "median_difference": -0.046,
+    "within_limit_pct": 95.3
+   }
+  },
+  "pilot_months": {
+   "months": 2227,
+   "good": 1344,
+   "judged_now": 392,
+   "with_landsat_2021_2025": 400,
+   "with_landsat_8_from_2013_at_most": 684,
+   "with_all_landsat_from_1985_at_most": 995
+  },
+  "lakes_with_unusual_months": 12
+ }
+}

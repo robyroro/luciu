@@ -99,7 +99,25 @@ def older():
         return None
     h = pd.concat(map(pd.read_parquet, files)).drop_duplicates(["hylak_id", "year"])
     h = h[h.unknown <= config.MAX_UNKNOWN].pivot(index="hylak_id", columns="year", values="area_ha")
-    return dict(landsat_5_to_8=step(h, 2013), landsat_5_only=[step(h, y) for y in range(1990, 2009)], landsat_8_and_9_only=[step(h, y) for y in range(2018, 2024)])
+    return dict(landsat_5_to_8=step(h, 2013), landsat_5_and_7=[step(h, y) for y in range(1990, 2009)], landsat_8_and_9_only=[step(h, y) for y in range(2018, 2024)])
+
+
+def by_satellite(d):
+    """Found afterwards: months seen by Landsat 8 alone, the only one of the two before 2021."""
+    kind = d.scene_ids_l.map(lambda ids: "+".join(sorted({i[:4] for i in ids})))
+    return {k: dict(months=len(g), median_difference=round(float(g.e.median()), 3), within_limit_pct=share(g.e.abs() <= 1)) for k, g in d.groupby(kind)}
+
+
+def reach(good):
+    """Found afterwards: how many pilot months could be judged at most, if lakes that agree borrowed Landsat years. `extra`: years before 2016,
+    each counted as if its month were good, which is the best case."""
+    s2, ls = (pd.read_parquet(HERE.parent / "pilot" / "results" / f"observations-{k}.parquet") for k in ("sentinel-2", "landsat-8-9"))
+    have = [{(b, int(p[:4]), p[5:]) for b, p in d[d.quality_status == "good"][["waterbody_id", "observation_period"]].itertuples(index=False)} for d in (s2, ls)]
+    own = {k: sum((k[0], y, k[2]) in have[0] for y in range(2016, k[1])) for k in have[0]}
+    gaps = {k: sum((k[0], y, k[2]) in have[1] - have[0] for y in range(2021, k[1])) if k[0] in good else 0 for k in have[0]}
+    count = lambda extra: sum(own[k] >= anomaly.MIN_YEARS or (k[0] in good and own[k] + gaps[k] + extra >= anomaly.MIN_YEARS) for k in own)
+    return dict(months=len(s2), good=len(own), judged_now=sum(n >= anomaly.MIN_YEARS for n in own.values()), with_landsat_2021_2025=count(0),
+                with_landsat_8_from_2013_at_most=count(3), with_all_landsat_from_1985_at_most=count(31))
 
 
 def load():
@@ -125,7 +143,9 @@ if __name__ == "__main__":
                agrees_pct_of_judged=share(judged.verdict == AGREES),
                by_experiment={k: g.verdict.value_counts().to_dict() for k, g in lakes.groupby("experiment")},
                swap=dict(all=swapped(t), lakes_that_agree=swapped(t[t.waterbody_id.isin(good)]), other_lakes=swapped(t[~t.waterbody_id.isin(good)])),
-               lasting=lasting(d), older_satellites=older())
+               lasting=lasting(d), older_satellites=older(),
+               found_afterwards=dict(by_satellite=by_satellite(d[d.waterbody_id.isin(good)]), pilot_months=reach(good),
+                                     lakes_with_unusual_months=int(t.waterbody_id[(t[["s", "l"]] != anomaly.NORMAL).any(axis=1)].nunique())))
     (HERE / "results.json").write_text(json.dumps(out, indent=1), "utf-8", newline="\n")
     lakes.sort_values(["verdict", "waterbody_id"]).round(3).to_csv(HERE / "lakes.csv", index=False, lineterminator="\n")
     print(json.dumps(out, indent=1))

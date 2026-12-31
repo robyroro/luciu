@@ -1,5 +1,7 @@
 # May Landsat supply the earlier years?
 
+*Calculated since: [RESULTS.md](RESULTS.md). The text below is as it was written before.*
+
 A month is called unusual only if the same calendar month was measured in at least six earlier years. Sentinel-2 starts in 2016, so in the pilot only 18% of months can be judged. Landsat goes back to 1985. Before its months are used as earlier years for a Sentinel-2 month, the two must agree **lake by lake**: a constant difference between the satellites would look like a change of the lake.
 
 `run.py` tests this on tables already measured. It reads no image.

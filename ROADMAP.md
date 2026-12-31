@@ -4,7 +4,7 @@ In order. Each step says when it is done.
 
 ## Next
 1. **Check monthly method 5.** It is [written](experiments/two-looks/README.md) and counts a pixel seen wet once and dry once as half. Draw 100 new lakes, write down the expectations first (for lakes that are nearly always dry in shares of the outline), measure with methods 4 and 5 from the same images. Done when 5 is shown to be no worse than 4, or dropped.
-2. **Longer memory for unusual months.** Only 18% of pilot months can be judged, because Sentinel-2 starts in 2016. Landsat months from 1985 as earlier years, after checking that the two satellites agree lake by lake. Done when Lake Nuntași in September 2020 gets a verdict.
+2. **Longer memory for unusual months.** Only 18% of pilot months can be judged, because Sentinel-2 starts in 2016. The two satellites have been [compared lake by lake](experiments/landsat-history/RESULTS.md): 65% of the lakes that can be judged agree, and only those may borrow Landsat years. Next, Landsat 8 from 2013 to 2015 for the nine pilot lakes that agree; then a test of Landsat 5 and 7 on images before any year before 2013 is used. Done when Lake Nuntași in September 2020 gets a verdict.
 3. **Review by hand.** 200 images, dry, glinting, frozen, salty and turbid, labelled by two people who do not see the result. Done when commission and omission errors are known. Until then, no claim beyond agreement with Landsat.
 
 ## Then

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (not released yet)
+## 0.2.0 (2026-12-31)
 
 ### Added
 - **Any lake in HydroLAKES**, chosen by country, continent, box, size, kind or id (`luciu.catalog`), with stable ids, also for your own outlines.
@@ -9,6 +9,7 @@
 - **A pilot of 17 lakes on six continents**, 2016–2026, checked against Landsat, JRC Global Surface Water and four known events.
 - **World view on the map**: monthly, same-month and yearly charts, a calendar of what could be measured, continent and country filters, the image used, addresses that name the lake and the month.
 - Dataset builder with checksums and a licence for each file (`luciu.dataset`). Nothing is uploaded.
+- The monthly observations and unusual months are published under CC BY 4.0. The tables for Romania and the EU stay under ODbL 1.0.
 - Methodology, data dictionary, reproduction guide, audit of the first version.
 
 ### Fixed

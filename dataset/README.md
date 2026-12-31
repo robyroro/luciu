@@ -24,8 +24,8 @@ How much open water lakes had, measured from free satellite images.
 |---|---|---|
 | `summer_trends` | 9,717 lakes in Romania (over 10 ha) and the EU (over 1 km²): names, trend, verdict | ODbL 1.0 |
 | `summer_areas` | their area each summer, 2016–2026 | ODbL 1.0 |
-| `monthly_observations` | 17 lakes on six continents, month by month, with a reason for every missing month | CC BY 4.0 (proposed) |
-| `monthly_anomalies` | the same months compared with earlier years | CC BY 4.0 (proposed) |
+| `monthly_observations` | 17 lakes on six continents, month by month, with a reason for every missing month | CC BY 4.0 |
+| `monthly_anomalies` | the same months compared with earlier years | CC BY 4.0 |
 
 `manifest.json` gives size, row count, checksum and licence of each file. Columns: [summers (Romanian)](https://github.com/robyroro/luciu/blob/main/docs/date.md), [months](https://github.com/robyroro/luciu/blob/main/docs/observations.md).
 

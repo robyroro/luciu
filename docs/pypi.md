@@ -32,6 +32,23 @@ from luciu.anywhere import measure
 summary, areas, shores = measure(gpd.read_file("lakes.geojson"))
 ```
 
+### Month by month
+
+```python
+import geopandas as gpd
+from luciu import observe
+from luciu.catalog import own_id
+
+lakes = gpd.read_file("lakes.geojson").to_crs(4326)
+lakes["waterbody_id"] = [own_id(g) for g in lakes.geometry]
+lakes["outline_source"] = "my outlines"
+
+table = observe.run("results", lakes, lakes, years=[2023, 2024], months=[6, 7, 8])
+print(table[["waterbody_id", "observation_period", "open_water_area_ha", "quality_status"]])
+```
+
+A month that could not be measured has no area and says why: cloud, snow, ice or salt, sun glint, or no image. The run keeps its results in the folder and continues from there. The columns are explained in the [data dictionary](https://github.com/robyroro/luciu/blob/main/docs/observations.md).
+
 ## How it works
 
 For each month, the three clearest images that show the whole lake are read at 20 m. A pixel is water when it reflects more green than short-wave infrared light (MNDWI above 0), or when it is nearly black and ESA's own classification calls it water. Clouds are left out. The area of a summer is everything that was water in at least half of the clear images, within 120 m of the outline. The trend is a Theil-Sen slope with a Mann-Kendall test, corrected for the number of lakes you pass in.
@@ -43,8 +60,9 @@ Checked against Landsat on Romanian lakes drawn at random and not used for tunin
 - Why the water changed. Drought, pumping, dams and deliberate draining can look the same.
 - Depth or volume.
 - Water hidden under reeds or floating plants, which counts as lost.
-- Whether a year was dry because nothing was seen: a year without enough clear images is left empty, never counted as zero.
-- Very small ponds: under about 5 hectares the 20 m pixels are too coarse.
+- Very small ponds: under about 5 hectares the 20 m pixels are too coarse. Monthly areas are much less certain under 200 hectares.
+
+A year without enough clear images is left empty, never counted as zero.
 
 The same code measured the lakes of Romania and the EU: see the [map](https://robyroro.github.io/luciu/) and the [source](https://github.com/robyroro/luciu).
 

@@ -146,6 +146,7 @@ export const HOW = {
 <p>Stuful și plantele de la suprafață ascund apa, mai ales în Deltă. Harta măsoară suprafața, nu adâncimea: un lac cu maluri abrupte poate pierde multă apă fără să pară mai mic.</p>
 <p>Într-o vară foarte înnorată, un lac poate ieși mai mic decât era. Se întâmplă rar și nu schimbă tendința pe unsprezece ani.</p>
 <p>Lista pornește de la contururi din jurul anului 2000. Lacurile apărute după aceea lipsesc.</p>
+<p>Punctele gri de pe harta lumii vin din același catalog și nu sunt măsurători. Catalogul începe de la 10 hectare, deci majoritatea bălților lumii nu sunt în el.</p>
 <p>Anii 2016–2018 au fost destul de ploioși în sud-estul României, deci comparația pornește de la un nivel ridicat. De aceea, la lacurile importante arătăm și istoricul din 1985.</p>
 <h2>Surse</h2>
 <p>Imagini: Copernicus Sentinel-2 și Landsat (USGS), prin Microsoft Planetary Computer. Contururi: HydroLAKES (CC BY 4.0). Nume: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Baraje: Global Dam Watch (CC BY 4.0), OpenStreetMap. Fundal: OpenFreeMap, OpenMapTiles.</p>`,
@@ -162,6 +163,7 @@ export const HOW = {
 <p>Reeds and floating plants hide water, especially in the Danube Delta. The map measures area, not depth: a lake with steep banks can lose a lot of water without looking smaller.</p>
 <p>In a very cloudy summer a lake can come out smaller than it was. This is rare and does not change the eleven-year trend.</p>
 <p>The list starts from outlines made around the year 2000. Lakes created later are missing.</p>
+<p>The grey dots on the world map come from the same catalogue and are not measurements. The catalogue starts at 10 hectares, so most of the world's ponds are not in it.</p>
 <p>2016–2018 were fairly wet years in south-eastern Romania, so the comparison starts from a high level. That is why we also show the history since 1985 for the most affected lakes.</p>
 <h2>Sources</h2>
 <p>Images: Copernicus Sentinel-2 and Landsat (USGS), through Microsoft Planetary Computer. Outlines: HydroLAKES (CC BY 4.0). Names: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Dams: Global Dam Watch (CC BY 4.0), OpenStreetMap. Background: OpenFreeMap, OpenMapTiles.</p>`,

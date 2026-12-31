@@ -9,7 +9,7 @@ In order. Each step says when it is done.
 
 ## Then
 4. Lakes over 10 km² worldwide (16,689), one year first. Needs an agreement with the operators of the catalogue, or another copy of the archive.
-5. Monthly shorelines on the map, not only areas; map tiles instead of one file once there are more than about 2,000 lakes.
+5. Monthly shorelines on the map, not only areas; tiles for the measured lakes too, once there are more than about 2,000 (the catalogue's dots already come in pieces).
 6. A scheduled monthly update of the published lakes.
 7. A new version of the summer method that judges clouds over the lake and corrects for serial correlation, published next to the old one.
 

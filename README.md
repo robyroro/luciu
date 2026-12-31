@@ -4,6 +4,7 @@ Cât s-au schimbat lacurile din România și din UE, vară de vară, din 2016 p�
 
 - **[Harta](https://robyroro.github.io/luciu/)**: 912 lacuri din România (peste 10 ha) și 9.040 din UE (peste 1 km²; Malta nu are lacuri atât de mari). Fiecare lac are malul din fiecare vară, imagini de atunci și de acum și un grafic.
 - **Lacuri din toată lumea, lună de lună**: o probă cu 17 lacuri de pe șase continente, cu luni neobișnuite, luni care nu s-au putut măsura și motivul fiecăreia. Verificată apoi pe [100 de lacuri trase la sorți](experiments/blind/RESULTS.md), diferența tipică față de Landsat e de 1,7%, dar una din zece luni diferă cu peste 12%. [Metoda](docs/methodology.md) e descrisă în engleză.
+- **Toate cele 1.427.688 de lacuri din catalogul HydroLAKES**, de la 10 hectare în sus, ca puncte pe harta lumii: unde sunt și cât de mari au fost desenate. Cele mai multe **nu sunt măsurate**, iar harta spune asta la fiecare.
 - **[Raportul](https://robyroro.github.io/luciu/raport.html)**, cu rezultate, verificări și limite.
 - **Datele**: `web/data/RO.csv` și `web/data/EU.csv`; coloanele sunt explicate în [docs/date.md](docs/date.md).
 
@@ -78,6 +79,7 @@ Pașii pe larg și ce rezultate trebuie să obții: [docs/reproduce.md](docs/rep
 | `luciu/sensors.py`, `observe.py` | o lună dintr-un lac, cu Sentinel-2 sau Landsat |
 | `luciu/observations.py` | tabelul de observații și regulile lui |
 | `luciu/anomaly.py` | luni neobișnuite față de aceeași lună din anii trecuți |
+| `luciu/atlas.py` | toate lacurile lumii ca puncte pe hartă |
 | `luciu/publish.py`, `dataset.py` | datele lunare pe hartă; setul de date pentru arhivare |
 | `luciu/store.py` | scriere sigură pe disc, reluare, amprente |
 | `experiments/` | proba, verificările și testele pragurilor, cu rezultatele lor |
@@ -91,10 +93,10 @@ Datele arată că suprafața apei s-a schimbat, nu de ce. Nu măsurăm adâncime
 
 ## English
 
-Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. To measure any other lake in the world: `pip install luciu`, then `luciu lake.geojson` ([details](docs/pypi.md)). The [interactive map](https://robyroro.github.io/luciu/) is in Romanian and English. The tables are in `web/data`. A pilot measures 17 lakes on six continents month by month, with the reason for every missing month. On [100 other lakes drawn beforehand](experiments/blind/RESULTS.md), the median monthly difference from Landsat is 1.7%, but one month in ten differs by more than 12%. The numbers show change in open water, not its cause. Read next: [methodology and validation](docs/methodology.md), [data dictionary](docs/observations.md), [how to reproduce](docs/reproduce.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md).
+Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. To measure any other lake in the world: `pip install luciu`, then `luciu lake.geojson` ([details](docs/pypi.md)). The [interactive map](https://robyroro.github.io/luciu/) is in Romanian and English. The tables are in `web/data`. A pilot measures 17 lakes on six continents month by month, with the reason for every missing month. On [100 other lakes drawn beforehand](experiments/blind/RESULTS.md), the median monthly difference from Landsat is 1.7%, but one month in ten differs by more than 12%. The world map also shows all 1,427,688 lakes of the HydroLAKES catalogue as dots; nearly all of them are not measured, and the page says so. The numbers show change in open water, not its cause. Read next: [methodology and validation](docs/methodology.md), [data dictionary](docs/observations.md), [how to reproduce](docs/reproduce.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md).
 
 ## Surse și licențe
 
 Codul: MIT. Imagini: conține date Copernicus Sentinel modificate (2016–2026) și Landsat (USGS), prin Microsoft Planetary Computer. Contururi: HydroLAKES 1.0, Messager et al. 2016, CC BY 4.0. Baraje: Global Dam Watch 1.0, CC BY 4.0. Nume și baraje: © contribuitorii OpenStreetMap, ODbL; Wikidata, CC0; GeoNames, CC BY 4.0. Ploaie și temperatură: NASA POWER. Harta: MapLibre GL (BSD), OpenFreeMap, OpenMapTiles. Fonturi: Literata, Instrument Sans (OFL).
 
-Tabelele României și UE conțin nume din OpenStreetMap, deci se distribuie sub ODbL. Observațiile lunare ale lacurilor din lume nu conțin date din OpenStreetMap și se distribuie sub CC BY 4.0, cu menționarea surselor.
+Tabelele României și UE conțin nume din OpenStreetMap, deci se distribuie sub ODbL. Numele căutate lac cu lac sunt în [experiments/names](experiments/names/README.md), cu sursa fiecăruia, tot sub ODbL. Observațiile lunare și punctele lacurilor din lume nu conțin date din OpenStreetMap și se distribuie sub CC BY 4.0, cu menționarea surselor.

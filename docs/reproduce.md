@@ -29,6 +29,17 @@ The Landsat run ends with exit code 1 and one `read_failed` month (lake 166678, 
 
 Repeating the whole of 2020 from an empty cache gave the same status, images and settings for all 204 lake-months, and the same area to the last digit. The archive itself can change: ESA reprocesses old images, and then `scene_ids` show what was used.
 
+## The world catalogue on the map, and names
+
+```
+python -m luciu.atlas                             # every HydroLAKES lake as a dot, about a minute, no network
+python experiments/names/gather.py data/raw/names/found   # asks OpenStreetMap and Wikidata, about half an hour
+python experiments/names/choose.py data/raw/names/found
+python -m luciu.names                             # puts the names in the finished tables; no number changes
+```
+
+`gather.py` only asks about lakes that have no name in the published tables, so after a finished run there is little left to ask.
+
 ## What it costs
 
 Measured with 24 threads on one computer (12 cores, December 2026). The download is all the computer received during the run, so it is an upper bound.

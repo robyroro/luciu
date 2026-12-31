@@ -19,7 +19,7 @@ Apoi deschide http://localhost:8765. Fundalul hărții și fotografiile din sate
 ## Măsoară alt lac, oriunde în lume
 
 ```
-pip install git+https://github.com/robyroro/luciu
+pip install luciu
 luciu lac.geojson                              # conturul unui lac
 luciu --box 27.28 45.24 27.40 45.33 --csv suprafete.csv   # sau o casetă: vest, sud, est, nord
 ```
@@ -72,7 +72,7 @@ Datele arată că suprafața apei s-a schimbat, nu de ce. Nu măsurăm adâncime
 
 ## English
 
-Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. To measure any other lake in the world: `pip install git+https://github.com/robyroro/luciu`, then `luciu lake.geojson` ([details](docs/pypi.md)). The [interactive map](https://robyroro.github.io/luciu/) is in Romanian and English. The tables are in `web/data`. The numbers show change in open water, not its cause.
+Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (over 1 km²) changed each summer from 2016 to 2026, using free Sentinel-2 images, with an independent Landsat check. To measure any other lake in the world: `pip install luciu`, then `luciu lake.geojson` ([details](docs/pypi.md)). The [interactive map](https://robyroro.github.io/luciu/) is in Romanian and English. The tables are in `web/data`. The numbers show change in open water, not its cause.
 
 ## Surse și licențe
 

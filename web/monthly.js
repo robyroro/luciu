@@ -16,8 +16,10 @@ export function sentences(l, i, k, n) {
   const m = k.month(i % 12); const y = l.y0 + Math.floor(i / 12); const w = k.w;
   if (l.a[i] == null) return [w.none(m, y), w.why[l.q[i]]];
   const e = earlier(l, i); const now = n(l.a[i]);
+  // outside everything seen before, yet not unusual: too small a change, or a lake that varies a lot
+  const beyond = l.a[i] > e.high && now !== n(e.high) ? 'more' : l.a[i] < e.low && now !== n(e.low) ? 'less' : 'n';
   const said = l.e[i] === '-' ? [w.plain(m, y, now), l.q[i] === '1' ? w.why['1'] : w.few(m, e.count, l.min)]
-    : [w.says[l.e[i]](m, y, now), w.before(e.count, n(e.low), n(e.high), n(e.usual))];
+    : [w.says[l.e[i] === 'n' ? beyond : l.e[i]](m, y, now), w.before(e.count, n(e.low), n(e.high), n(e.usual))];
   if (l.m[i] >= 3) said[1] += ` ${w.row(l.m[i])}`;
   if (l.e[i] === 'l') said[1] += ` ${w.noCause}`;
   return said;

@@ -5,6 +5,7 @@ import re
 import time
 import unicodedata
 import zipfile
+from difflib import SequenceMatcher
 
 import geopandas as gpd
 import pandas as pd
@@ -158,12 +159,49 @@ def _bare(name):
     return "".join(ch for ch in plain if ch.isalnum())
 
 
+GENERIC = set("""lac lacul lacu balta iezer iezerul iazul acumularea acumulare helesteul de la del di du des da do d l the lake lough loch
+    lago laguna embalse pantano albufeira barragem etang jezioro zbiornik jezero ezero yazovir limni limnothalassa techniti reservoir
+    see stausee talsperre vodni nadrz ezers ezeras marios tvenkinys tekojarvi tekojarvet veehoidla jarv""".split())
+
+
+def _core(name):
+    """The part of a name that tells lakes apart: "Lago di Como" and "Como" are the same."""
+    words = re.split(r"[\s'’–-]+", name)
+    return "".join(b for b in map(_bare, words) if b not in GENERIC) or _bare(name)
+
+
+def alike(a, b):
+    a, b = _core(a), _core(b)
+    if a == b:
+        return True
+    if min(len(a), len(b)) < 4:
+        return False
+    return a.startswith(b) or b.startswith(a) or SequenceMatcher(None, a, b).ratio() >= 0.8
+
+
+def pick(found, own=None):
+    """`found`: (source, name, metres from the shore) of every named point on a lake, best source first.
+    Bays and coves have names too. So the name HydroLAKES gives wins, then the one most sources agree on,
+    then the one whose point lies furthest from the shore. An OpenStreetMap name belongs to the water itself,
+    not to a point nearby, so where there is one it wins outright."""
+    mapped = [n for source, n, _ in found if source == "osm"]
+    if mapped:
+        return min(mapped, key=len)
+    if own:
+        found = [f for f in found if alike(f[1], own)] or found
+    same = {f: [g for g in found if alike(f[1], g[1])] for f in found}
+    best = max(found, key=lambda f: (len({g[0] for g in same[f]}), max(g[2] for g in same[f])))
+    group = same[best]
+    return min((g[1] for g in group if g[0] == group[0][0]), key=len)
+
+
 def attach(lakes, code):
     """Adds `name`, `near` (closest settlement) and `managed` (reservoir or fishpond: people set the level).
-    The most trusted source with a point on the lake wins; the shortest name breaks ties."""
+    `pick` explains which name wins when several fall on the same lake."""
     metric = lakes[["hylak_id", "geometry"]].to_crs(3035)
     metric["geometry"] = metric.buffer(100)
-    names, kinds, seen = {}, {}, {}
+    names, kinds, seen, found = {}, {}, {}, {}
+    shore = metric.set_index("hylak_id").geometry.boundary
     own = lakes.set_index("hylak_id").lake_name.dropna()
     for source in (osm, wikidata, geonames):
         d = source(code)
@@ -174,10 +212,13 @@ def attach(lakes, code):
         hit = gpd.sjoin(pts, metric, predicate="within")
         for hid, g in hit.groupby("hylak_id"):
             seen.setdefault(hid, []).extend(map(_nice, g.name.astype(str)))
-            names.setdefault(hid, _nice(min(g.name.astype(str), key=len)))
+            found.setdefault(hid, []).extend(
+                (source.__name__, _nice(n), d) for n, d in zip(g.name.astype(str), g.geometry.distance(shore[hid])))
             for k in g.kind:
                 if k in ("reservoir", "fishpond", "aquaculture", "basin"):
                     kinds.setdefault(hid, "reservoir" if k in ("reservoir", "basin") else "fishpond")
+    for hid, f in found.items():
+        names[hid] = pick(f, own.get(hid))
     for hid, n in own.items():
         if n:
             names.setdefault(hid, _nice(n))

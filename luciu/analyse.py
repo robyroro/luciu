@@ -19,6 +19,12 @@ def load(tag):
     return yearly, dates
 
 
+def confirmed_low(dates):
+    """Smallest area backed by two images of the same summer. One image alone can be fooled by thin haze."""
+    second = dates.dropna(subset="area_ha").sort_values("area_ha", kind="stable").groupby(["hylak_id", "year"]).nth(1)
+    return second.sort_values("area_ha", kind="stable").groupby("hylak_id").head(1).set_index("hylak_id")
+
+
 STATS = ["hylak_id", "years", "usual", "first", "last", "lowest", "lowest_year", "dry_years", "change", "low", "high", "p"]
 
 
@@ -42,7 +48,7 @@ def analyse(lakes, yearly, dates, years=c.YEARS):
     v = out.valid
     out.loc[v, "q"] = benjamini_hochberg(out.loc[v, "p"])
     out.loc[v, "verdict"] = [verdict(r.change, r.low, r.high, r.q) for r in out[v].itertuples()]
-    low = dates.dropna(subset="area_ha").sort_values("area_ha").groupby("hylak_id").head(1).set_index("hylak_id")
+    low = confirmed_low(dates)
     out["min_date"] = out.hylak_id.map(low.date)
     out["min_date_ha"] = out.hylak_id.map(low.area_ha)
     full = lakes.merge(out, on="hylak_id", how="left")

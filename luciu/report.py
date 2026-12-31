@@ -242,6 +242,10 @@ def facts():
         eu = load("EU")
         t = country_table(eu)
         out["calm"] = calm_lakes()
+        lean = eu[eu.country.isin(["SE", "FI"])]
+        maybe = lean[(lean.p_value < .05) & (lean.change_pct_per_decade.abs() >= 5)].change_pct_per_decade
+        out["north"] = dict(n=len(lean), clear=int(lean.verdict.isin(["shrinking", "growing"]).sum()), best_q=float(lean.q_value.min()),
+                            down=int((maybe < 0).sum()), up=int((maybe > 0).sum()))
         out["eu"] = dict(n=len(eu), verdicts=eu.verdict.value_counts().to_dict(), dry=dry_count(eu),
                          countries=t.round(1).to_dict("index"))
     return out
@@ -260,7 +264,8 @@ def losses(d, n=12, where=False):
     return bars([(name_of(r), r.loss, note(r)) for _, r in top.iterrows()], "Cele mai mari pierderi de suprafață, în hectare", " ha")
 
 
-def eu_part(e, eu):
+def eu_part(e, eu, north):
+    assert north["clear"] == 0, "the paragraph about Sweden and Finland no longer holds"
     t = pd.DataFrame(e["countries"]).T.astype(float)
     big = t[t.n >= 20].sort_values("share", ascending=False)
     v = [(name, e["verdicts"].get(k, 0), color) for name, k, color in CLASSES]
@@ -268,10 +273,11 @@ def eu_part(e, eu):
     rows = "".join(f"<tr><td>{COUNTRY[k]}</td><td>{ro(r.n)}</td><td>{ro(r.down)}</td><td>{ro(r.up)}</td><td>{'+' if r.net > 0 else ''}{ro(r.net, 1)}%</td></tr>"
                    for k, r in t.sort_values("n", ascending=False).iterrows())
     return f"""<h2>Uniunea Europeană</h2>
-<p>Pentru toată UE am măsurat doar lacurile de peste un kilometru pătrat: {lakes_de(e['n'])}. {ro(e['dry'])} au secat aproape complet în cel puțin o vară.</p>
+<p>Pentru toată UE am măsurat doar lacurile de peste un kilometru pătrat: {lakes_de(e['n'])}. {ro(e['dry'])} au rămas aproape fără apă la vedere în cel puțin o vară: secate, golite sau acoperite de plante.</p>
 <figure>{parts(v, "Verdictul pentru lacurile din UE")}<figcaption>{key(v)}</figcaption></figure>
 <h3>Unde scad cele mai multe</h3>
-<figure>{bars([(COUNTRY[k], r.share, f"{ro(r.down)} din {ro(r.n)}") for k, r in big.iterrows()], "Procentul lacurilor în scădere, pe țări")}<figcaption>Procentul lacurilor cu scădere clară, în țările cu cel puțin 20 de lacuri măsurate.</figcaption></figure>
+<figure>{bars([(COUNTRY[k], r.share, f"{ro(r.down)} din {ro(r.n)}") for k, r in big.iterrows()], "Procentul lacurilor în scădere, pe țări")}<figcaption>Procentul lacurilor cu scădere clară, în țările cu cel puțin 20 de lacuri măsurate. Pragul e mai strict unde sunt mai multe lacuri, deci comparați țările cu prudență.</figcaption></figure>
+<p><strong>De ce apare zero la Suedia și Finlanda.</strong> Acolo am testat {lakes_de(north['n'])}. Când verifici atâtea deodată, unele par să scadă doar din întâmplare, așa că pragul devine foarte strict. Cu numai unsprezece veri, niciun lac nu l-a trecut. Zero nu înseamnă însă că totul e neschimbat: după un prag obișnuit, {ro(north['down'])} par să scadă și doar {ro(north['up'])} par să crească. Nu putem spune care dintre ele scad cu adevărat.</p>
 <p>Scăderile nu apar peste tot. În Danemarca, {ro(t.same.DK)} din {ro(t.n.DK)} lacuri sunt stabile, iar în Germania {ro(t.same.DE)} din {ro(t.n.DE)}. În Spania, {ro(t.unclear.ES)} din {ro(t.n.ES)} sunt „neclare”: majoritatea sunt lacuri de acumulare, care urcă și coboară mult de la un an la altul. Acolo o listă scurtă de scăderi nu înseamnă că apa e la adăpost.</p>
 <h3>Cele mai mari pierderi din UE</h3>
 <figure>{losses(eu, 14, True)}<figcaption>Hectare pierdute: media verilor 2024–2026 față de media verilor 2016–2018. {dammed} din cele 14 au un baraj cunoscut, deci nivelul poate depinde și de cât se consumă.</figcaption></figure>
@@ -293,12 +299,13 @@ def build():
     last4 = [y for y in lowest.index[:4]]
     eu = load("EU") if "eu" in f else None
     nuntasi = d.set_index("hylak_id").loc[171404]
-    assert str(nuntasi.smallest_on).startswith("20200929")
+    days = pd.concat(map(pd.read_parquet, (c.CACHE / "RO").glob("*.dates.parquet")))
+    nuntasi_day = float(days[(days.hylak_id == 171404) & (days.date.astype(str) == "20200929")].area_ha.iloc[0])
     calm = f.get("calm") or dict(n=0, typical=0, p90=0, jumpy=0)
     calm_note = "Niciunul nu s-a abătut cu peste 10%." if not calm["jumpy"] else f"{'Un lac s-a abătut' if calm['jumpy'] == 1 else str(calm['jumpy']) + ' lacuri s-au abătut'} cu peste 10% într-o vară."
     summary = [
         f"Din {lakes_de(f['ro_n'])} măsurate în România, <strong>la {ro(down)} suprafața de apă a scăzut clar</strong>. La {ro(v['growing'])} a crescut.",
-        f"{ro(f['dry'])} au secat aproape complet în cel puțin o vară.",
+        f"{ro(f['dry'])} au rămas aproape fără apă la vedere în cel puțin o vară: secate, golite sau acoperite de plante.",
         f"Cea mai puternică scădere e între Buzău și Brăila. Verile {min(last4)}–{max(last4)} au fost acolo <strong>cele mai sărace în apă din 1985 încoace</strong>. În 2026 apa a revenit în parte.",
         f"La {ro(f['green'])} dintre lacurile în scădere, locul apei e acum verde. Acolo poate fi vorba de stuf, nu neapărat de secetă.",
     ]
@@ -317,14 +324,14 @@ def build():
         steppe_rain=balance_chart(list(rain.index), rain.anomaly.to_numpy(), "Balanța apei față de medie, pe ani"),
         steppe_after=f"""<p>Ne-am aștepta ca ploaia să explice totul, dar <strong>datele nu arată asta clar</strong>. Legătura dintre suprafața lacurilor și balanța ultimilor trei ani e slabă (corelație {ro(s['rho'], 2)}, iar din întâmplare se poate ajunge la {ro(s['chance_max'], 2)}). Anii 2000–2002 au fost mai uscați, și totuși lacurile au păstrat mai multă apă decât în 2022–2025.</p>
 <p>Două explicații rămân deschise: apa subterană, canalele și pompările s&#8288;-&#8288;au schimbat, sau datele globale de ploaie sunt prea grosiere pentru o zonă atât de mică. Pentru un răspuns ar trebui măsurători locale ale pânzei freatice.</p>""",
-        eu_section=eu_part(f["eu"], eu) if eu is not None else "", eu_csv=', <a href="data/EU.csv" download>UE (CSV)</a>' if eu is not None else "",
+        eu_section=eu_part(f["eu"], eu, f["north"]) if eu is not None else "", eu_csv=', <a href="data/EU.csv" download>UE (CSV)</a>' if eu is not None else "",
         scatter=scatter(pairs.s2.to_numpy(), pairs.ls.to_numpy(), "Sentinel-2 față de Landsat"),
         checks=f"""<p><strong>Alt satelit.</strong> Am ales la întâmplare 150 de lacuri din România și le-am măsurat din nou cu Landsat, alt satelit și alt mod de a recunoaște norii. Pe 60 le-am folosit ca să reglăm metoda. Cifrele de aici vin doar de la celelalte {ro(k['lakes'])}. La lacurile de peste 10 hectare, diferența tipică este de {ro(k['median_diff'], 1)}% din suprafața lacului, iar la nouă din zece măsurători e sub {ro(k['p90_diff'])}%. Dintre lacurile cu o schimbare de cel puțin 5%, {ro(k['same_sign'])} din {ro(k['clear'])} merg în aceeași direcție la ambii sateliți.</p>
 <p><strong>Lacuri care n&#8288;-&#8288;ar trebui să se schimbe.</strong> Ne-am uitat la {ro(calm['n'])} de lacuri alese dintr&#8288;-&#8288;o zonă din Finlanda. Abaterea tipică a unei veri e de {ro(calm['typical'], 1)}%, iar nouă din zece sunt sub {ro(calm['p90'], 1)}%. {calm_note}</p>
-<p><strong>O secare cunoscută.</strong> Lacul Nuntași a secat la sfârșitul verii 2020. În datele noastre avea {ro(nuntasi.smallest_ha)} hectare pe 29 septembrie 2020, din circa {ro(nuntasi.usual_ha, -1)}. Harta verii tipice arată {ro(nuntasi.ha_2020)}, pentru că la începutul verii lacul era încă aproape plin. De aceea păstrăm și cea mai mică suprafață văzută într&#8288;-&#8288;o singură zi.</p>
-<p><strong>Verificare cu ochiul.</strong> Am suprapus contururile peste imagini la 22 de lacuri. Așa am găsit un lac foarte închis la culoare măsurat greșit și am corectat metoda. Nu am desenat contururi de mână, deci nu avem o eroare calculată față de teren.</p>
+<p><strong>O secare cunoscută.</strong> Lacul Nuntași a secat la sfârșitul verii 2020. În datele noastre avea {ro(nuntasi_day)} hectare pe 29 septembrie 2020, din circa {ro(nuntasi.usual_ha, -1)}. Harta verii tipice arată {ro(nuntasi.ha_2020)}, pentru că la începutul verii lacul era încă aproape plin. De aceea arătăm la fiecare lac și cea mai mică suprafață confirmată de două imagini din aceeași vară.</p>
+<p><strong>Verificare cu ochiul.</strong> Am suprapus contururile peste imagini la 22 de lacuri din România și 27 din alte țări. Așa am găsit un lac foarte închis la culoare măsurat greșit și am corectat metoda. Am mai văzut că un lac suedez iese mult prea mic într-o vară cu ceață și că unele lacuri nordice „fără apă” sunt de fapt acoperite de plante. Nu am desenat contururi de mână, deci nu avem o eroare calculată față de teren.</p>
 <p>Voiam să comparăm și cu harta globală a apei făcută de Comisia Europeană (JRC), dar serverul ei nu era disponibil.</p>""",
-        english=f"""<p>We measured the summer extent of open water in {ro(f['ro_n'])} Romanian lakes (over 10 ha) from Sentinel-2 images, 2016–2026. It clearly fell in {ro(down)} and grew in {ro(v['growing'])}; {ro(f['dry'])} dried out almost completely in at least one summer. In {ro(f['green'])} of the shrinking lakes the lost area is now green, which may mean reeds rather than drought.</p>
+        english=f"""<p>We measured the summer extent of open water in {ro(f['ro_n'])} Romanian lakes (over 10 ha) from Sentinel-2 images, 2016–2026. It clearly fell in {ro(down)} and grew in {ro(v['growing'])}; {ro(f['dry'])} had almost no open water in at least one summer (dried out, emptied or overgrown). In {ro(f['green'])} of the shrinking lakes the lost area is now green, which may mean reeds rather than drought.</p>
 <p>In the plain between Buzău and Brăila, the {s['of']} lakes over 50 ha together held less water in {min(last4)}–{max(last4)} than in any other year with enough images since 1985. A three-year rainfall balance does not explain this well, so the cause stays open.</p>"""
         + (f"<p>Across the EU we measured {f['eu']['n']:,} lakes over 1 km²: {f['eu']['verdicts']['shrinking']:,} are shrinking and {f['eu']['verdicts']['growing']:,} are growing.</p>" if eu is not None else "")
         + "<p>The data show change in area, not its cause, and say nothing about depth. The interactive map is available in English.</p>")

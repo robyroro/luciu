@@ -17,7 +17,7 @@ Un rând este un lac. Codarea este UTF-8, separatorul este virgula, zecimalele a
 | `q_value` | aceeași probabilitate, corectată pentru numărul de lacuri din țară (Benjamini–Hochberg) |
 | `verdict` | `shrinking`, `growing`, `stable` sau `uncertain`; regulile sunt mai jos |
 | `green_share_of_changed_area` | cât din suprafața schimbată e acoperită de vegetație (NDVI peste 0,35), de la 0 la 1 |
-| `smallest_on`, `smallest_ha` | cea mai mică suprafață văzută într-o singură zi fără nori și data ei |
+| `smallest_on`, `smallest_ha` | cea mai mică suprafață confirmată de două imagini din aceeași vară și data ei; o singură imagine poate fi păcălită de ceață |
 | `country`, `lon`, `lat` | țara și un punct din interiorul lacului |
 | `ha_2016` … `ha_2026` | suprafața de apă din iulie–septembrie, în hectare; gol = prea puține imagini clare |
 
@@ -25,9 +25,11 @@ Un rând este un lac. Codarea este UTF-8, separatorul este virgula, zecimalele a
 
 - **shrinking / growing**: `q_value` ≤ 0,10 și schimbare de cel puțin 5% în 10 ani;
 - **stable**: tot intervalul de încredere este între −10% și +10%;
-- **uncertain**: restul, de obicei lacuri care oscilează mult de la o vară la alta.
+- **uncertain**: restul: lacuri care oscilează mult sau a căror schimbare poate fi întâmplătoare.
 
-O vară este „secată” dacă apa ocupă sub 10% din suprafața obișnuită.
+Corecția se face pe țări. În Suedia și Finlanda sunt mii de lacuri, iar cu unsprezece veri niciunul nu trece pragul; pentru alte reguli folosiți direct `p_value` și `change_pct_per_decade`.
+
+O vară este „aproape fără apă” dacă apa la vedere ocupă sub 10% din suprafața obișnuită. Lacul poate fi secat, golit sau acoperit de plante.
 
 ## Fișierele hărții
 

@@ -160,9 +160,12 @@ function longChart(past) {
   return s;
 }
 
-function photo(lake, i) {
+// one satellite image is about 110 km wide, so of the largest lakes only the 20 km around a point in the middle are shown
+const tooWide = ([x0, y0, x1, y1]) => Math.max((x1 - x0) * Math.cos((y0 * Math.PI) / 180), y1 - y0) > 0.3;
+function photo(lake, i, spot) {
   const id = lake.pics[i]; if (!id) return null;
-  const [x0, y0, x1, y1] = lake.box; const m = Math.cos(((y0 + y1) / 2) * Math.PI / 180);
+  let [x0, y0, x1, y1] = lake.box; const m = Math.cos(((y0 + y1) / 2) * Math.PI / 180);
+  if (tooWide(lake.box)) [x0, y0, x1, y1] = [spot.x - 0.07 / m, spot.y - 0.07, spot.x + 0.07 / m, spot.y + 0.07];
   let w = (x1 - x0) * m; let h = y1 - y0; const pad = Math.max(w, h) * 0.18; w += 2 * pad; h += 2 * pad;
   if (w / h > 1.5) h = w / 1.5; if (h / w > 1.1) w = h / 1.1;
   const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
@@ -171,9 +174,9 @@ function photo(lake, i) {
   return { ratio: `${px}/${py}`, url: `https://planetarycomputer.microsoft.com/api/data/v1/item/bbox/${box}/${px}x${py}.jpg?collection=sentinel-2-l2a&item=${id}&assets=visual&asset_bidx=visual%7C1,2,3&nodata=0` };
 }
 
-function photos(lake) {
+function photos(lake, spot) {
   const first = lake.pics.findIndex(Boolean); if (first < 0) return null;
-  const a = photo(lake, first);
+  const a = photo(lake, first, spot);
   const old = el('img', { alt: '', draggable: false }); const now = el('img', { alt: '', className: 'now', draggable: false });
   const wait = el('div', { className: 'wait', textContent: t().loading });
   const b = el('span', { className: 'tag b' });
@@ -188,9 +191,9 @@ function photos(lake) {
   old.onerror = fail; now.onerror = fail; now.onload = () => { now.hidden = false; };
   old.src = a.url;
   let timer;
-  return { nodes: [el('h2', { textContent: t().photos }), box, slider], set: (i) => {
+  return { nodes: [el('h2', { textContent: t().photos }), box, slider, ...(tooWide(lake.box) ? [el('p', { className: 'note', textContent: t().partOnly })] : [])], set: (i) => {
     clearTimeout(timer);
-    timer = setTimeout(() => { const p = photo(lake, i); now.hidden = true; b.textContent = p ? YEARS[i] : `${YEARS[i]}: ${t().noImage}`; if (p) now.src = p.url; }, 250);
+    timer = setTimeout(() => { const p = photo(lake, i, spot); now.hidden = true; b.textContent = p ? YEARS[i] : `${YEARS[i]}: ${t().noImage}`; if (p) now.src = p.url; }, 250);
   } };
 }
 
@@ -206,7 +209,7 @@ function sentences(l) {
   if (l.v === 'shrinking' && l.g != null) why.push(k.green[l.g > 0.6 ? 'plants' : l.g > 0.25 ? 'mixed' : 'bare']);
   if (l.k) why.push(k.managed[l.k]);
   else if (l.v === 'shrinking' && l.l < 0.1 * l.f) why.push(k.gone);
-  if (l.md && l.ma < 0.9 * Math.min(...l.a.filter((x) => x != null))) why.push(k.low(n(l.ma), l.md));
+  if (l.v !== 'stable' && l.md && l.ma < 0.9 * Math.min(...l.a.filter((x) => x != null))) why.push(k.low(n(l.ma), l.md));
   return [main, why.join(' ')];
 }
 
@@ -220,7 +223,7 @@ async function openLake(l) {
   lake.rings = lake.rings.map((r) => (typeof r === 'number' ? r : unpack(r))).map((r, i, all) => (typeof r === 'number' ? all[r] : r));
   current = lake;
   const [main, why] = sentences(l);
-  const rings = ringsPicture(lake); const pics = photos(lake);
+  const rings = ringsPicture(lake); const pics = photos(lake, l);
   const out = el('output'); const ha = el('strong');
   const range = el('input', { type: 'range', min: 0, max: 10, step: 1 }); range.setAttribute('aria-label', k.year);
   const ch = chart(l, (i) => set(i));

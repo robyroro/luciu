@@ -1,4 +1,7 @@
 import numpy as np
+import pandas as pd
+
+from luciu.analyse import confirmed_low
 from luciu.trends import benjamini_hochberg, mann_kendall_p, trend, verdict
 
 Y = np.arange(2016, 2027)
@@ -43,3 +46,12 @@ def test_bh_monotone_and_bounded():
 
 def test_short_series_rejected():
     assert trend(Y[:5], [1, 2, 3, 4, 5]) is None
+
+
+def test_one_hazy_image_is_not_a_low():
+    dates = pd.DataFrame([(1, 2020, "20200701", 100.0), (1, 2020, "20200801", 5.0), (1, 2020, "20200901", 98.0),
+                          (2, 2021, "20210701", 40.0), (2, 2021, "20210801", 30.0), (2, 2022, "20220801", 1.0)],
+                         columns=["hylak_id", "year", "date", "area_ha"])
+    low = confirmed_low(dates)
+    assert low.area_ha.to_dict() == {1: 98.0, 2: 40.0}
+    assert low.date[1] == "20200901"

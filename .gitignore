@@ -6,3 +6,4 @@ data/cache/
 *.log
 dist/
 data/release/
+experiments/blind/results/observations-*.csv

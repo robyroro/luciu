@@ -53,14 +53,17 @@ A month that could not be measured has no area and says why: cloud, snow, ice or
 
 For each month, the three clearest images that show the whole lake are read at 20 m. A pixel is water when it reflects more green than short-wave infrared light (MNDWI above 0), or when it is nearly black and ESA's own classification calls it water. Clouds are left out. The area of a summer is everything that was water in at least half of the clear images, within 120 m of the outline. The trend is a Theil-Sen slope with a Mann-Kendall test, corrected for the number of lakes you pass in.
 
-Checked against Landsat on Romanian lakes drawn at random and not used for tuning, the typical difference is 1.4% of the lake's area for lakes over 10 hectares (74 lakes, 809 lake-summers); one measurement in ten differs by more than 6.6%. Landsat uses the same water index, so this is a check by another satellite, not by another method. More in the [methodology](https://github.com/robyroro/luciu/blob/main/docs/methodology.md).
+Checked against Landsat on Romanian lakes drawn at random and not used for tuning, the typical difference is 1.4% of the lake's area for lakes over 10 hectares (74 lakes, 809 lake-summers); one measurement in ten differs by more than 6.6%. Landsat uses the same water index, so this is a check by another satellite, not by another method.
+
+Monthly areas were checked on 100 lakes around the world, drawn before anything was measured. The median difference from Landsat is 1.7% of the lake's usual size; one month in ten differs by more than 12%. Only 36% of the months could be compared, and one of our own expectations failed: see the [results](https://github.com/robyroro/luciu/blob/main/experiments/blind/RESULTS.md) and the [methodology](https://github.com/robyroro/luciu/blob/main/docs/methodology.md).
 
 ## What it cannot tell you
 
 - Why the water changed. Drought, pumping, dams and deliberate draining can look the same.
 - Depth or volume.
 - Water hidden under reeds or floating plants, which counts as lost.
-- Very small ponds: under about 5 hectares the 20 m pixels are too coarse. Monthly areas are much less certain under 200 hectares.
+- Very small ponds: under about 5 hectares the 20 m pixels are too coarse.
+- Percentages of a lake that is nearly always dry. A few hectares can be hundreds of percent there.
 
 A year without enough clear images is left empty, never counted as zero.
 

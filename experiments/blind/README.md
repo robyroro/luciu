@@ -1,5 +1,7 @@
 # The blind check
 
+*Measured since: [RESULTS.md](RESULTS.md). The text below is as it was published before.*
+
 The accuracy of the monthly method was measured on 17 lakes, and its rules were changed after some of those comparisons. Such figures tend to be too good. This check uses 100 lakes that nobody had looked at.
 
 **Written on 31 December 2026, before any image of these lakes was read.** The date of the commit that adds this file is the proof. No result exists yet.

@@ -35,7 +35,7 @@ How much open water lakes had, measured from free satellite images.
 - **Missing months are not random**: they follow cloud, ice and salt. Do not fill them with averages.
 - **No causes.** The tables do not show why a lake changed, nor how much water it lost.
 - **The 17 lakes are a trial**, not a sample of the world. Four were chosen because their history was known.
-- Lakes under 200 ha are much less certain: against Landsat the median monthly difference is 7.6%, and one in ten differs by more than 43%.
+- Against Landsat, on 100 other lakes drawn beforehand, the median monthly difference is 1.7% of the lake's usual size, and one month in ten differs by more than 12%. In lakes that are nearly always dry, percentages mean little; use hectares.
 - Names, dams and settlements come from OpenStreetMap, Wikidata and GeoNames and can be wrong.
 
 Errors, tests and versions: [methodology](https://github.com/robyroro/luciu/blob/main/docs/methodology.md).

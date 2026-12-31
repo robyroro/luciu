@@ -20,11 +20,12 @@ HERE = Path(__file__).parent
 PILOT = HERE.parent / "pilot"
 
 
-def interval(d, value, draws=2000):
+def interval(d, draws=2000):
     """95% interval when whole lakes are drawn again: months of one lake are not independent evidence."""
-    rng, groups = np.random.default_rng(0), [g for _, g in d.groupby("waterbody_id")]
-    got = [value(pd.concat([groups[i] for i in rng.integers(0, len(groups), len(groups))])) for _ in range(draws)]
-    return [round(float(v), 2) for v in np.nanpercentile(got, [2.5, 97.5])]
+    rng, groups = np.random.default_rng(0), [g.to_numpy() for _, g in d.groupby("waterbody_id").pct]
+    drawn = [np.concatenate([groups[i] for i in rng.integers(0, len(groups), len(groups))]) for _ in range(draws)]
+    ends = lambda values: [round(float(v), 2) for v in np.nanpercentile(values, [2.5, 97.5])]
+    return dict(median_absolute_error_pct=ends([np.nanmedian(np.abs(k)) for k in drawn]), bias_mean_pct=ends([np.nanmean(k) for k in drawn]))
 
 
 def summary(d, draws=2000):
@@ -35,8 +36,7 @@ def summary(d, draws=2000):
                bias_median_pct=round(float(r.median()), 2), bias_mean_pct=round(float(r.mean()), 2), rmse_pct=round(float((r ** 2).mean() ** .5), 2),
                typical_lake_pct=round(float(r.abs().groupby(d.waterbody_id).median().median()), 2))
     if draws:
-        out["interval95"] = dict(median_absolute_error_pct=interval(d, lambda k: k.pct.abs().median(), draws),
-                                 bias_mean_pct=interval(d, lambda k: k.pct.mean(), draws))
+        out["interval95"] = interval(d, draws)
     return out
 
 

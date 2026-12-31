@@ -32,7 +32,7 @@ Clear small modules, free data without accounts, honest limits in the report, a 
 | P1 monthly table | versioned; a missing month can never carry an area | done |
 | P1 unusual months | false alarms and power measured for the chosen thresholds | done |
 | P2 pilot | six continents, bounded, resumable; a repeat gives the same numbers | done, 17 lakes |
-| P2 validation | errors with intervals, exclusions counted, bad results shown | done for Landsat; no hand-labelled truth yet |
+| P2 validation | errors with intervals, exclusions counted, bad results shown | done for Landsat, later repeated on [100 new lakes](../experiments/blind/RESULTS.md); no hand-labelled truth yet |
 | P3 website | old areas unchanged; months, reasons and addresses work in both languages | done |
 | P3 publication | dataset with checksums and licences, methods, citation | prepared, nothing uploaded |
 | P4 worldwide | see the [roadmap](../ROADMAP.md) | not started |

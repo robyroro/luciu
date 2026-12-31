@@ -5,6 +5,7 @@ Everything runs on an ordinary computer, without a GPU, an account or a paid ser
 ```
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt     # Linux, macOS: .venv/bin/pip
+.venv/Scripts/pip install --no-deps -e .          # lets the scripts in experiments/ find the package
 python -m pytest                                  # no network needed, about 10 seconds
 python -m pytest -m live                          # asks the real catalogue: one small lake, one month, both satellites
 ```

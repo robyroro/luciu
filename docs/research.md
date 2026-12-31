@@ -11,7 +11,7 @@ This is an outline, not a paper. It says what is known, what is not, and what wo
 3. With 10 years of data, how large must a change be before an "unusual month" is more than chance?
 4. How much do counts of "shrinking lakes" depend on defensible statistical choices?
 
-Questions 3 and 4 have first answers. Question 1 has one from 17 lakes, partly used to design the method. Question 2 is described but not tested.
+Questions 3 and 4 have first answers. Question 1 has one from [100 lakes drawn beforehand](../experiments/blind/RESULTS.md). Question 2 is described but not tested.
 
 ## What could be new
 
@@ -30,7 +30,7 @@ The water index is not new, nor are global water maps. What may be worth describ
 
 ## Missing before submission
 
-- [ ] a validation sample drawn after the rules were frozen: [drawn](../experiments/blind/README.md), not measured
+- [x] a validation sample drawn after the rules were frozen: [100 lakes](../experiments/blind/RESULTS.md), one expectation failed
 - [ ] hand-labelled images by two people, with their agreement
 - [ ] comparison with at least one method that does not share the index
 - [ ] literature review

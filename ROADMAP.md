@@ -3,7 +3,7 @@
 In order. Each step says when it is done.
 
 ## Next
-1. **Test the monthly method on lakes nobody has looked at.** The 100 lakes, the rules and what would count as a failure [are fixed](experiments/blind/README.md); nothing is measured yet. Done when the errors against Landsat are published by size and latitude, whatever they are. About 55 GB pass through the network, year by year if needed; about 14 MB stay on disk.
+1. **Lakes that are nearly always dry.** The [blind check](experiments/blind/RESULTS.md) is done and failed one expectation because of them. Judge them in hectares, and look at why the two satellites disagree on the direction of change in 11% of cases. Done when a new method version passes on a new draw.
 2. **Longer memory for unusual months.** Only 18% of pilot months can be judged, because Sentinel-2 starts in 2016. Landsat months from 1985 as earlier years, after checking that the two satellites agree lake by lake. Done when Lake Nuntași in September 2020 gets a verdict.
 3. **Review by hand.** 200 images, dry, glinting, frozen, salty and turbid, labelled by two people who do not see the result. Done when commission and omission errors are known. Until then, no claim beyond agreement with Landsat.
 

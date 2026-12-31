@@ -91,7 +91,7 @@ A pixel the index calls dry is therefore *in doubt* if it is darker than dry gro
 3. Looked only inside the outline. Stopped halfway, because the spectra had meanwhile shown the real difference between a mirror and a dry bed.
 4. Uses the spectrum, as described above.
 
-The 0.03 limit was chosen after looking at six of the 17 pilot lakes and at their Landsat values. The figures below are therefore not an independent test of it. That needs lakes nobody has looked at yet.
+The 0.03 limit was chosen after looking at six of the 17 pilot lakes and at their Landsat values. It was then tested, unchanged, on [100 lakes nobody had looked at](../experiments/blind/RESULTS.md).
 
 ## Unusual months, `luciu-anomaly/1`
 
@@ -107,22 +107,22 @@ From `experiments/anomaly-thresholds`: about 4 to 8% of ordinary months are mark
 
 ### Months against Landsat, 2021–2025
 
-`experiments/validation/landsat.py`; differences as a share of the lake's usual size.
+100 lakes were drawn, and the rules and expectations [published](../experiments/blind/README.md), before anything was measured. Differences are a share of the lake's usual size.
 
-| | Lakes | Months | Median | 95% interval | 9 in 10 below | Median bias |
-|---|---:|---:|---:|---:|---:|---:|
-| all | 17 | 415 | 1.06% | 0.72–1.94 | 10.8% | +0.02% |
-| drawn at random | 13 | 267 | 1.71% | 1.04–3.60 | 15.6% | +0.02% |
-| chosen for known events | 4 | 148 | 0.52% | 0.33–0.78 | 2.2% | +0.02% |
-| under 200 ha | 4 | 70 | 7.6% | | 43% | +3.5% |
-| 200–1,000 ha | 9 | 203 | 1.0% | | 7.4% | −0.03% |
-| over 1,000 ha | 4 | 142 | 0.6% | | 2.4% | −0.01% |
+| Size | Lakes | Months | Median | 95% interval | 9 in 10 below |
+|---|---:|---:|---:|---:|---:|
+| all | 97 | 2,177 | 1.7% | 1.3–2.2 | 12.2% |
+| 10–50 ha | 23 | 455 | 1.8% | 0.8–4.2 | 13.2% |
+| 50–200 ha | 25 | 524 | 2.1% | 1.3–3.2 | 13.4% |
+| 200–1,000 ha | 24 | 627 | 2.0% | 1.5–2.9 | 19.4% |
+| 1,000–10,000 ha | 25 | 571 | 1.1% | 0.7–1.8 | 5.9% |
 
-- 1,020 lake-months were possible; 415 have a `good` value from both satellites. Difficult months drop out of both, so these errors are lower than those of an average month.
-- RMSE over all pairs is 21% of the usual size (66 ha), driven by a desert lake in South Australia that is nearly always dry. There the median difference is 12% and one in ten is above 100%.
-- A 49 ha lake in West Siberia differs by 18% in the median. Lakes that small need better pixels.
-- Of 72 clear year-to-year changes, 70 have the same direction.
+- **One expectation failed**: for 200–1,000 ha we had written that 9 months in 10 would differ by less than 10%. It is 19.4%, mostly because of lakes that are nearly always dry.
+- Of 514 clear year-to-year changes, 455 (89%) have the same direction.
+- Only 36% of the 6,000 months are good from both satellites. Difficult months drop out, so these errors are lower than those of an average month.
 - Landsat uses the same index, outlines and rules. It is another satellite with another atmospheric correction and cloud mask, not a fully independent method.
+
+More, with the worst cases: [results of the blind check](../experiments/blind/RESULTS.md). The earlier figures from the 17 pilot lakes (median 1.06%, 7.6% under 200 ha, 70 of 72 directions) are superseded, because the rules were adjusted on those lakes. They stay in `experiments/validation/landsat.json`.
 
 ### Against JRC Global Surface Water
 

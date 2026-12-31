@@ -1,0 +1,215 @@
+from datetime import date
+import json
+from types import SimpleNamespace
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import pytest
+import rasterio
+from shapely.geometry import box
+
+from luciu import observations as obs, observe as o, sensors
+from luciu.measure import Lake
+from luciu.sensors import ICE, Sentinel2
+from luciu.water import DRY, UNKNOWN, WATER
+
+GRID = dict(epsg=32635, bounds=(500000, 4990200, 609800, 5100000))
+METRES = box(540000, 5040000, 541000, 5041000)
+OUTLINE = gpd.GeoSeries([METRES], crs=32635).to_crs(4326).iloc[0]
+FRAME = OUTLINE.buffer(0.5)
+RULES = o.Rules()
+
+
+class Fake:
+    """Images described by one word each: what the lake looked like that day."""
+    name, method, collection, pixel = "sentinel-2", "test-1", "none", 20
+    days, reads, broken = [], [], set()
+
+    @classmethod
+    def search(cls, box_, start, end, max_cloud):
+        rows = [dict(id=f"{d}{t}", date=d, look=d, tile=t, cloud=cl, zenith=z, state=s, geometry=g) for d, t, cl, z, s, g in cls.days
+                if start <= d <= end and cl < max_cloud]
+        return pd.DataFrame(rows, columns=["id", "date", "look", "tile", "cloud", "zenith", "state", "geometry"])
+
+    @classmethod
+    def quality(cls, item, lake):
+        cls.reads.append(item.id)
+        if item.id in cls.broken:
+            raise rasterio.errors.RasterioIOError("gone")
+        return item.state
+
+    @staticmethod
+    def picture(state, lake):
+        out = np.where(lake.core, WATER, DRY).astype("uint8")
+        if state == "cloud":
+            out[:] = UNKNOWN
+        elif state == "dry":
+            out[:] = DRY
+        elif state == "ice":
+            out[lake.core] = ICE
+        elif state == "half":
+            out[:, out.shape[1] // 2:] = DRY
+        elif state == "left":   # this tile ends in the middle of the lake
+            out[:, out.shape[1] // 2:] = UNKNOWN
+        elif state == "right":
+            out[:, :out.shape[1] // 2] = UNKNOWN
+        return out
+
+    veil = classmethod(lambda cls, state: np.where(cls.picture(state, cls.lake) == UNKNOWN, UNKNOWN, DRY))
+    labels = classmethod(lambda cls, item, lake, q: cls.picture(q, lake))
+
+
+@pytest.fixture
+def lake(monkeypatch):
+    k = Lake("hydrolakes:1", METRES, [], GRID, 20, ())
+    Fake.lake, Fake.days, Fake.reads, Fake.broken = k, [], [], set()
+    monkeypatch.setitem(o.SENSORS, "sentinel-2", Fake)
+    monkeypatch.setattr(o, "place", lambda *a: (k, ["A", "B"]))
+    return k
+
+
+def day(d, state, tile="A", cloud=10, zenith=40):
+    return (d, tile, cloud, zenith, state, FRAME)
+
+
+def july(lake, *states, **kw):
+    Fake.days = [day(f"2020-07-{i + 1:02d}", s, cloud=i, **kw) for i, s in enumerate(states)]
+    return o.observe_month(lake, OUTLINE, Fake.search(None, "2020-07-01", "2020-07-31", 100), Fake, RULES)
+
+
+def test_dry_cloudy_frozen_and_unseen_are_four_different_things(lake):
+    dry, cloudy, ice, nothing = july(lake, "dry", "dry"), july(lake, "cloud", "cloud"), july(lake, "ice", "ice"), july(lake)
+    assert dry["open_water_area_ha"] == 0 and dry["quality_status"] == obs.GOOD
+    for r, status in ((cloudy, obs.HIDDEN), (ice, obs.ICE), (nothing, obs.NO_IMAGE)):
+        assert r["quality_status"] == status and "open_water_area_ha" not in r
+    assert ice["ice_fraction"] == 1
+
+
+def test_the_lake_decides_which_images_are_clear_not_the_scene(lake):
+    r = july(lake, "cloud", "cloud", "water", "water", "water", "water")
+    assert r["open_water_area_ha"] == 100 and r["valid_observation_count"] == 3
+    assert r["observation_dates"] == ["2020-07-03", "2020-07-04", "2020-07-05"]
+    assert "2020-07-06A" not in Fake.reads  # enough clear looks: no more downloads
+
+
+def test_low_sun_is_not_measured(lake):
+    assert july(lake, "water", "water", zenith=80)["quality_status"] == obs.NO_IMAGE
+
+
+def test_one_look_is_marked_and_the_spread_is_kept(lake):
+    assert july(lake, "water")["quality_status"] == obs.SINGLE
+    r = july(lake, "water", "half", "water")
+    assert r["open_water_area_ha"] == 100 and r["smallest_look_ha"] == pytest.approx(50, abs=2) and r["largest_look_ha"] == 100
+
+
+def test_two_tiles_make_one_look(lake):
+    Fake.days = [day("2020-07-01", "left", "A"), day("2020-07-01", "right", "B")]
+    r = o.observe_month(lake, OUTLINE, Fake.search(None, "2020-07-01", "2020-07-31", 100), Fake, RULES)
+    assert r["open_water_area_ha"] == 100 and r["median_clear_looks"] == 1 and len(r["scene_ids"]) == 2
+
+
+def go(folder, years, today="2021-06-01", rules=RULES):
+    L = gpd.GeoDataFrame(dict(waterbody_id=["hydrolakes:1"], hylak_id=[1]), geometry=[OUTLINE], crs=4326)
+    return o.run(folder, L, L, years, [7], rules=rules, threads=2, today=date.fromisoformat(today), say=lambda s: None)
+
+
+def test_a_second_run_reads_nothing_and_new_years_are_added(lake, tmp_path):
+    Fake.days = [day(f"{y}-07-0{i}", "water") for y in (2019, 2020) for i in (1, 2)]
+    assert len(go(tmp_path, [2019])) == 1
+    n = len(Fake.reads)
+    go(tmp_path, [2019])
+    assert len(Fake.reads) == n
+    assert go(tmp_path, [2019, 2020]).observation_period.tolist() == ["2019-07", "2020-07"]
+    assert len(Fake.reads) == 2 * n
+
+
+def test_other_rules_are_measured_again(lake, tmp_path):
+    Fake.days = [day(f"2020-07-0{i}", "water") for i in (1, 2, 3)]
+    a, b = go(tmp_path, [2020]), go(tmp_path, [2020], rules=o.Rules(looks=1))
+    assert (a.valid_observation_count[0], b.valid_observation_count[0]) == (3, 1)
+    assert a.settings[0] != b.settings[0]
+
+
+def test_a_month_that_is_not_over_is_not_reported(lake, tmp_path):
+    Fake.days = [day("2020-07-01", "water"), day("2020-07-02", "water")]
+    assert go(tmp_path, [2020], today="2020-08-03").empty
+    assert len(go(tmp_path, [2020], today="2020-08-09")) == 1
+
+
+def test_a_failed_month_is_said_and_tried_again(lake, tmp_path, monkeypatch):
+    monkeypatch.setattr(o.time, "sleep", lambda s: None)
+    Fake.days, Fake.broken = [day("2020-07-01", "water"), day("2020-07-02", "water")], {"2020-07-02A"}
+    d = go(tmp_path, [2020])
+    manifest = tmp_path / "runs" / "sentinel-2" / "manifest.json"
+    assert d.quality_status.tolist() == [obs.FAILED] and np.isnan(d.open_water_area_ha[0])
+    assert json.loads(manifest.read_text())["status"] == "incomplete"
+    Fake.broken = set()
+    assert go(tmp_path, [2020]).quality_status.tolist() == [obs.GOOD]
+    assert json.loads(manifest.read_text())["status"] == "complete"
+
+
+def test_ice_looks_like_water_to_the_index_but_is_set_apart(lake, monkeypatch):
+    bands = dict(green=6000, swir=400)
+    monkeypatch.setattr(sensors, "read_band", lambda href, k: np.full((k.h, k.w), bands[href], "uint16"))
+    item = SimpleNamespace(green="green", swir="swir", baseline="02.12")
+    assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 11)) == ICE).all()
+    assert (Sentinel2.labels(item, lake, np.full((lake.h, lake.w), 6)) == WATER).all()
+
+
+# ---------- the table ----------
+
+def row(period="2020-07", area=1.0, status=obs.GOOD, body="hydrolakes:1", **kw):
+    y, m = int(period[:4]), int(period[5:])
+    return dict(obs.month(y, m), waterbody_id=body, sensor="sentinel-2", open_water_area_ha=area, quality_status=status, method_version="m",
+                settings="s", outline_source="h", valid_observation_count=2, candidate_count=3, processing_timestamp="t",
+                scene_ids=["a", "b"], observation_dates=["2020-07-01"], **kw)
+
+
+def test_zero_and_missing_survive_a_round_trip(tmp_path):
+    d = obs.table([row(area=0.0), row("2020-08", np.nan, obs.HIDDEN)])
+    for name in ("a.parquet", "a.csv"):
+        obs.write(d, tmp_path / name)
+        back = obs.read(tmp_path / name)
+        assert back.open_water_area_ha[0] == 0 and np.isnan(back.open_water_area_ha[1])
+        assert back.scene_ids[0] == ["a", "b"] and back.observation_period.tolist() == ["2020-07", "2020-08"]
+
+
+@pytest.mark.parametrize("bad", [row(area=5.0, status=obs.HIDDEN), row(area=np.nan), row(area=-1.0), row(status="fine")])
+def test_contradictions_are_refused(bad):
+    with pytest.raises(ValueError):
+        obs.table([bad])
+
+
+def test_the_same_month_twice_is_refused():
+    with pytest.raises(ValueError, match="twice"):
+        obs.table([row(), row()])
+
+
+def test_a_year_needs_every_season():
+    year = [row(f"2020-{m:02d}", float(m)) for m in range(1, 13)]
+    assert obs.aggregate(obs.table(year), "year").open_water_area_ha[0] == 6.5
+    no_winter = [r if i not in (0, 1) else row(f"2020-{i + 1:02d}", np.nan, obs.ICE) for i, r in enumerate(year)]
+    short = obs.aggregate(obs.table(no_winter), "year")
+    assert np.isnan(short.open_water_area_ha[0]) and short.quality_status[0] == obs.FEW
+
+
+def test_december_belongs_to_the_next_winter():
+    s = obs.aggregate(obs.table([row("2019-12", 1.0), row("2020-01", 2.0), row("2020-02", np.nan, obs.HIDDEN)]), "season")
+    assert s.observation_period.tolist() == ["2020-DJF"] and s.open_water_area_ha[0] == 1.5 and s.data_coverage[0] == pytest.approx(2 / 3)
+
+
+def test_months_of_two_methods_are_not_averaged():
+    with pytest.raises(ValueError, match="different ways"):
+        obs.aggregate(obs.table([row("2020-01"), dict(row("2020-02"), method_version="other")]), "season")
+
+
+def test_seasons_turn_around_at_the_equator():
+    assert [obs.local_season(1, lat) for lat in (60, -35, 5)] == ["winter", "summer", "tropical"]
+    assert obs.local_season(7, -35) == "winter" and obs.local_season(12, -35) == "summer" and obs.local_season(4, -35) == "autumn"
+
+
+def test_published_summers_fit_the_same_table():
+    d = obs.from_summers(pd.DataFrame(dict(hylak_id=[5], usual_ha=[9.0], ha_2016=[0.0], ha_2017=[np.nan])))
+    assert d.observation_period.tolist() == ["2016-07/2016-09", "2017-07/2017-09"]
+    assert d.open_water_area_ha[0] == 0 and d.quality_status[1] == obs.HIDDEN

@@ -90,12 +90,14 @@ class Job:
     def save(self, status=None):
         self.data["status"] = status or self.data["status"]
         self.data["updated"] = now()
+        self.saved = time.time()
         write_json(self.path, self.data, indent=1)
 
     def task(self, name, **state):
         self.data["tasks"][str(name)] = state
         self.log("task", name=name, **state)
-        self.save()
+        if time.time() - self.saved > 5:  # the log has every task at once; the manifest follows, so long jobs do not rewrite it all day
+            self.save()
 
     def finish(self):
         bad = [k for k, t in self.data["tasks"].items() if t.get("status") == "failed"]

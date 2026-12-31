@@ -1,0 +1,283 @@
+"""Open water of chosen lakes month by month, resumable and extendable.
+
+    python -m luciu.observe experiments/pilot/pilot.toml --estimate     # what it would cost
+    python -m luciu.observe experiments/pilot/pilot.toml                # measure; run again to continue or to add new months
+
+How a month is measured: the images are taken in order of cloud over the scene, but judged by what is hidden over the lake
+itself, until three clear ones are found. Then the yearly method's rule applies: water is what was water in at least half of the
+clear looks, connected to the known lake. A month is left empty when more than 5% of the lake was never seen, or was frozen."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass
+from datetime import date, timedelta
+import json
+from pathlib import Path
+from threading import Lock, Semaphore
+import time
+import tomllib
+
+import numpy as np
+import pandas as pd
+import rasterio
+import shapely
+
+from . import catalog, config as c
+from . import observations as obs
+from .lakes import HYDROLAKES
+from .measure import Lake, assign_tiles, pixel_for, tile_grids
+from .sensors import ICE, MAX_ZENITH, SENSORS
+from .store import Job, fingerprint, now, outlines_digest, write_json
+from .water import UNKNOWN, WATER, lake_water
+
+LATENCY = 7               # days after the end of a month before its images are expected to be complete
+SEARCHES = Semaphore(3)   # the catalogue is shared; never more than three questions at once
+
+
+@dataclass(frozen=True)
+class Rules:
+    """Everything that changes a monthly number, besides the method itself."""
+    looks: int = 3            # clear images wanted per month
+    candidates: int = 6       # images inspected at most
+    max_cloud: float = 80     # % of the whole scene
+    max_unknown: float = c.MAX_UNKNOWN
+    max_ice: float = 0.05     # share of the outline under snow or ice
+    max_zenith: float = MAX_ZENITH
+    buffer_m: int = c.BUFFER
+
+
+# ---------- one month ----------
+
+def majority(stack):
+    """(water map, clear looks per pixel, ice per pixel) from labels of several looks."""
+    stack = np.asarray(stack)
+    clear = ((stack != UNKNOWN) & (stack != ICE)).sum(axis=0)
+    wet, ice = (stack == WATER).sum(axis=0), (stack == ICE).sum(axis=0)
+    out = np.where(2 * wet >= np.maximum(clear, 1), WATER, 0).astype("uint8")
+    out[clear == 0] = UNKNOWN
+    return out, clear, ice > clear
+
+
+def patch(parts):
+    """One pass over several image tiles becomes one picture; the first tile that saw a pixel wins."""
+    out = parts[0]
+    for p in parts[1:]:
+        out = np.where(out == UNKNOWN, p, out)
+    return out
+
+
+def looks_of(items, outline, rules):
+    """Passes that show the lake, clearest scene first: [(look, [images])]."""
+    out = []
+    for look, g in items[~(items.zenith > rules.max_zenith)].groupby("look"):
+        frames = [catalog.beside(f, outline.centroid.x) for f in g.geometry]
+        seen = shapely.union_all(frames).intersection(outline).area
+        if seen >= 0.98 * outline.area:
+            out.append((g.cloud.mean(), look, list(g.itertuples())))
+    return [(look, g) for _, look, g in sorted(out, key=lambda x: x[:2])]
+
+
+def observe_month(lake, outline, items, sensor, rules):
+    """Measured fields of one month. `items`: this month's images of the tiles the lake lies on."""
+    looks = looks_of(items, outline, rules)
+    base = dict(candidate_count=len(looks), scene_ids=[], observation_dates=[], valid_observation_count=0, median_clear_looks=0.0,
+                unknown_pixel_fraction=1.0, data_coverage=0.0)
+    if not looks:
+        return dict(base, quality_status=obs.NO_IMAGE)
+    judged = []
+    for look, parts in looks[:rules.candidates]:
+        raw = [sensor.quality(i, lake) for i in parts]
+        veil = patch([sensor.veil(q) for q in raw])
+        judged.append(((veil[lake.zone] == UNKNOWN).mean(), len(judged), parts, raw))
+        if sum(j[0] <= rules.max_unknown for j in judged) >= rules.looks:
+            break
+    best = [j for j in sorted(judged, key=lambda j: j[:2]) if j[0] < 0.5][:rules.looks]
+    if not best:
+        return dict(base, quality_status=obs.HIDDEN)
+    stack = [patch([sensor.labels(i, lake, q) for i, q in zip(parts, raw)]) for _, _, parts, raw in best]
+    water, clear, ice = majority(stack)
+    areas = [lake_water(k, lake.zone, lake.core).sum() * lake.pixel_ha for k in stack
+             if np.isin(k[lake.zone], (UNKNOWN, ICE)).mean() <= rules.max_unknown]
+    unknown, frozen = float((clear[lake.zone] == 0).mean()), float(ice[lake.core].mean()) if lake.core.any() else 0.0
+    typical = float(np.median(clear[lake.zone]))
+    out = dict(base, scene_ids=[i.id for _, _, parts, _ in best for i in parts], observation_dates=sorted({p[0].date for _, _, p, _ in best}),
+               valid_observation_count=len(areas), median_clear_looks=typical, unknown_pixel_fraction=round(unknown, 4),
+               data_coverage=round(1 - unknown, 4), ice_fraction=round(frozen, 4))
+    if frozen > rules.max_ice:
+        return dict(out, quality_status=obs.ICE)
+    if unknown > rules.max_unknown:
+        return dict(out, quality_status=obs.HIDDEN)
+    return dict(out, open_water_area_ha=round(float(lake_water(water, lake.zone, lake.core).sum() * lake.pixel_ha), 4),
+                smallest_look_ha=min(areas, default=np.nan), largest_look_ha=max(areas, default=np.nan),
+                quality_status=obs.GOOD if typical >= 2 else obs.SINGLE)
+
+
+# ---------- many lakes, many months ----------
+
+def steady(work, tries=3):
+    """Repeat after a dropped connection; whatever the failed try had gathered is thrown away."""
+    for i in range(tries):
+        try:
+            return work()
+        except rasterio.errors.RasterioError:
+            if i == tries - 1:
+                raise
+            time.sleep(2 ** i)
+
+
+def over(year, m, today):
+    return date(year + m // 12, m % 12 + 1, 1) + timedelta(days=LATENCY) <= today
+
+
+def place(row, near, sensor, rules):
+    """The lake's pixel grid and the image tiles it needs. Settled once per lake, so every month uses the same grid."""
+    one = near[near.waterbody_id == row.waterbody_id]
+    if sensor.name == "sentinel-2":
+        with SEARCHES:
+            items = sensor.search(bbox(row.geometry), "2020-01-01", "2020-12-31", 100)
+        if items.empty:
+            raise RuntimeError("no images of this place in 2020")
+        grids = tile_grids(items)
+        [home], [tiles] = assign_tiles(one, grids)
+        grid = grids[home]
+        pixel = max(sensor.pixel, pixel_for(one.geometry.to_crs(grid["epsg"]).iloc[0]))
+    else:
+        x, y = row.geometry.centroid.coords[0]
+        zone = int((x + 180) % 360 // 6) + 1
+        tiles, pixel, grid = None, sensor.pixel, dict(epsg=(32600 if y >= 0 else 32700) + zone, bounds=(0, 0, 0, 0))
+    local = near.to_crs(grid["epsg"])
+    shape = local.geometry[local.waterbody_id == row.waterbody_id].iloc[0]
+    others = [g for g in local.geometry[local.waterbody_id != row.waterbody_id] if g.distance(shape) <= rules.buffer_m]
+    lake = Lake(row.waterbody_id, shape, others, grid, pixel, ())
+    return lake, tiles
+
+
+def bbox(outline):
+    w, s, e, n = outline.bounds
+    if e > 180:  # across the 180th meridian: the side with more of the lake finds the same images
+        w, e = (w, 180) if 180 - w > e - 180 else (-180, e - 360)
+    return [w, s, e, n]
+
+
+def cell_path(folder, sensor, body, year):
+    return folder / "cells" / sensor.name / f"{body.replace(':', '-')}_{year}.json"
+
+
+def measure_year(folder, row, ready, sensor, rules, year, months, mark, today):
+    """One lake and year. Months already measured under the same settings are kept; the rest are added."""
+    path = cell_path(folder, sensor, row.waterbody_id, year)
+    old = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    rows = {r["observation_period"]: r for r in old.get("rows", []) if r["quality_status"] != obs.FAILED} if old.get("settings") == mark else {}
+    todo = [m for m in months if over(year, m, today) and f"{year}-{m:02d}" not in rows]
+    if not todo:
+        return dict(measured=0, failed=0, kept=len(rows))
+    lake, tiles = ready
+    with SEARCHES:
+        items = sensor.search(bbox(row.geometry), f"{year}-{todo[0]:02d}-01", obs.month(year, todo[-1])["period_end"], rules.max_cloud)
+    if tiles:
+        items = items[items.tile.isin(tiles)]
+    failed = 0
+    for m in todo:
+        mine = items[items.date.str[5:7] == f"{m:02d}"]
+        try:
+            got = steady(lambda: observe_month(lake, row.geometry, mine, sensor, rules))
+        except Exception as e:
+            failed, got = failed + 1, dict(quality_status=obs.FAILED, candidate_count=len(mine), error=f"{type(e).__name__}: {e}"[:200])
+        rows[f"{year}-{m:02d}"] = dict(got, **obs.month(year, m), waterbody_id=row.waterbody_id, sensor=sensor.name, spatial_resolution_m=lake.pixel,
+                                       method_version=sensor.method, outline_source=row.outline_source, settings=mark, processing_timestamp=now())
+    write_json(path, dict(settings=mark, rows=[rows[k] for k in sorted(rows)]))
+    return dict(measured=len(todo) - failed, failed=failed, kept=len(rows) - len(todo))
+
+
+def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", rules=Rules(), threads=24, today=None, say=print):
+    """lakes, near: from catalog.select and catalog.around. Returns the observation table of everything asked for."""
+    t0, sensor, today = time.time(), SENSORS[sensor], today or date.today()
+    years, months, folder = list(years), sorted(months), Path(folder)
+    near = near if "waterbody_id" in near else near.assign(waterbody_id=near.index.astype(str))
+    lakes = lakes if "outline_source" in lakes else lakes.assign(outline_source=HYDROLAKES)
+    job = Job(folder / "runs" / sensor.name, dict(kind="monthly", sensor=sensor.name, method=sensor.method))
+    marks, ready = {}, {}
+    for r in lakes.itertuples():
+        touching = near[near.intersects(r.geometry.buffer(0.01))]
+        marks[r.waterbody_id] = fingerprint(dict(method=sensor.method, collection=sensor.collection, rules=asdict(rules),
+                                                 outlines=outlines_digest(touching), body=r.waterbody_id, source=r.outline_source))
+    locks = {b: Lock() for b in marks}
+
+    def one(r, year):
+        with locks[r.waterbody_id]:
+            if r.waterbody_id not in ready:
+                ready[r.waterbody_id] = steady(lambda: place(r, near, sensor, rules))
+        return measure_year(folder, r, ready[r.waterbody_id], sensor, rules, year, months, marks[r.waterbody_id], today)
+
+    # newest years first, lake after lake, so a stopped run holds complete recent years
+    calls = [(r, y) for y in sorted(years, reverse=True) for r in lakes.itertuples()]
+    with ThreadPoolExecutor(threads) as pool:
+        futures = {pool.submit(one, *k): k for k in calls}
+        for n, f in enumerate(as_completed(futures), 1):
+            r, year = futures[f]
+            name = f"{r.waterbody_id} {year}"
+            try:
+                got = f.result()
+                job.task(name, status="failed" if got["failed"] else "done", **{k: v for k, v in got.items() if k != "failed"}, months_failed=got["failed"])
+            except Exception as e:
+                job.task(name, status="failed", error=f"{type(e).__name__}: {e}"[:300])
+            if n % 20 == 0 or n == len(calls):
+                say(f"{n}/{len(calls)} lake-years, {time.time() - t0:.0f}s")
+    bad = job.finish()
+    if bad:
+        say(f"incomplete: {len(bad)} lake-years need another run ({', '.join(bad[:5])}{'...' if len(bad) > 5 else ''})")
+    return collect(folder, lakes.waterbody_id, years, months, sensor.name, marks)
+
+
+def collect(folder, bodies, years, months, sensor="sentinel-2", marks=None):
+    """The table of what is measured so far. Cells made with other settings are left out, never mixed in."""
+    rows = []
+    for b in bodies:
+        for y in years:
+            path = cell_path(Path(folder), SENSORS[sensor], b, y)
+            if path.exists():
+                cell = json.loads(path.read_text("utf-8"))
+                if marks is None or cell["settings"] == marks[b]:
+                    rows += [r for r in cell["rows"] if int(r["observation_period"][5:]) in set(months)]
+    return obs.table(rows)
+
+
+# ---------- experiments ----------
+
+def load(path):
+    """An experiment file: name, years, months, rules, and lakes given by HydroLAKES id or by catalogue filters."""
+    e = tomllib.loads(Path(path).read_text("utf-8"))
+    ids = [k["id"] for k in e.get("lake", [])]
+    parts = [catalog.select(ids=ids)] if ids else []
+    parts += [catalog.select(**f) for f in e.get("select", [])]
+    lakes = pd.concat(parts).drop_duplicates("waterbody_id").reset_index(drop=True)
+    first, last = e["years"]
+    return e, lakes, range(first, last + 1), e.get("months", list(range(1, 13))), Rules(**e.get("rules", {}))
+
+
+def estimate(lakes, years, months, rules, seconds=0.55, megabytes=0.35, threads=24):
+    """Upper bound: every month inspects all its candidates. `seconds` and `megabytes` per image read were measured in the pilot."""
+    n = len(lakes) * len(years) * len(months)
+    reads = n * (rules.candidates + 2 * rules.looks)
+    return dict(lakes=len(lakes), lake_months=n, searches=len(lakes) * (len(years) + 1), image_reads=reads,
+                download_gb=round(reads * megabytes / 1024, 1), hours=round(reads * seconds / threads / 3600, 2), cache_mb=round(n * 1.2 / 1024, 1))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("experiment", help="a .toml file, see experiments/pilot/pilot.toml")
+    p.add_argument("--sensor", default="sentinel-2", choices=list(SENSORS))
+    p.add_argument("--years", help="only these, e.g. 2022-2025")
+    p.add_argument("--threads", type=int, default=24)
+    p.add_argument("--estimate", action="store_true")
+    a = p.parse_args()
+    e, lakes, years, months, rules = load(a.experiment)
+    if a.years:
+        first, _, last = a.years.partition("-")
+        years = range(int(first), int(last or first) + 1)
+    print(json.dumps(estimate(lakes, years, months, rules, threads=a.threads)))
+    if not a.estimate:
+        d = run(c.CACHE / "monthly" / e["name"], lakes, catalog.around(lakes), years, months, a.sensor, rules, a.threads)
+        out = Path(a.experiment).parent / "results"
+        for kind in ("parquet", "csv"):
+            obs.write(d, out / f"observations-{a.sensor}.{kind}")
+        print(d.quality_status.value_counts().to_string())

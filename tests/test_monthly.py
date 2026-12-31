@@ -23,7 +23,8 @@ RULES = o.Rules()
 
 class Fake:
     """Images described by one word each: what the lake looked like that day."""
-    name, method, collection, pixel = "sentinel-2", "test-1", "none", 20
+    name, method, cells, collection, pixel = "sentinel-2", "test-1", "sentinel-2", "none", 20
+    ties = (WATER,)
     days, reads, broken = [], [], set()
 
     @classmethod
@@ -105,15 +106,67 @@ def test_one_look_is_marked_and_the_spread_is_kept(lake):
     assert r["open_water_area_ha"] == 100 and r["smallest_look_ha"] == pytest.approx(80, abs=1) and r["largest_look_ha"] == 100
 
 
+class FakeHalf(Fake):
+    method = cells = "test-5"
+    ties = sensors.METHODS[5]["sentinel-2"].ties
+
+
+def test_method_5_counts_a_pixel_seen_wet_once_and_dry_once_as_half(lake):
+    items = lambda *s: pd.DataFrame([dict(zip(("date", "tile", "cloud", "zenith", "state", "geometry"), day(f"2020-07-0{i + 1}", k, cloud=i)), id=str(i), look=str(i)) for i, k in enumerate(s)])
+    area = lambda sensor, *s: o.observe_month(lake, OUTLINE, items(*s), sensor, RULES)["open_water_area_ha"]
+    assert area(Fake, "water", "low") == 100 and area(FakeHalf, "water", "low") == pytest.approx(90, abs=.5)
+    for same in (("water",), ("low",), ("water", "water"), ("low", "low"), ("water", "low", "water"), ("low", "low", "water"), ("dry", "dry")):
+        assert area(Fake, *same) == area(FakeHalf, *same)  # nothing undecided: both methods agree
+
+
+def test_the_majority_rule_on_random_looks():
+    rng = np.random.default_rng(5)
+    for n in (1, 2, 3, 4):
+        stack = rng.choice([UNKNOWN, BRIGHT, DRY, WATER], (n, 60, 60), p=[.15, .05, .4, .4])
+        clear, wet = np.isin(stack, (DRY, WATER)).sum(axis=0), (stack == WATER).sum(axis=0)
+        high, low = o.majority(stack)[0], o.majority(stack, DRY)[0]
+        assert ((high == WATER) == ((clear > 0) & (wet / np.maximum(clear, 1) >= .5))).all()   # method 4, as published
+        assert ((low == WATER) == ((clear > 0) & (wet / np.maximum(clear, 1) > .5))).all()
+        assert ((high == UNKNOWN) == (clear == 0)).all() and ((low == UNKNOWN) == (clear == 0)).all()
+
+
+def test_two_whole_looks_never_give_more_than_the_larger_one(lake):
+    """The fault of method 4: two different mistakes added up."""
+    a, b = (np.where(lake.core, WATER, DRY).astype("uint8") for _ in "ab")
+    cols = np.flatnonzero(lake.core.any(axis=0))
+    a[:, cols[:8]], b[:, cols[-8:]] = DRY, DRY
+    size = lambda *ties: np.mean([o.lake_water(o.majority([a, b], t)[0], lake.zone, lake.core) for t in ties], axis=0).sum()
+    larger = max(o.lake_water(k, lake.zone, lake.core).sum() for k in (a, b))
+    assert size(*Fake.ties) > larger >= size(*FakeHalf.ties)
+
+
+def test_two_methods_share_a_folder_without_touching_each_other(lake, tmp_path, monkeypatch):
+    monkeypatch.setitem(o.METHODS[5], "sentinel-2", FakeHalf)
+    Fake.days = [day("2020-07-01", "water"), day("2020-07-02", "low")]
+    four = go(tmp_path, [2020])
+    five = go(tmp_path, [2020], method=5)
+    assert four.open_water_area_ha[0] == 100 and five.open_water_area_ha[0] < 95 and set(five.method_version) == {"test-5"}
+    n = len(Fake.reads)
+    pd.testing.assert_frame_equal(four, go(tmp_path, [2020]))
+    assert len(Fake.reads) == n  # the first method's months are still there
+
+
+def test_method_4_is_still_the_one_used_unless_asked():
+    assert o.CURRENT == 4 and {s.method for s in sensors.SENSORS.values()} == {"s2-month-4", "landsat-month-4"}
+    for name, new in sensors.METHODS[5].items():
+        old = sensors.SENSORS[name]
+        assert new.method != old.method and new.cells != old.cells and issubclass(new, old) and new.labels is old.labels and new.veil is old.veil
+
+
 def test_two_tiles_make_one_look(lake):
     Fake.days = [day("2020-07-01", "left", "A"), day("2020-07-01", "right", "B")]
     r = o.observe_month(lake, OUTLINE, Fake.search(None, "2020-07-01", "2020-07-31", 100), Fake, RULES)
     assert r["open_water_area_ha"] == 100 and r["median_clear_looks"] == 1 and len(r["scene_ids"]) == 2
 
 
-def go(folder, years, today="2021-06-01", rules=RULES):
+def go(folder, years, today="2021-06-01", rules=RULES, **kw):
     L = gpd.GeoDataFrame(dict(waterbody_id=["hydrolakes:1"], hylak_id=[1]), geometry=[OUTLINE], crs=4326)
-    return o.run(folder, L, L, years, [7], rules=rules, threads=2, today=date.fromisoformat(today), say=lambda s: None)
+    return o.run(folder, L, L, years, [7], rules=rules, threads=2, today=date.fromisoformat(today), say=lambda s: None, **kw)
 
 
 def test_a_second_run_reads_nothing_and_new_years_are_added(lake, tmp_path):

@@ -7,7 +7,7 @@ How a month is measured: the images are taken in order of cloud over the scene, 
 itself, until three clear ones are found. The water index can take a full lake for dry ground when the water mirrors the sun or is
 nearly black. So a look is not used when more than a tenth of the lake is "dry" to the index but darker than dry ground ever is, or
 water to the provider's own classification with the flat spectrum of a mirror. Then the yearly method's rule applies: water is what was water in at least half of the
-clear looks, connected to the known lake. A month is left empty when more than 5% of the lake was never seen, when it was white
+clear looks, connected to the known lake. (Method 5, `method = 5` in the experiment file, counts exactly half as half.) A month is left empty when more than 5% of the lake was never seen, when it was white
 with snow, ice or salt, or when its clear looks contradict each other over more than a quarter of the lake."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -28,7 +28,7 @@ from . import catalog, config as c
 from . import observations as obs
 from .lakes import HYDROLAKES
 from .measure import Lake, assign_tiles, pixel_for, tile_grids
-from .sensors import BRIGHT, MAX_ZENITH, SENSORS, Damaged
+from .sensors import BRIGHT, CURRENT, MAX_ZENITH, METHODS, SENSORS, Damaged
 from .store import Job, brief, fingerprint, now, outlines_digest, write_json
 from .water import DRY, UNKNOWN, WATER, lake_water
 
@@ -52,12 +52,12 @@ class Rules:
 
 # ---------- one month ----------
 
-def majority(stack):
-    """(water map, clear looks per pixel, white pixels) from labels of several looks."""
+def majority(stack, tie=WATER):
+    """(water map, clear looks per pixel, white pixels) from labels of several looks. `tie`: what a pixel is that was water in exactly half."""
     stack = np.asarray(stack)
     clear = ((stack != UNKNOWN) & (stack != BRIGHT)).sum(axis=0)
     wet, white = (stack == WATER).sum(axis=0), (stack == BRIGHT).sum(axis=0)
-    out = np.where(2 * wet >= np.maximum(clear, 1), WATER, 0).astype("uint8")
+    out = np.where(2 * wet > clear, WATER, np.where(2 * wet == clear, tie, DRY)).astype("uint8")
     out[clear == 0] = UNKNOWN
     return out, clear, white > clear
 
@@ -122,7 +122,7 @@ def observe_month(lake, outline, items, sensor, rules):
             continue
     if not best:
         return dict(base, quality_status=obs.CONFLICT if base["doubtful_looks"] else obs.HIDDEN)
-    water, clear, white = majority(stack)
+    _, clear, white = majority(stack)
     areas = [lake_water(k, lake.zone, lake.core).sum() * lake.pixel_ha for k in stack
              if np.isin(k[lake.zone], (UNKNOWN, BRIGHT)).mean() <= rules.max_unknown]
     unknown, bright = float((clear[lake.zone] == 0).mean()), float(white[lake.core].mean()) if lake.core.any() else 0.0
@@ -138,7 +138,7 @@ def observe_month(lake, outline, items, sensor, rules):
         return dict(out, quality_status=obs.HIDDEN)
     if torn > rules.max_disagreement:
         return dict(out, quality_status=obs.CONFLICT)
-    counted = lake_water(water, lake.zone, lake.core)
+    counted = np.mean([lake_water(majority(stack, t)[0], lake.zone, lake.core) for t in sensor.ties], axis=0)
     return dict(out, open_water_area_ha=round(float(counted.sum() * lake.pixel_ha), 4),
                 rim_water_fraction=round(float(counted[lake.rim].mean()), 4) if lake.rim.any() else np.nan,
                 smallest_look_ha=min(areas, default=np.nan), largest_look_ha=max(areas, default=np.nan),
@@ -193,7 +193,7 @@ def bbox(outline):
 
 
 def cell_path(folder, sensor, body, year):
-    return folder / "cells" / sensor.name / f"{body.replace(':', '-')}_{year}.json"
+    return folder / "cells" / sensor.cells / f"{body.replace(':', '-')}_{year}.json"
 
 
 def measure_year(folder, row, ready, sensor, rules, year, months, mark, today):
@@ -235,9 +235,9 @@ def mark_of(row, near, sensor, rules):
                             body=row.waterbody_id, source=row.outline_source))
 
 
-def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", rules=Rules(), threads=24, today=None, say=print):
+def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", rules=Rules(), threads=24, today=None, say=print, method=CURRENT):
     """lakes, near: from catalog.select and catalog.around. Returns the observation table of everything asked for."""
-    t0, sensor, today = time.time(), SENSORS[sensor], today or date.today()
+    t0, sensor, today = time.time(), METHODS[method][sensor], today or date.today()
     years, months, folder = list(years), sorted(months), Path(folder)
     near = near if "waterbody_id" in near else near.assign(waterbody_id=near.index.astype(str))
     lakes = lakes if "outline_source" in lakes else lakes.assign(outline_source=HYDROLAKES)
@@ -269,15 +269,15 @@ def run(folder, lakes, near, years, months=range(1, 13), sensor="sentinel-2", ru
     bad = job.finish()
     if bad:
         say(f"incomplete: {len(bad)} lake-years need another run ({', '.join(bad[:5])}{'...' if len(bad) > 5 else ''})")
-    return collect(folder, lakes.waterbody_id, years, months, sensor.name, marks)
+    return collect(folder, lakes.waterbody_id, years, months, sensor.name, marks, method)
 
 
-def collect(folder, bodies, years, months, sensor="sentinel-2", marks=None):
+def collect(folder, bodies, years, months, sensor="sentinel-2", marks=None, method=CURRENT):
     """The table of what is measured so far. Cells made with other settings are left out, never mixed in."""
     rows = []
     for b in bodies:
         for y in years:
-            path = cell_path(Path(folder), SENSORS[sensor], b, y)
+            path = cell_path(Path(folder), METHODS[method][sensor], b, y)
             if path.exists():
                 cell = json.loads(path.read_text("utf-8"))
                 if marks is None or cell["settings"] == marks[b]:
@@ -326,7 +326,7 @@ if __name__ == "__main__":
         years = range(int(first), int(last or first) + 1)
     print(json.dumps(estimate(lakes, years, months, rules, a.sensor, a.threads)))
     if not a.estimate:
-        d = run(c.CACHE / "monthly" / e["name"], lakes, catalog.around(lakes, 4 * max(rules.buffer_m, np.nanmax([*lakes.buffer_m, 0]))), years, months, a.sensor, rules, a.threads)
+        d = run(c.CACHE / "monthly" / e["name"], lakes, catalog.around(lakes, 4 * max(rules.buffer_m, np.nanmax([*lakes.buffer_m, 0]))), years, months, a.sensor, rules, a.threads, method=e.get("method", CURRENT))
         out = Path(a.experiment).parent / "results"
         for kind in ("parquet", "csv"):
             obs.write(d, out / f"observations-{a.sensor}.{kind}")

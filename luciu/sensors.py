@@ -54,7 +54,8 @@ def read_band(href, lake, nearest_fit=True):
 
 class Sentinel2:
     name, collection, pixel = "sentinel-2", "sentinel-2-l2a", 20
-    method = "s2-month-4"
+    method, cells = "s2-month-4", "sentinel-2"
+    ties = (WATER,)
 
     @staticmethod
     def search(box, start, end, max_cloud):
@@ -96,7 +97,8 @@ class Sentinel2:
 class Landsat:
     """Landsat 8 and 9. Same index as above, but another satellite, another atmospheric correction and another cloud mask."""
     name, collection, pixel = "landsat-8-9", "landsat-c2-l2", 30
-    method = "landsat-month-4"
+    method, cells = "landsat-month-4", "landsat-8-9"
+    ties = (WATER,)
 
     @staticmethod
     def search(box, start, end, max_cloud):
@@ -136,3 +138,19 @@ class Landsat:
 
 
 SENSORS = {s.name: s for s in (Sentinel2, Landsat)}
+
+
+class Sentinel2Half(Sentinel2):
+    """Method 5 reads the same images in the same way. Only a pixel that is water in exactly half of its clear looks is treated differently:
+    `ties` says how such pixels are read, and the area is the mean of the readings. Method 4 has one reading, all water; here they count half."""
+    method = cells = "s2-month-5"
+    ties = (WATER, DRY)
+
+
+class LandsatHalf(Landsat):
+    method = cells = "landsat-month-5"
+    ties = (WATER, DRY)
+
+
+METHODS = {4: SENSORS, 5: {s.name: s for s in (Sentinel2Half, LandsatHalf)}}
+CURRENT = 4  # 5 is written and tested, but not yet checked on lakes nobody has looked at

@@ -1,6 +1,8 @@
 # Changelog
 
-## Not released yet
+## 0.2.1 (2026-12-31)
+The method and the package's code are unchanged; the accuracy figures are new.
+
 - **Blind check on 100 new lakes**, drawn and published before measuring. Median monthly difference from Landsat 1.7%; one of the expectations failed ([results](experiments/blind/RESULTS.md)). These figures replace those of the pilot.
 - The comparison with Landsat works for any experiment, prints names on every Windows setup, and takes seconds instead of minutes.
 

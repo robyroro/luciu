@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/robyroro/luciu"
 url: "https://robyroro.github.io/luciu/"
 license: MIT
-version: 0.2.0
+version: 0.2.1
 date-released: 2026-12-31
 keywords: [lakes, surface water, remote sensing, Sentinel-2, Landsat, reproducible research]
 references:

@@ -1,0 +1,7 @@
+{
+ "source": "JRC Global Surface Water 1984-2020 (v1.3), seasonality 2020, doi:10.1038/nature20584",
+ "lakes": 17,
+ "compared": 17,
+ "median_between_permanent_and_largest": 17,
+ "slack_pct": 5
+}

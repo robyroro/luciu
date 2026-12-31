@@ -1,0 +1,416 @@
+waterbody_id,label,observation_period,s2,landsat,usual,pct,days_apart
+hydrolakes:184266,"South Australia, desert lake",2024-08,16.08,78.93,20.76,-302.746,0.333
+hydrolakes:184266,"South Australia, desert lake",2025-04,13.68,57.51,20.76,-211.127,1.0
+hydrolakes:184266,"South Australia, desert lake",2023-01,29.72,51.03,20.76,-102.649,5.333
+hydrolakes:184266,"South Australia, desert lake",2021-02,6.6,27.63,20.76,-101.301,3.0
+hydrolakes:180062,"South Sudan, wetland lake",2023-05,284.32,812.07,803.168,-65.709,5.5
+hydrolakes:162835,"Russia, West Siberian lake",2024-06,47.88,17.82,49.312,60.959,8.333
+hydrolakes:184266,"South Australia, desert lake",2025-06,10.72,21.15,20.76,-50.241,3.667
+hydrolakes:162835,"Russia, West Siberian lake",2021-07,24.8,0.18,49.312,49.927,2.167
+hydrolakes:162835,"Russia, West Siberian lake",2024-07,31.56,10.53,49.312,42.647,3.333
+hydrolakes:184266,"South Australia, desert lake",2023-05,30.76,21.96,20.76,42.389,8.0
+hydrolakes:162835,"Russia, West Siberian lake",2022-08,5.92,23.94,49.312,-36.543,10.333
+hydrolakes:162835,"Russia, West Siberian lake",2023-09,30.0,14.13,49.312,32.183,11.0
+hydrolakes:184266,"South Australia, desert lake",2021-03,9.2,2.61,20.76,31.744,1.0
+hydrolakes:184266,"South Australia, desert lake",2023-08,7.52,1.35,20.76,29.721,1.333
+hydrolakes:162835,"Russia, West Siberian lake",2023-06,16.88,2.43,49.312,29.303,0.333
+hydrolakes:162835,"Russia, West Siberian lake",2023-05,49.36,36.99,49.312,25.085,7.0
+hydrolakes:184266,"South Australia, desert lake",2023-10,5.16,0.36,20.76,23.121,5.0
+hydrolakes:162835,"Russia, West Siberian lake",2023-08,20.92,9.72,49.312,22.713,2.0
+hydrolakes:162835,"Russia, West Siberian lake",2021-05,53.36,42.66,49.312,21.699,3.0
+hydrolakes:184266,"South Australia, desert lake",2025-03,18.28,22.32,20.76,-19.461,1.0
+hydrolakes:184266,"South Australia, desert lake",2021-12,21.36,25.38,20.76,-19.364,4.0
+hydrolakes:162835,"Russia, West Siberian lake",2023-07,16.72,7.2,49.312,19.306,6.0
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2024-08,100.92,121.14,105.328,-19.197,0.333
+hydrolakes:172926,"Spain, reservoir",2024-12,393.56,495.63,546.208,-18.687,0.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-06,1.4,69.48,402.416,-16.918,3.333
+hydrolakes:184266,"South Australia, desert lake",2024-09,16.56,20.07,20.76,-16.908,14.0
+hydrolakes:162835,"Russia, West Siberian lake",2025-08,46.6,38.61,49.312,16.203,8.5
+hydrolakes:172926,"Spain, reservoir",2024-11,369.2,455.85,546.208,-15.864,4.667
+hydrolakes:172926,"Spain, reservoir",2025-12,396.88,481.14,546.208,-15.426,8.0
+hydrolakes:172926,"Spain, reservoir",2024-01,450.96,529.92,546.208,-14.456,10.333
+hydrolakes:172926,"Spain, reservoir",2025-02,406.72,485.19,546.208,-14.366,0.667
+hydrolakes:180062,"South Sudan, wetland lake",2022-03,800.8,691.74,803.168,13.579,11.5
+hydrolakes:162835,"Russia, West Siberian lake",2023-10,43.36,36.72,49.312,13.465,5.0
+hydrolakes:172926,"Spain, reservoir",2021-01,533.08,605.52,546.208,-13.262,5.333
+hydrolakes:162835,"Russia, West Siberian lake",2022-04,47.88,41.58,49.312,12.776,0.5
+hydrolakes:172926,"Spain, reservoir",2023-12,452.2,521.01,546.208,-12.598,1.0
+hydrolakes:184266,"South Australia, desert lake",2024-10,15.0,17.55,20.76,-12.283,3.667
+hydrolakes:162835,"Russia, West Siberian lake",2025-09,49.12,43.11,49.312,12.188,6.333
+hydrolakes:172926,"Spain, reservoir",2023-01,522.0,586.89,546.208,-11.88,5.0
+hydrolakes:184266,"South Australia, desert lake",2025-02,22.44,20.07,20.76,11.416,3.667
+hydrolakes:162835,"Russia, West Siberian lake",2024-10,48.0,42.39,49.312,11.377,4.167
+hydrolakes:172926,"Spain, reservoir",2022-01,533.16,592.11,546.208,-10.793,12.667
+hydrolakes:172926,"Spain, reservoir",2022-12,529.28,587.79,546.208,-10.712,7.0
+hydrolakes:184266,"South Australia, desert lake",2025-01,26.28,24.3,20.76,9.538,5.667
+hydrolakes:117244,"Brazil, Amazon floodplain lake",2024-11,25.48,0.0,269.896,9.441,1.0
+hydrolakes:185007,"New Zealand, reservoir",2024-09,743.0,676.08,714.672,9.364,8.333
+hydrolakes:172926,"Spain, reservoir",2025-11,407.24,457.29,546.208,-9.163,7.333
+hydrolakes:117244,"Brazil, Amazon floodplain lake",2023-06,133.24,109.53,269.896,8.785,15.0
+hydrolakes:184266,"South Australia, desert lake",2024-01,67.16,65.34,20.76,8.767,3.5
+hydrolakes:172926,"Spain, reservoir",2021-12,542.16,589.77,546.208,-8.716,4.0
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2023-06,117.28,108.45,105.328,8.383,13.333
+hydrolakes:172926,"Spain, reservoir",2021-11,539.92,583.29,546.208,-7.94,1.5
+hydrolakes:184266,"South Australia, desert lake",2024-12,33.92,35.55,20.76,-7.852,5.0
+hydrolakes:162835,"Russia, West Siberian lake",2025-04,50.64,54.45,49.312,-7.726,3.0
+hydrolakes:180062,"South Sudan, wetland lake",2023-09,777.72,716.4,803.168,7.635,1.5
+hydrolakes:184266,"South Australia, desert lake",2021-01,4.24,2.7,20.76,7.418,1.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-07,8.24,37.98,402.416,-7.39,7.0
+hydrolakes:99595,"Canada, Ontario lake",2021-10,125.76,117.0,119.168,7.351,13.5
+hydrolakes:180062,"South Sudan, wetland lake",2025-02,862.4,803.52,803.168,7.331,1.0
+hydrolakes:162835,"Russia, West Siberian lake",2024-09,39.8,36.27,49.312,7.159,2.667
+hydrolakes:172926,"Spain, reservoir",2024-10,293.52,330.12,546.208,-6.701,6.667
+hydrolakes:162835,"Russia, West Siberian lake",2025-06,45.68,42.39,49.312,6.672,1.333
+hydrolakes:185007,"New Zealand, reservoir",2023-09,750.64,703.44,714.672,6.604,1.0
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2024-07,100.28,106.29,105.328,-5.706,4.667
+hydrolakes:184266,"South Australia, desert lake",2022-06,0.08,1.17,20.76,-5.25,1.667
+hydrolakes:99595,"Canada, Ontario lake",2025-07,119.0,125.19,119.168,-5.194,8.0
+hydrolakes:99595,"Canada, Ontario lake",2025-10,120.04,113.94,119.168,5.119,11.833
+hydrolakes:99595,"Canada, Ontario lake",2022-09,117.44,111.78,119.168,4.75,0.667
+hydrolakes:99595,"Canada, Ontario lake",2025-08,116.72,111.06,119.168,4.75,0.0
+hydrolakes:99595,"Canada, Ontario lake",2025-09,117.88,112.23,119.168,4.741,1.167
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-11,1274.52,1201.95,1537.016,4.721,2.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-10,525.24,506.97,402.416,4.54,4.333
+hydrolakes:99595,"Canada, Ontario lake",2024-09,117.08,111.69,119.168,4.523,1.0
+hydrolakes:9493,"Lake Blackshear, United States",2022-05,2704.24,2581.2,2782.264,4.422,2.333
+hydrolakes:172926,"Spain, reservoir",2025-04,463.56,487.35,546.208,-4.355,2.0
+hydrolakes:179735,"Nigeria, reservoir",2025-02,843.28,884.61,976.208,-4.234,4.667
+hydrolakes:99595,"Canada, Ontario lake",2023-05,119.28,114.3,119.168,4.179,7.0
+hydrolakes:172926,"Spain, reservoir",2024-09,307.16,329.04,546.208,-4.006,6.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2024-04,1608.48,1547.19,1537.016,3.988,0.667
+hydrolakes:179735,"Nigeria, reservoir",2025-12,867.0,905.76,976.208,-3.97,1.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-02,1226.08,1287.09,1537.016,-3.969,6.333
+hydrolakes:172926,"Spain, reservoir",2023-09,487.16,508.68,546.208,-3.94,1.667
+hydrolakes:162835,"Russia, West Siberian lake",2025-10,49.88,47.97,49.312,3.873,3.333
+hydrolakes:179735,"Nigeria, reservoir",2023-07,865.04,828.45,976.208,3.748,2.0
+hydrolakes:99595,"Canada, Ontario lake",2024-08,117.36,112.95,119.168,3.701,8.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-10,16083.76,15504.39,15787.6,3.67,4.667
+hydrolakes:172926,"Spain, reservoir",2022-10,529.92,549.9,546.208,-3.658,1.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2022-03,1609.24,1553.31,1537.016,3.639,6.0
+hydrolakes:172801,"Turkey, reservoir",2024-02,273.92,283.95,276.024,-3.634,13.5
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2025-09,101.24,105.03,105.328,-3.598,5.667
+hydrolakes:185007,"New Zealand, reservoir",2022-04,723.4,698.22,714.672,3.523,1.5
+hydrolakes:99595,"Canada, Ontario lake",2024-07,118.76,114.57,119.168,3.516,7.0
+hydrolakes:179735,"Nigeria, reservoir",2024-12,895.36,929.16,976.208,-3.462,8.667
+hydrolakes:172926,"Spain, reservoir",2022-02,558.44,577.35,546.208,-3.462,1.5
+hydrolakes:185007,"New Zealand, reservoir",2025-05,664.76,689.31,714.672,-3.435,1.667
+hydrolakes:99595,"Canada, Ontario lake",2021-08,116.68,112.59,119.168,3.432,9.0
+hydrolakes:9493,"Lake Blackshear, United States",2022-06,2587.68,2682.81,2782.264,-3.419,1.0
+hydrolakes:179735,"Nigeria, reservoir",2025-03,818.36,851.58,976.208,-3.403,4.667
+hydrolakes:185007,"New Zealand, reservoir",2023-08,678.8,703.08,714.672,-3.397,9.0
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2023-09,104.76,108.27,105.328,-3.332,3.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-12,1215.44,1164.87,1537.016,3.29,7.667
+hydrolakes:172801,"Turkey, reservoir",2025-12,277.04,286.11,276.024,-3.286,6.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-09,1262.76,1213.74,1537.016,3.189,9.0
+hydrolakes:172926,"Spain, reservoir",2025-09,418.8,436.14,546.208,-3.175,4.667
+hydrolakes:172926,"Spain, reservoir",2024-08,341.36,358.65,546.208,-3.165,3.0
+hydrolakes:185007,"New Zealand, reservoir",2025-11,692.44,669.87,714.672,3.158,2.5
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-08,147.68,135.18,402.416,3.106,4.667
+hydrolakes:185007,"New Zealand, reservoir",2021-12,732.96,711.45,714.672,3.01,0.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-11,15778.56,16252.47,15787.6,-3.002,5.0
+hydrolakes:172926,"Spain, reservoir",2024-04,465.48,449.19,546.208,2.982,3.667
+hydrolakes:185007,"New Zealand, reservoir",2023-11,718.0,697.14,714.672,2.919,0.5
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-06,397.68,386.19,402.416,2.855,3.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-09,436.12,424.71,402.416,2.835,9.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-07,402.16,390.96,402.416,2.783,4.0
+hydrolakes:172926,"Spain, reservoir",2024-07,384.04,399.06,546.208,-2.75,6.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2024-10,1171.04,1212.84,1537.016,-2.72,6.667
+hydrolakes:179735,"Nigeria, reservoir",2024-01,890.52,916.83,976.208,-2.695,3.0
+hydrolakes:9493,"Lake Blackshear, United States",2024-07,2766.04,2692.17,2782.264,2.655,13.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-09,528.72,518.49,402.416,2.542,2.0
+hydrolakes:9493,"Lake Blackshear, United States",2024-11,2619.44,2689.92,2782.264,-2.533,2.667
+hydrolakes:179735,"Nigeria, reservoir",2023-12,930.8,906.21,976.208,2.519,4.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-10,15911.4,15514.47,15787.6,2.514,8.667
+hydrolakes:185007,"New Zealand, reservoir",2025-08,690.44,708.39,714.672,-2.512,3.0
+hydrolakes:172801,"Turkey, reservoir",2025-01,279.04,285.84,276.024,-2.464,13.0
+hydrolakes:180062,"South Sudan, wetland lake",2022-02,771.44,790.65,803.168,-2.392,5.667
+hydrolakes:180062,"South Sudan, wetland lake",2022-11,776.4,795.6,803.168,-2.391,1.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2022-06,4016.32,3916.53,4218.4,2.366,8.0
+hydrolakes:9493,"Lake Blackshear, United States",2025-02,2777.4,2842.29,2782.264,-2.332,9.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-01,110.24,100.89,402.416,2.323,10.333
+hydrolakes:9493,"Lake Blackshear, United States",2022-04,2804.2,2739.96,2782.264,2.309,3.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2021-05,4022.88,4118.58,4218.4,-2.269,0.667
+hydrolakes:179735,"Nigeria, reservoir",2025-06,702.48,724.59,976.208,-2.265,2.0
+hydrolakes:9493,"Lake Blackshear, United States",2023-08,2702.36,2639.97,2782.264,2.242,0.667
+hydrolakes:172926,"Spain, reservoir",2025-05,485.48,497.61,546.208,-2.221,2.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-11,486.0,477.18,402.416,2.192,2.333
+hydrolakes:184266,"South Australia, desert lake",2023-09,2.52,2.07,20.76,2.168,0.667
+hydrolakes:99595,"Canada, Ontario lake",2024-05,118.4,115.83,119.168,2.157,5.833
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-12,15742.28,16081.38,15787.6,-2.148,2.0
+hydrolakes:184266,"South Australia, desert lake",2023-07,0.8,0.36,20.76,2.119,0.667
+hydrolakes:185007,"New Zealand, reservoir",2025-12,720.72,705.78,714.672,2.09,0.5
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-03,59.48,51.12,402.416,2.077,2.333
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-12,15641.76,15320.7,15787.6,2.034,0.333
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2023-05,3552.76,3636.27,4218.4,-1.98,4.0
+hydrolakes:179735,"Nigeria, reservoir",2022-02,944.28,963.27,976.208,-1.945,3.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-07,395.12,387.45,402.416,1.906,2.667
+hydrolakes:172801,"Turkey, reservoir",2025-02,283.88,278.64,276.024,1.898,1.833
+hydrolakes:185007,"New Zealand, reservoir",2023-03,698.68,685.26,714.672,1.878,4.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-04,387.2,379.8,402.416,1.839,0.0
+hydrolakes:172926,"Spain, reservoir",2025-06,477.04,487.08,546.208,-1.838,2.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2024-05,3608.24,3685.59,4218.4,-1.834,7.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-05,1309.32,1337.49,1537.016,-1.833,2.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-08,436.36,429.03,402.416,1.821,0.0
+hydrolakes:180062,"South Sudan, wetland lake",2025-12,789.32,803.79,803.168,-1.802,1.333
+hydrolakes:99595,"Canada, Ontario lake",2023-07,113.2,111.06,119.168,1.796,0.833
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-10,143.68,136.53,402.416,1.777,1.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2022-06,1559.84,1586.52,1537.016,-1.736,5.0
+hydrolakes:179735,"Nigeria, reservoir",2025-10,974.6,957.78,976.208,1.723,12.333
+hydrolakes:185007,"New Zealand, reservoir",2022-10,683.28,695.52,714.672,-1.713,1.333
+hydrolakes:9493,"Lake Blackshear, United States",2024-12,2591.88,2639.43,2782.264,-1.709,2.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-12,464.56,457.92,402.416,1.65,2.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2022-08,1508.24,1533.6,1537.016,-1.65,5.0
+hydrolakes:180062,"South Sudan, wetland lake",2023-12,781.4,794.52,803.168,-1.634,6.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-04,3683.64,3749.94,4218.4,-1.572,4.0
+hydrolakes:117244,"Brazil, Amazon floodplain lake",2022-09,234.0,229.77,269.896,1.567,4.0
+hydrolakes:117244,"Brazil, Amazon floodplain lake",2024-10,4.52,0.36,269.896,1.541,6.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-09,81.96,75.78,402.416,1.536,8.833
+hydrolakes:9493,"Lake Blackshear, United States",2022-02,2786.32,2828.88,2782.264,-1.53,6.333
+hydrolakes:9493,"Lake Blackshear, United States",2024-04,2765.68,2723.49,2782.264,1.516,1.0
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2022-07,1541.56,1564.74,1537.016,-1.508,13.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2022-09,1464.0,1440.9,1537.016,1.503,3.0
+hydrolakes:180062,"South Sudan, wetland lake",2023-01,791.76,803.79,803.168,-1.498,4.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-01,434.96,428.94,402.416,1.496,7.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-02,1470.2,1447.38,1537.016,1.485,3.333
+hydrolakes:180062,"South Sudan, wetland lake",2022-12,782.36,794.25,803.168,-1.48,1.0
+hydrolakes:180062,"South Sudan, wetland lake",2021-01,794.92,806.67,803.168,-1.463,11.333
+hydrolakes:9493,"Lake Blackshear, United States",2022-10,2722.64,2682.27,2782.264,1.451,0.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-06,1489.8,1467.72,1537.016,1.437,5.667
+hydrolakes:185007,"New Zealand, reservoir",2022-02,695.52,685.35,714.672,1.423,1.0
+hydrolakes:172926,"Spain, reservoir",2025-08,457.52,449.82,546.208,1.41,12.333
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-12,3913.52,3972.87,4218.4,-1.407,10.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-07,1450.0,1471.59,1537.016,-1.405,5.667
+hydrolakes:172926,"Spain, reservoir",2023-04,561.84,569.43,546.208,-1.39,0.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-05,15837.72,15618.51,15787.6,1.388,8.667
+hydrolakes:184266,"South Australia, desert lake",2025-08,0.08,0.36,20.76,-1.349,9.333
+hydrolakes:99595,"Canada, Ontario lake",2023-09,113.36,111.78,119.168,1.326,4.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-05,73.16,67.86,402.416,1.317,3.167
+hydrolakes:179735,"Nigeria, reservoir",2022-12,961.48,974.25,976.208,-1.308,1.333
+hydrolakes:172801,"Turkey, reservoir",2022-05,274.36,270.81,276.024,1.286,3.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-03,15513.84,15311.43,15787.6,1.282,13.0
+hydrolakes:99595,"Canada, Ontario lake",2023-06,113.72,112.23,119.168,1.25,4.333
+hydrolakes:9493,"Lake Blackshear, United States",2023-09,2704.44,2669.85,2782.264,1.243,8.0
+hydrolakes:172801,"Turkey, reservoir",2025-07,269.8,266.4,276.024,1.232,5.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2022-11,15261.2,15453.27,15787.6,-1.217,9.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2022-05,3892.0,3942.99,4218.4,-1.209,1.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2024-07,1362.28,1380.69,1537.016,-1.198,2.0
+hydrolakes:180062,"South Sudan, wetland lake",2023-02,805.68,796.23,803.168,1.177,3.333
+hydrolakes:9493,"Lake Blackshear, United States",2025-12,2740.8,2772.99,2782.264,-1.157,0.333
+hydrolakes:184266,"South Australia, desert lake",2021-08,0.24,0.0,20.76,1.156,3.667
+hydrolakes:171404,"Lake Nuntași, Romania",2025-02,961.96,950.76,975.808,1.148,10.5
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-04,15413.68,15233.31,15787.6,1.142,4.667
+hydrolakes:179735,"Nigeria, reservoir",2025-01,895.68,906.75,976.208,-1.134,5.0
+hydrolakes:185007,"New Zealand, reservoir",2025-03,679.04,670.95,714.672,1.132,9.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-12,122.84,118.35,402.416,1.116,1.0
+hydrolakes:172801,"Turkey, reservoir",2025-06,270.04,267.03,276.024,1.09,6.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-12,39.96,44.28,402.416,-1.074,4.333
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-07,16096.56,15927.21,15787.6,1.073,8.0
+hydrolakes:9493,"Lake Blackshear, United States",2023-10,2727.84,2698.11,2782.264,1.069,8.0
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2025-06,106.16,107.28,105.328,-1.063,0.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-10,416.88,412.65,402.416,1.051,1.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-05,3628.76,3672.81,4218.4,-1.044,3.0
+hydrolakes:171404,"Lake Nuntași, Romania",2025-07,892.52,902.7,975.808,-1.043,1.667
+hydrolakes:9493,"Lake Blackshear, United States",2022-11,2648.8,2619.9,2782.264,1.039,9.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2024-06,3773.84,3817.26,4218.4,-1.029,2.333
+hydrolakes:172926,"Spain, reservoir",2022-06,556.8,562.41,546.208,-1.027,11.333
+hydrolakes:171404,"Lake Nuntași, Romania",2025-06,930.32,940.32,975.808,-1.025,2.667
+hydrolakes:172801,"Turkey, reservoir",2021-09,274.52,277.29,276.024,-1.004,10.5
+hydrolakes:9493,"Lake Blackshear, United States",2022-03,2760.32,2787.75,2782.264,-0.986,1.333
+hydrolakes:171404,"Lake Nuntași, Romania",2025-08,854.0,844.38,975.808,0.986,2.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2024-09,1220.88,1206.0,1537.016,0.968,4.0
+hydrolakes:172801,"Turkey, reservoir",2025-11,275.16,277.83,276.024,-0.967,6.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2024-06,1443.96,1458.72,1537.016,-0.96,2.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-09,33.6,37.44,402.416,-0.954,9.167
+hydrolakes:179735,"Nigeria, reservoir",2021-02,956.36,947.16,976.208,0.942,6.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-07,26.92,23.22,402.416,0.919,4.833
+hydrolakes:9493,"Lake Blackshear, United States",2023-11,2716.0,2741.22,2782.264,-0.906,4.0
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-05,1505.92,1519.83,1537.016,-0.905,3.0
+hydrolakes:172801,"Turkey, reservoir",2024-10,270.76,273.24,276.024,-0.898,0.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-03,1423.36,1437.12,1537.016,-0.895,9.0
+hydrolakes:180062,"South Sudan, wetland lake",2024-11,788.68,795.87,803.168,-0.895,6.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-11,15650.44,15791.76,15787.6,-0.895,7.0
+hydrolakes:172801,"Turkey, reservoir",2022-06,274.16,271.71,276.024,0.888,4.0
+hydrolakes:117244,"Brazil, Amazon floodplain lake",2023-10,3.92,1.53,269.896,0.886,6.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-02,15197.72,15336.27,15787.6,-0.878,3.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-02,413.56,410.04,402.416,0.875,0.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-02,91.44,94.95,402.416,-0.872,8.0
+hydrolakes:162835,"Russia, West Siberian lake",2021-08,15.32,15.75,49.312,-0.872,7.833
+hydrolakes:172926,"Spain, reservoir",2025-03,481.52,486.27,546.208,-0.87,2.5
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-08,1224.44,1237.68,1537.016,-0.861,1.667
+hydrolakes:172801,"Turkey, reservoir",2021-07,267.64,270.0,276.024,-0.855,1.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-10,4117.56,4153.32,4218.4,-0.848,12.5
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-11,15398.72,15265.53,15787.6,0.844,3.0
+hydrolakes:9493,"Lake Blackshear, United States",2021-11,2743.16,2719.89,2782.264,0.836,5.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-07,1285.16,1297.89,1537.016,-0.828,0.333
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2023-04,3555.12,3589.65,4218.4,-0.819,2.0
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-09,1410.16,1397.79,1537.016,0.805,0.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-01,77.32,74.16,402.416,0.785,0.333
+hydrolakes:180062,"South Sudan, wetland lake",2024-01,809.8,803.52,803.168,0.782,2.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-03,10.52,7.38,402.416,0.78,2.667
+hydrolakes:172801,"Turkey, reservoir",2024-09,269.16,267.03,276.024,0.772,0.333
+hydrolakes:180062,"South Sudan, wetland lake",2021-11,789.12,795.24,803.168,-0.762,4.0
+hydrolakes:172801,"Turkey, reservoir",2022-10,271.32,273.42,276.024,-0.761,1.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2022-01,4179.48,4208.58,4218.4,-0.69,8.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-09,4139.68,4168.62,4218.4,-0.686,3.333
+hydrolakes:184266,"South Australia, desert lake",2025-05,9.76,9.9,20.76,-0.674,4.333
+hydrolakes:9493,"Lake Blackshear, United States",2025-09,2712.76,2694.06,2782.264,0.672,7.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-08,28.8,26.1,402.416,0.671,1.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2024-07,4308.12,4280.04,4218.4,0.666,1.833
+hydrolakes:172801,"Turkey, reservoir",2022-07,272.88,271.08,276.024,0.652,3.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-05,22.96,25.56,402.416,-0.646,4.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-11,4036.36,4063.41,4218.4,-0.641,3.667
+hydrolakes:172926,"Spain, reservoir",2022-05,557.4,560.88,546.208,-0.637,8.667
+hydrolakes:172801,"Turkey, reservoir",2023-10,273.28,271.53,276.024,0.634,0.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-02,19.64,17.1,402.416,0.631,8.333
+hydrolakes:172926,"Spain, reservoir",2025-07,471.08,474.48,546.208,-0.622,3.0
+hydrolakes:9493,"Lake Blackshear, United States",2025-06,2711.32,2694.15,2782.264,0.617,2.0
+hydrolakes:179735,"Nigeria, reservoir",2024-10,961.28,955.26,976.208,0.617,5.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-04,1558.4,1548.99,1537.016,0.612,7.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2021-06,4097.76,4123.26,4218.4,-0.604,0.833
+hydrolakes:172801,"Turkey, reservoir",2021-06,268.44,270.09,276.024,-0.598,3.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2021-01,4158.68,4183.74,4218.4,-0.594,13.5
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-08,544.96,542.61,402.416,0.584,6.333
+hydrolakes:172926,"Spain, reservoir",2023-07,534.6,531.45,546.208,0.577,5.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-01,31.0,28.71,402.416,0.569,3.0
+hydrolakes:179735,"Nigeria, reservoir",2022-10,1000.84,995.31,976.208,0.566,8.0
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2024-05,1508.44,1499.76,1537.016,0.565,0.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-03,3949.32,3973.14,4218.4,-0.565,4.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-04,40.6,38.34,402.416,0.562,4.0
+hydrolakes:9493,"Lake Blackshear, United States",2025-11,2736.8,2721.42,2782.264,0.553,5.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2024-08,1241.88,1250.37,1537.016,-0.552,0.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-07,4075.2,4098.42,4218.4,-0.55,3.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2023-12,4192.56,4215.6,4218.4,-0.546,2.0
+hydrolakes:171404,"Lake Nuntași, Romania",2024-11,937.48,942.75,975.808,-0.54,7.333
+hydrolakes:171404,"Lake Nuntași, Romania",2021-08,952.76,957.96,975.808,-0.533,10.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-02,4069.04,4046.58,4218.4,0.532,8.333
+hydrolakes:185007,"New Zealand, reservoir",2021-09,713.84,710.1,714.672,0.523,6.333
+hydrolakes:172801,"Turkey, reservoir",2024-05,269.64,268.2,276.024,0.522,4.0
+hydrolakes:172801,"Turkey, reservoir",2023-08,270.0,268.56,276.024,0.522,2.0
+hydrolakes:172801,"Turkey, reservoir",2022-04,275.4,273.96,276.024,0.522,7.5
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2022-02,4135.16,4156.74,4218.4,-0.512,5.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-05,16012.8,15932.34,15787.6,0.51,1.333
+hydrolakes:166678,"Kazakhstan, steppe lake",2024-04,688.96,692.46,693.472,-0.505,8.0
+hydrolakes:9493,"Lake Blackshear, United States",2022-08,2680.6,2666.79,2782.264,0.496,4.0
+hydrolakes:9493,"Lake Blackshear, United States",2024-10,2752.56,2738.88,2782.264,0.492,2.667
+hydrolakes:179735,"Nigeria, reservoir",2021-12,985.2,980.46,976.208,0.486,9.0
+hydrolakes:184266,"South Australia, desert lake",2025-09,0.08,0.18,20.76,-0.482,3.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2024-04,3749.52,3769.83,4218.4,-0.481,1.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-01,15439.2,15363.54,15787.6,0.479,1.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2024-01,4106.96,4127.04,4218.4,-0.476,1.0
+hydrolakes:171404,"Lake Nuntași, Romania",2022-06,958.64,963.27,975.808,-0.474,4.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-06,15903.6,15830.1,15787.6,0.466,4.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-10,73.56,71.73,402.416,0.455,7.667
+hydrolakes:171404,"Lake Nuntași, Romania",2024-09,936.28,940.68,975.808,-0.451,7.5
+hydrolakes:185007,"New Zealand, reservoir",2024-10,683.24,680.04,714.672,0.448,10.667
+hydrolakes:9493,"Lake Blackshear, United States",2025-05,2739.92,2752.2,2782.264,-0.441,10.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-03,402.8,401.04,402.416,0.437,3.333
+hydrolakes:179735,"Nigeria, reservoir",2023-10,958.52,954.27,976.208,0.435,3.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2022-09,4138.08,4156.2,4218.4,-0.43,1.333
+hydrolakes:179735,"Nigeria, reservoir",2023-11,940.36,944.46,976.208,-0.42,3.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-01,15497.4,15433.38,15787.6,0.406,11.667
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2022-07,103.2,102.78,105.328,0.399,2.333
+hydrolakes:9493,"Lake Blackshear, United States",2022-01,2783.08,2794.14,2782.264,-0.398,0.333
+hydrolakes:184266,"South Australia, desert lake",2021-09,0.08,0.0,20.76,0.385,3.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-11,56.6,58.14,402.416,-0.383,4.333
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-06,16114.96,16054.83,15787.6,0.381,5.0
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-11,1205.84,1211.58,1537.016,-0.373,3.0
+hydrolakes:172801,"Turkey, reservoir",2025-03,271.96,272.97,276.024,-0.366,1.0
+hydrolakes:171404,"Lake Nuntași, Romania",2024-08,938.0,941.49,975.808,-0.358,1.333
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-09,16056.64,16000.47,15787.6,0.356,7.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-08,1456.96,1462.41,1537.016,-0.355,0.333
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-12,15362.28,15306.75,15787.6,0.352,0.667
+hydrolakes:171404,"Lake Nuntași, Romania",2021-04,978.0,981.27,975.808,-0.335,3.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-09,15823.76,15876.27,15787.6,-0.333,3.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-10,15198.16,15250.59,15787.6,-0.332,6.667
+hydrolakes:171404,"Lake Nuntași, Romania",2023-05,989.6,986.4,975.808,0.328,3.667
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2025-07,102.48,102.15,105.328,0.313,18.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2021-11,4217.76,4204.71,4218.4,0.309,0.5
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2022-10,4099.04,4111.92,4218.4,-0.305,6.333
+hydrolakes:179735,"Nigeria, reservoir",2022-11,982.64,979.74,976.208,0.297,1.333
+hydrolakes:171404,"Lake Nuntași, Romania",2023-07,952.64,949.86,975.808,0.285,2.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-02,15565.68,15610.5,15787.6,-0.284,3.333
+hydrolakes:9493,"Lake Blackshear, United States",2023-06,2753.44,2745.63,2782.264,0.281,4.667
+hydrolakes:179735,"Nigeria, reservoir",2025-11,926.32,923.58,976.208,0.281,1.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2021-08,15510.64,15467.76,15787.6,0.272,5.0
+hydrolakes:171404,"Lake Nuntași, Romania",2023-06,961.6,958.95,975.808,0.272,8.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-05,15344.92,15302.34,15787.6,0.27,6.333
+hydrolakes:179735,"Nigeria, reservoir",2022-01,966.0,968.58,976.208,-0.264,0.333
+hydrolakes:117244,"Brazil, Amazon floodplain lake",2025-07,287.68,288.36,269.896,-0.252,4.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2022-12,15381.84,15342.84,15787.6,0.247,9.667
+hydrolakes:29534,"Canada, lake above the Arctic Circle",2023-08,100.0,100.26,105.328,-0.247,0.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2025-03,1511.08,1507.32,1537.016,0.245,5.667
+hydrolakes:172801,"Turkey, reservoir",2025-09,269.0,269.64,276.024,-0.232,4.667
+hydrolakes:172926,"Spain, reservoir",2023-03,557.36,556.11,546.208,0.229,0.0
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2021-06,1551.6,1548.09,1537.016,0.228,5.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2024-11,4229.12,4238.73,4218.4,-0.228,6.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2022-05,1599.8,1596.33,1537.016,0.226,13.333
+hydrolakes:171404,"Lake Nuntași, Romania",2023-10,942.2,940.05,975.808,0.22,2.667
+hydrolakes:172801,"Turkey, reservoir",2022-08,270.24,269.64,276.024,0.217,3.333
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-07,15329.24,15294.96,15787.6,0.217,0.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-05,5.44,6.3,402.416,-0.214,9.0
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2022-04,1616.16,1619.37,1537.016,-0.209,1.0
+hydrolakes:180062,"South Sudan, wetland lake",2025-03,815.36,813.69,803.168,0.208,9.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2024-10,4245.44,4253.94,4218.4,-0.201,5.333
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2022-07,4062.56,4070.97,4218.4,-0.199,0.667
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-10,1214.6,1217.52,1537.016,-0.19,5.333
+hydrolakes:180062,"South Sudan, wetland lake",2024-12,799.4,800.91,803.168,-0.188,10.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2021-11,15465.96,15495.57,15787.6,-0.188,0.667
+hydrolakes:171404,"Lake Nuntași, Romania",2024-07,944.4,942.57,975.808,0.188,0.667
+hydrolakes:172926,"Spain, reservoir",2024-05,442.92,443.88,546.208,-0.176,9.667
+hydrolakes:9493,"Lake Blackshear, United States",2022-07,2688.8,2684.07,2782.264,0.17,0.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-06,5.8,6.48,402.416,-0.169,1.5
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-07,15858.6,15884.01,15787.6,-0.161,6.333
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2025-01,4143.12,4136.49,4218.4,0.157,0.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2021-05,1579.12,1576.71,1537.016,0.157,6.333
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-06,15339.36,15314.67,15787.6,0.156,3.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2022-01,15416.0,15440.49,15787.6,-0.155,3.0
+hydrolakes:179735,"Nigeria, reservoir",2024-11,934.32,935.82,976.208,-0.154,0.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-09,15281.76,15257.79,15787.6,0.152,6.667
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2022-11,4031.12,4024.98,4218.4,0.146,5.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-01,15355.32,15332.49,15787.6,0.145,1.667
+hydrolakes:172801,"Turkey, reservoir",2024-12,282.48,282.87,276.024,-0.141,4.333
+hydrolakes:172801,"Turkey, reservoir",2024-08,269.36,269.01,276.024,0.127,0.0
+hydrolakes:172926,"Spain, reservoir",2023-08,497.2,497.88,546.208,-0.124,1.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-04,0.4,0.9,402.416,-0.124,2.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2021-07,1527.12,1525.23,1537.016,0.123,3.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2025-12,382.2,382.68,402.416,-0.119,4.0
+hydrolakes:9493,"Lake Blackshear, United States",2021-12,2753.04,2756.25,2782.264,-0.115,4.0
+hydrolakes:171404,"Lake Nuntași, Romania",2023-09,943.52,944.64,975.808,-0.115,2.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-03,0.44,0.9,402.416,-0.114,11.667
+hydrolakes:9493,"Lake Blackshear, United States",2025-03,2813.36,2816.46,2782.264,-0.111,5.333
+hydrolakes:172801,"Turkey, reservoir",2024-06,268.68,268.38,276.024,0.109,2.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-03,79.88,80.28,402.416,-0.099,2.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2022-03,15486.04,15500.52,15787.6,-0.092,3.667
+hydrolakes:172926,"Spain, reservoir",2022-07,562.64,563.13,546.208,-0.09,2.0
+hydrolakes:117244,"Brazil, Amazon floodplain lake",2023-12,0.24,0.0,269.896,0.089,2.0
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",2023-10,4285.68,4282.11,4218.4,0.085,2.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2024-03,15350.08,15337.35,15787.6,0.081,5.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-02,1.4,1.71,402.416,-0.077,1.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2022-04,15473.56,15461.46,15787.6,0.077,6.0
+hydrolakes:171404,"Lake Nuntași, Romania",2025-04,945.64,946.35,975.808,-0.073,3.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-08,15289.48,15278.31,15787.6,0.071,1.0
+hydrolakes:179735,"Nigeria, reservoir",2023-01,960.44,959.76,976.208,0.07,13.333
+hydrolakes:171404,"Lake Nuntași, Romania",2023-08,948.32,948.78,975.808,-0.047,3.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2022-02,15409.04,15416.37,15787.6,-0.046,6.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2025-08,15933.44,15926.4,15787.6,0.045,8.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-06,19.72,19.89,402.416,-0.042,11.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-12,4.88,5.04,402.416,-0.04,5.0
+hydrolakes:171404,"Lake Nuntași, Romania",2021-07,952.72,953.1,975.808,-0.039,7.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2023-02,15327.08,15331.86,15787.6,-0.03,1.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-05,0.6,0.72,402.416,-0.03,17.333
+hydrolakes:172801,"Turkey, reservoir",2023-09,268.12,268.2,276.024,-0.029,5.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2021-12,15486.6,15482.16,15787.6,0.028,0.667
+hydrolakes:121751,"Lake Peñuelas, Chile",2021-11,8.8,8.91,402.416,-0.027,5.0
+hydrolakes:171404,"Lake Nuntași, Romania",2024-06,946.16,945.9,975.808,0.027,6.667
+hydrolakes:1591,"Lake Naivasha, Kenya",2021-04,15332.84,15328.89,15787.6,0.025,6.333
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",2023-06,1297.8,1297.44,1537.016,0.023,2.333
+hydrolakes:172801,"Turkey, reservoir",2025-08,268.44,268.38,276.024,0.022,5.0
+hydrolakes:9493,"Lake Blackshear, United States",2025-04,2753.52,2754.09,2782.264,-0.02,3.333
+hydrolakes:166678,"Kazakhstan, steppe lake",2023-10,674.6,674.46,693.472,0.02,13.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2024-04,68.92,68.85,402.416,0.017,3.333
+hydrolakes:121751,"Lake Peñuelas, Chile",2023-04,7.0,6.93,402.416,0.017,1.0
+hydrolakes:180062,"South Sudan, wetland lake",2025-01,803.76,803.7,803.168,0.007,6.333
+hydrolakes:171404,"Lake Nuntași, Romania",2022-10,941.6,941.67,975.808,-0.007,6.0
+hydrolakes:121751,"Lake Peñuelas, Chile",2022-01,3.08,3.06,402.416,0.005,10.667
+hydrolakes:172801,"Turkey, reservoir",2023-06,274.24,274.23,276.024,0.004,3.0
+hydrolakes:1591,"Lake Naivasha, Kenya",2022-10,15452.84,15452.91,15787.6,-0.0,0.333

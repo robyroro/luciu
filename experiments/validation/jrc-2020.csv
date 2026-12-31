@@ -1,0 +1,18 @@
+waterbody_id,label,jrc_permanent_ha,jrc_largest_ha,months,smallest_ha,median_ha,largest_ha,median_within
+hydrolakes:1591,"Lake Naivasha, Kenya",14495.6,23974.7,12,14452.5,15405.0,15719.6,True
+hydrolakes:9493,"Lake Blackshear, United States",2628.1,3635.6,9,2677.2,2736.5,2779.2,True
+hydrolakes:10326,"Brazil, Minas Gerais reservoir",1346.0,2239.6,9,1231.4,1553.4,1639.2,True
+hydrolakes:16612,"Theewaterskloof Dam, South Africa",3519.4,4530.8,12,3233.3,3888.9,4219.2,True
+hydrolakes:29534,"Canada, lake above the Arctic Circle",107.8,207.2,2,103.4,106.4,109.4,True
+hydrolakes:99595,"Canada, Ontario lake",111.7,183.5,4,116.4,117.6,121.4,True
+hydrolakes:117244,"Brazil, Amazon floodplain lake",81.9,326.0,5,21.3,209.7,212.8,True
+hydrolakes:121751,"Lake Peñuelas, Chile",51.6,891.2,11,18.2,93.0,145.3,True
+hydrolakes:162835,"Russia, West Siberian lake",11.5,248.6,6,24.8,46.0,58.4,True
+hydrolakes:166678,"Kazakhstan, steppe lake",122.3,832.2,3,655.7,678.8,688.1,True
+hydrolakes:171404,"Lake Nuntași, Romania",12.2,1197.4,8,17.8,898.6,957.8,True
+hydrolakes:172801,"Turkey, reservoir",272.0,326.3,10,269.4,273.0,282.2,True
+hydrolakes:172926,"Spain, reservoir",431.6,769.5,12,453.1,532.8,559.5,True
+hydrolakes:179735,"Nigeria, reservoir",766.4,1139.1,6,708.2,978.9,1013.0,True
+hydrolakes:180062,"South Sudan, wetland lake",550.2,1177.0,6,769.7,774.9,804.9,True
+hydrolakes:184266,"South Australia, desert lake",0.0,577.8,8,0.0,0.0,91.8,True
+hydrolakes:185007,"New Zealand, reservoir",581.4,1169.8,8,682.9,696.9,724.2,True

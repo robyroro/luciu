@@ -49,6 +49,17 @@ print(table[["waterbody_id", "observation_period", "open_water_area_ha", "qualit
 
 A month that could not be measured has no area and says why: cloud, snow, ice or salt, sun glint, or no image. The run keeps its results in the folder and continues from there. The columns are explained in the [data dictionary](https://github.com/robyroro/luciu/blob/main/docs/observations.md).
 
+With at least seven years of months you can ask which ones were unusual for that time of year:
+
+```python
+from luciu import anomaly
+
+sizes = dict(zip(lakes.waterbody_id, lakes.to_crs(6933).area / 10_000))
+scores = anomaly.score(table, sizes)
+```
+
+A month is compared with the same month of at least six earlier years. The sizes keep a few pixels in a nearly dry lake from counting as an event. About 4 to 8% of ordinary months are marked by chance, and unusual does not mean drought: the cause is not visible.
+
 ## How it works
 
 For each month, the three clearest images that show the whole lake are read at 20 m. A pixel is water when it reflects more green than short-wave infrared light (MNDWI above 0), or when it is nearly black and ESA's own classification calls it water. Clouds are left out. The area of a summer is everything that was water in at least half of the clear images, within 120 m of the outline. The trend is a Theil-Sen slope with a Mann-Kendall test, corrected for the number of lakes you pass in.

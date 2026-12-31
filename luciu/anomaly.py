@@ -15,9 +15,11 @@ is known. experiments/dry-lakes shows why: below that, two satellites often disa
 "unusually low" means less open water than in the same month of earlier years. It does not say why, and it says nothing about volume."""
 import argparse
 from functools import lru_cache
+import sys
 
 import numpy as np
 import pandas as pd
+import pyogrio
 
 from . import catalog, observations as obs
 from .store import atomic
@@ -131,6 +133,12 @@ if __name__ == "__main__":
     p.add_argument("out", help=".csv or .parquet")
     a = p.parse_args()
     table = obs.read(a.observations)
-    d = score(table, catalog.sizes(table.waterbody_id.unique()))
+    try:
+        outlines = catalog.sizes(table.waterbody_id.unique())
+    except (FileNotFoundError, pyogrio.errors.DataSourceError):
+        outlines = {}
+    if len(outlines) < table.waterbody_id.nunique():
+        print("The mapped size of some lakes is not known here, so for them a small change can count as unusual. See score(outlines=...).", file=sys.stderr)
+    d = score(table, outlines)
     write(d, a.out)
     print(d.status.value_counts().to_string())

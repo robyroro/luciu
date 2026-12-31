@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "luciu"
-version = "0.2.1"
+version = "0.2.2"
 description = "Open water of any lake, summer by summer or month by month, from free satellite images"
 readme = "docs/pypi.md"
 license = "MIT"

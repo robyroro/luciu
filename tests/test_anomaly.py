@@ -1,4 +1,10 @@
+import os
+from pathlib import Path
+import subprocess
+import sys
+
 import numpy as np
+import pandas as pd
 import pytest
 
 from luciu import anomaly as an, observations as obs
@@ -89,3 +95,12 @@ def test_a_single_look_is_never_evidence():
 def test_mixed_methods_are_refused():
     with pytest.raises(ValueError, match="different ways"):
         an.score(obs.table([row("2020-07"), dict(row("2021-07"), method_version="other")]))
+
+
+def test_the_command_works_without_the_lake_catalogue(tmp_path):
+    """Someone who downloads the published table has no HydroLAKES files."""
+    obs.write(obs.table([row(f"{y}-07", 100.0 + y % 3) for y in range(2016, 2025)]), tmp_path / "in.parquet")
+    r = subprocess.run([sys.executable, "-m", "luciu.anomaly", str(tmp_path / "in.parquet"), str(tmp_path / "out.csv")], capture_output=True, text=True,
+                       env={**os.environ, "LUCIU_HOME": str(tmp_path), "PYTHONPATH": str(Path(an.__file__).parents[1])}, cwd=tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert "not known here" in r.stderr and len(pd.read_csv(tmp_path / "out.csv")) == 9

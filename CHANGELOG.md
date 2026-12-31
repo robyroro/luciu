@@ -1,7 +1,10 @@
 # Changelog
 
-## Not released yet
+## 0.2.2 (2026-12-31)
+Areas are measured exactly as before.
+
 - **Unusual months, version 2**: the change must also cover 5% of the mapped outline, so a few pixels in a lake that is nearly always dry are no longer an event. One of 2,227 published verdicts changes. A lake that was always dry and fills up can now be judged.
+- The map says so when a month lies outside all earlier years but not by enough to call it unusual. Before, it said "nothing unusual".
 - Found, not corrected: a month with only two clear looks can come out larger than either image ([details](experiments/dry-lakes/README.md)).
 
 ## 0.2.1 (2026-12-31)

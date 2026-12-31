@@ -9,6 +9,9 @@ With five to ten earlier years the usual cut-offs for that score do not mean wha
 ordinary months when there are five years to compare with. So the score is turned into a p-value by simulating ordinary months with
 the same number of earlier years. experiments/anomaly-thresholds holds the tests behind the defaults.
 
+In a lake that is nearly always dry, 10% of the usual size can be a few pixels. So the change must also cover 5% of the mapped outline, where that
+is known. experiments/dry-lakes shows why: below that, two satellites often disagree even on whether the lake grew or shrank.
+
 "unusually low" means less open water than in the same month of earlier years. It does not say why, and it says nothing about volume."""
 import argparse
 from functools import lru_cache
@@ -16,15 +19,16 @@ from functools import lru_cache
 import numpy as np
 import pandas as pd
 
-from . import observations as obs
+from . import catalog, observations as obs
 from .store import atomic
 from .trends import benjamini_hochberg
 
-VERSION = "luciu-anomaly/1"
+VERSION = "luciu-anomaly/2"
 NORMAL, LOW, HIGH, UNKNOWN = "normal", "unusually_low", "unusually_high", "insufficient_evidence"
 MIN_YEARS = 6      # earlier years with an accepted area for this calendar month
 ALPHA = 0.05       # chance of calling an ordinary month unusual, before the other two conditions
 MIN_CHANGE = 10.0  # % of the lake's usual size; smaller differences are within what two satellites disagree by
+MIN_OUTLINE = 5.0  # % of the mapped outline, for lakes that are usually much smaller than it
 NOISE = 0.02       # the yardstick is never finer than this share of the usual size
 PERSISTENT = 3     # months in a row
 
@@ -50,32 +54,34 @@ def p_value(z, n):
     return (len(null) - np.searchsorted(null, abs(z), "left") + 1) / (len(null) + 1)
 
 
-def judge(history, value, usual, min_years=MIN_YEARS, alpha=ALPHA, min_change=MIN_CHANGE):
+def judge(history, value, usual, outline=np.nan, min_years=MIN_YEARS, alpha=ALPHA, min_change=MIN_CHANGE, min_outline=MIN_OUTLINE):
     """One month against the same month of earlier years. All three conditions must hold to call it unusual:
-    a small p-value, a value outside everything seen before, and a difference large enough to be measured."""
+    a small p-value, a value outside everything seen before, and a difference large enough to be measured.
+    A lake that has always been dry can only be judged when its outline is known."""
     h = np.asarray(history, float)
     h = h[~np.isnan(h)]
-    out = dict(earlier_years=len(h), usual_ha=usual)
-    if np.isnan(value) or len(h) < min_years or not usual > 0:
+    out = dict(earlier_years=len(h), usual_ha=usual, outline_ha=outline)
+    least = 0.0 if np.isnan(outline) else min_outline / 100 * outline
+    if np.isnan(value) or len(h) < min_years or np.isnan(usual) or max(usual, least) <= 0:
         return dict(out, status=UNKNOWN)
     middle = float(np.median(h))
-    z = float(robust_z(h, value, NOISE * usual))
-    change = 100 * (value - middle) / usual
+    z = float(robust_z(h, value, NOISE * max(usual, least)))
+    change = 100 * (value - middle) / usual if usual > 0 else np.nan
     p = p_value(z, len(h))
     out.update(normal_ha=middle, earlier_low_ha=h.min(), earlier_high_ha=h.max(), difference_pct=change, z=z, p_value=p,
                rank=float(((h < value).sum() + 0.5 * (h == value).sum()) / len(h)))
-    odd = p <= alpha and abs(change) >= min_change and (value < h.min() or value > h.max())
+    odd = p <= alpha and abs(value - middle) >= max(min_change / 100 * usual, least) and (value < h.min() or value > h.max())
     return dict(out, status=NORMAL if not odd else LOW if value < middle else HIGH)
 
 
 COLUMNS = ["waterbody_id", "sensor", "observation_period", "open_water_area_ha", "status", "persistent", "months_in_a_row", "difference_pct", "normal_ha",
-           "earlier_low_ha", "earlier_high_ha", "earlier_years", "usual_ha", "z", "rank", "p_value", "q_value", "anomaly_version"]
+           "earlier_low_ha", "earlier_high_ha", "earlier_years", "usual_ha", "outline_ha", "z", "rank", "p_value", "q_value", "anomaly_version"]
 
 
-def score(months, **rules):
-    """One row per month of the observation table; only months with status "good" count as evidence. Only earlier years are used, so a verdict never changes when new data arrive."""
+def score(months, outlines=None, **rules):
+    """`outlines`: mapped size in hectares by waterbody_id, as from catalog.sizes. One row per month of the observation table; only months with status "good" count as evidence. Only earlier years are used, so a verdict never changes when new data arrive."""
     d = months[months.period_type == "month"].sort_values(["waterbody_id", "sensor", "observation_period"])
-    rows = []
+    rows, outlines = [], outlines or {}
     for (body, sensor), g in d.groupby(["waterbody_id", "sensor"], sort=False):
         if g[["method_version", "settings"]].drop_duplicates().shape[0] > 1:
             raise ValueError(f"{body}: months measured in different ways cannot be compared")
@@ -85,7 +91,7 @@ def score(months, **rules):
             before = (year < year[i]) & ~np.isnan(area)
             usual = float(np.percentile(area[before], 80)) if before.any() else np.nan
             rows.append(dict(waterbody_id=body, sensor=sensor, observation_period=period[i], open_water_area_ha=area[i],
-                             **judge(area[before & (m == m[i])], area[i], usual, **rules)))
+                             **judge(area[before & (m == m[i])], area[i], usual, float(outlines.get(body, np.nan)), **rules)))
     out = pd.DataFrame(rows).reindex(columns=COLUMNS)
     out["anomaly_version"] = VERSION
     # many lakes are looked at in the same month: that is the family of tests
@@ -124,6 +130,7 @@ if __name__ == "__main__":
     p.add_argument("observations")
     p.add_argument("out", help=".csv or .parquet")
     a = p.parse_args()
-    d = score(obs.read(a.observations))
+    table = obs.read(a.observations)
+    d = score(table, catalog.sizes(table.waterbody_id.unique()))
     write(d, a.out)
     print(d.status.value_counts().to_string())

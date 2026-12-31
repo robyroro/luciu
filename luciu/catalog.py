@@ -132,6 +132,13 @@ def outlines(rows):
     return tidy(out).assign(waterbody_id="hydrolakes:" + out.hylak_id.astype(str))
 
 
+def sizes(bodies):
+    """Mapped size in hectares of each `hydrolakes:` id. Outlines of your own are not in the catalogue and are left out."""
+    ids = {b: int(b.split(":")[1]) for b in bodies if b.startswith("hydrolakes:")}
+    area = index().set_index("hylak_id").lake_area if ids else {}
+    return {b: 100 * float(area[i]) for b, i in ids.items()}
+
+
 def select(**filters):
     return outlines(pick(index(), **filters)).reset_index(drop=True)
 

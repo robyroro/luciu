@@ -25,6 +25,27 @@ def test_a_constant_lake_does_not_explode():
     assert np.isfinite(r["z"]) and r["status"] == an.NORMAL
 
 
+def test_a_few_pixels_in_a_dry_lake_are_not_an_event():
+    """A 400 ha salt lake that usually holds 1 ha: 3 ha is three times as much, and still nothing two satellites agree on."""
+    history = [1.0, 0.9, 1.1, 0.8, 1.0, 1.2, 1.0]
+    assert an.judge(history, 3.0, 1.1)["status"] == an.HIGH
+    assert an.judge(history, 3.0, 1.1, 400)["status"] == an.NORMAL
+    assert an.judge(history, 80.0, 1.1, 400)["status"] == an.HIGH
+
+
+def test_a_lake_that_was_always_dry_can_fill():
+    assert an.judge([0.0] * 7, 90.0, 0.0)["status"] == an.UNKNOWN  # how large is it? nobody said
+    r = an.judge([0.0] * 7, 90.0, 0.0, 400)
+    assert r["status"] == an.HIGH and np.isfinite(r["z"]) and np.isnan(r["difference_pct"])
+    assert an.judge([0.0] * 7, 0.0, 0.0, 400)["status"] == an.NORMAL
+
+
+def test_the_outline_changes_nothing_for_a_lake_that_fills_it():
+    for value in (40, 88, 92, 99, 160):
+        a, b = an.judge(STEADY, value, 100), an.judge(STEADY, value, 100, 105)
+        assert a["status"] == b["status"] and a["z"] == b["z"]
+
+
 def test_measurable_but_seen_before_is_normal():
     assert an.judge([100, 101, 99, 100, 100, 60, 101, 99], 65, 100)["status"] == an.NORMAL
 

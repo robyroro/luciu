@@ -96,7 +96,7 @@ def publish(experiment, web=WEB):
     months = obs.read(results / "observations-sentinel-2.parquet")
     second = results / "observations-landsat-8-9.parquet"
     other = obs.read(second) if second.exists() else months.iloc[:0]
-    scores = anomaly.score(months)
+    scores = anomaly.score(months, dict(zip(lakes.waterbody_id, 100 * lakes.lake_area)))
     anomaly.write(scores, results / "anomalies.csv")
     write_json(web / "world.json", world(lakes, {k["id"]: k for k in e.get("lake", [])}, months, scores, other), separators=(",", ":"))
     (web / "world").mkdir(exist_ok=True)

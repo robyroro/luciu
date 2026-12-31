@@ -1,0 +1,140 @@
+{
+ "differences": {
+  "dry lakes": {
+   "lakes": 9,
+   "months": 281,
+   "median_pct_of_usual": 14.22,
+   "p90_pct_of_usual": 102.49,
+   "median_pct_of_outline": 0.13,
+   "p90_pct_of_outline": 3.85
+  },
+  "other lakes": {
+   "lakes": 105,
+   "months": 2311,
+   "median_pct_of_usual": 1.46,
+   "p90_pct_of_usual": 8.4,
+   "median_pct_of_outline": 1.47,
+   "p90_pct_of_outline": 7.4
+  }
+ },
+ "same_direction_by_smallest_change": {
+  "0% of outline": {
+   "dry lakes": {
+    "changes": 83,
+    "lakes": 7,
+    "same_direction": 0.723
+   },
+   "other lakes": {
+    "changes": 346,
+    "lakes": 46,
+    "same_direction": 0.965
+   }
+  },
+  "1% of outline": {
+   "dry lakes": {
+    "changes": 61,
+    "lakes": 7,
+    "same_direction": 0.836
+   },
+   "other lakes": {
+    "changes": 346,
+    "lakes": 46,
+    "same_direction": 0.965
+   }
+  },
+  "2% of outline": {
+   "dry lakes": {
+    "changes": 49,
+    "lakes": 5,
+    "same_direction": 0.857
+   },
+   "other lakes": {
+    "changes": 341,
+    "lakes": 46,
+    "same_direction": 0.965
+   }
+  },
+  "3% of outline": {
+   "dry lakes": {
+    "changes": 43,
+    "lakes": 5,
+    "same_direction": 0.86
+   },
+   "other lakes": {
+    "changes": 338,
+    "lakes": 46,
+    "same_direction": 0.964
+   }
+  },
+  "5% of outline": {
+   "dry lakes": {
+    "changes": 32,
+    "lakes": 5,
+    "same_direction": 0.906
+   },
+   "other lakes": {
+    "changes": 325,
+    "lakes": 46,
+    "same_direction": 0.969
+   }
+  },
+  "7% of outline": {
+   "dry lakes": {
+    "changes": 23,
+    "lakes": 5,
+    "same_direction": 0.913
+   },
+   "other lakes": {
+    "changes": 317,
+    "lakes": 46,
+    "same_direction": 0.972
+   }
+  },
+  "10% of outline": {
+   "dry lakes": {
+    "changes": 14,
+    "lakes": 4,
+    "same_direction": 0.929
+   },
+   "other lakes": {
+    "changes": 302,
+    "lakes": 44,
+    "same_direction": 0.98
+   }
+  }
+ },
+ "month_larger_than_every_image": {
+  "sentinel-2": {
+   "2": {
+    "months": 330,
+    "over_by_5pct": 0.103
+   },
+   "3": {
+    "months": 2262,
+    "over_by_5pct": 0.006
+   }
+  },
+  "landsat-8-9": {
+   "2": {
+    "months": 1116,
+    "over_by_5pct": 0.06
+   },
+   "3": {
+    "months": 1476,
+    "over_by_5pct": 0.004
+   }
+  }
+ },
+ "error_pct_of_size": {
+  "larger than every image by 5%": {
+   "months": 111,
+   "median": 6.28,
+   "p90": 18.58
+  },
+  "other months": {
+   "months": 2481,
+   "median": 1.11,
+   "p90": 5.44
+  }
+ }
+}

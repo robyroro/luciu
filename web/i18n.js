@@ -128,7 +128,7 @@ export const HOW = {
 <p>În Suedia și Finlanda, unde am testat mii de lacuri, pragul ajunge atât de strict încât niciun lac nu trece de el. Nu înseamnă că acolo nu scade nimic.</p>
 <h2>Lacurile din lume, lună de lună</h2>
 <p>Aici luăm până la trei imagini clare din fiecare lună. O lună rămâne goală dacă lacul a fost sub nori, alb de zăpadă, gheață sau sare, sau dacă imaginile se contrazic. O lună goală nu înseamnă un lac secat.</p>
-<p>O lună e „neobișnuită” numai față de aceeași lună din cel puțin șase ani dinainte, dacă iese din tot ce s-a văzut atunci și diferă cu peste 10% din mărimea obișnuită a lacului. Chiar și așa, 4 până la 8 din o sută de luni obișnuite pot fi marcate din întâmplare.</p>
+<p>O lună e „neobișnuită” numai față de aceeași lună din cel puțin șase ani dinainte, dacă iese din tot ce s-a văzut atunci și diferă cu peste 10% din mărimea obișnuită a lacului și cu cel puțin 5% din conturul lui de pe hartă. Chiar și așa, 4 până la 8 din o sută de luni obișnuite pot fi marcate din întâmplare.</p>
 <h2>Ce nu poate spune harta</h2>
 <p>Nu arată cauza. Un lac poate scădea din secetă, din irigații, din lucrări la baraj sau pentru că a fost golit pentru pește.</p>
 <p>Stuful și plantele de la suprafață ascund apa, mai ales în Deltă. Harta măsoară suprafața, nu adâncimea: un lac cu maluri abrupte poate pierde multă apă fără să pară mai mic.</p>
@@ -144,7 +144,7 @@ export const HOW = {
 <p>In Sweden and Finland, where thousands of lakes were tested, the bar becomes so strict that no single lake passes it. That does not mean nothing is shrinking there.</p>
 <h2>Lakes of the world, month by month</h2>
 <p>Here we take up to three clear images from each month. A month stays empty if the lake was under cloud, white with snow, ice or salt, or if the images contradict each other. An empty month does not mean a dry lake.</p>
-<p>A month is “unusual” only compared with the same month of at least six earlier years, if it falls outside everything seen then and differs by more than 10% of the lake's usual size. Even so, 4 to 8 in a hundred ordinary months may be marked by chance.</p>
+<p>A month is “unusual” only compared with the same month of at least six earlier years, if it falls outside everything seen then and differs by more than 10% of the lake's usual size and by at least 5% of its mapped outline. Even so, 4 to 8 in a hundred ordinary months may be marked by chance.</p>
 <h2>What the map cannot tell</h2>
 <p>It does not show the cause. A lake can drop because of drought, irrigation, work on a dam, or because it was emptied for fish.</p>
 <p>Reeds and floating plants hide water, especially in the Danube Delta. The map measures area, not depth: a lake with steep banks can lose a lot of water without looking smaller.</p>

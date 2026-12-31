@@ -7,7 +7,7 @@ Luciu measures how much open water a lake shows to a satellite. It has two metho
 | `s2-summer-1` | the published maps of Romania and the EU | July–September, 2016–2026 | frozen baseline |
 | `s2-month-4` | the world pilot | calendar months | current |
 | `landsat-month-4` | checking the monthly method | calendar months | current |
-| `luciu-anomaly/1` | unusual months | calendar months | current |
+| `luciu-anomaly/2` | unusual months | calendar months | current |
 
 Numbers 1 to 3 of the monthly method were tried during development and never published. What was wrong with them is told [below](#why-the-monthly-method-is-at-number-4).
 
@@ -84,6 +84,10 @@ Months are calendar months everywhere. Hemispheres matter only when months are j
 
 A pixel the index calls dry is therefore *in doubt* if it is darker than dry ground ever is, or if the provider calls it water and its spectrum is flat (infrared minus green below 0.03). Dry lake beds are brighter in infrared by 0.04 to 0.09. A look with doubt on more than 10% of the outline is not used. A month whose clear looks contradict each other over more than 25% of the outline gets no area.
 
+### A known fault: two looks
+
+With only two clear looks a pixel is water if one of them says so, and the month can come out larger than either image. That happens by 5% or more in 10% of Sentinel-2 months with two looks and in 0.6% of those with three. [Measured here](../experiments/dry-lakes/README.md#3-another-fault-found-on-the-way), not yet corrected.
+
 ### Why the monthly method is at number 4
 
 1. Had no check at first, then trusted the provider's "water" class against the index. That removed glint, but black water still gave 5.6 ha for a lake where Landsat saw 742. It also removed the real drying of Lake Nuntași in 2020, because ESA's classification calls many freshly dried beds water.
@@ -93,9 +97,11 @@ A pixel the index calls dry is therefore *in doubt* if it is darker than dry gro
 
 The 0.03 limit was chosen after looking at six of the 17 pilot lakes and at their Landsat values. It was then tested, unchanged, on [100 lakes nobody had looked at](../experiments/blind/RESULTS.md).
 
-## Unusual months, `luciu-anomaly/1`
+## Unusual months, `luciu-anomaly/2`
 
 A month is compared only with the same calendar month of **earlier** years, at least six of them, all `good`. It is unusual if it lies outside everything seen in those years, differs from their median by at least 10% of the lake's usual size, and has a p-value of at most 0.05. The p-value comes from a robust z-score (median and MAD) calibrated by simulation, because the usual cut-off of 3.5 would mark 12% of ordinary months when only five years are available. `q_value` corrects for the lakes tested in the same month. Three unusual months in a row on the same side are called persistent.
+
+The change must also cover 5% of the mapped outline. Version 1 lacked this, and in a lake that is nearly always dry it could call a few pixels an event. [Why 5%](../experiments/dry-lakes/README.md).
 
 From `experiments/anomaly-thresholds`: about 4 to 8% of ordinary months are marked anyway. A halving is found 78 to 93% of the time in a lake that usually varies by 10%, but only 22 to 28% of the time in one that varies by 25%. **Most months cannot be judged at all**: in the pilot 1,835 of 2,227, because the archive starts in 2016 and white, cloudy or doubtful months do not count.
 

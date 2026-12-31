@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+- **Unusual months, version 2**: the change must also cover 5% of the mapped outline, so a few pixels in a lake that is nearly always dry are no longer an event. One of 2,227 published verdicts changes. A lake that was always dry and fills up can now be judged.
+- Found, not corrected: a month with only two clear looks can come out larger than either image ([details](experiments/dry-lakes/README.md)).
+
 ## 0.2.1 (2026-12-31)
 The method and the package's code are unchanged; the accuracy figures are new.
 

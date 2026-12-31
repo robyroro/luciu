@@ -45,6 +45,8 @@ The large differences come mostly from lakes that are nearly always dry. In eigh
 
 The worst single month is in Argentina, February 2024: 101 ha from Sentinel-2 and 81 ha from Landsat, in a lake that is usually dry.
 
+A [closer look](../dry-lakes/README.md) followed later the same day.
+
 ## What follows
 
 - The pilot said that lakes under 200 ha are far less certain (7.6%). That came from four lakes and was too harsh: the median is about 2%, though one month in ten is still off by more than 13%.

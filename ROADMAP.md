@@ -3,7 +3,7 @@
 In order. Each step says when it is done.
 
 ## Next
-1. **Lakes that are nearly always dry.** The [blind check](experiments/blind/RESULTS.md) is done and failed one expectation because of them. Judge them in hectares, and look at why the two satellites disagree on the direction of change in 11% of cases. Done when a new method version passes on a new draw.
+1. **Monthly method, version 5.** With two clear looks, one wrong look is enough to add water ([why](experiments/dry-lakes/README.md)). Decide such pixels by a third look or by what the lake's other months show, and write expectations for lakes that are nearly always dry in hectares or shares of the outline. Done when the new version passes on a new draw. Needs new measurements.
 2. **Longer memory for unusual months.** Only 18% of pilot months can be judged, because Sentinel-2 starts in 2016. Landsat months from 1985 as earlier years, after checking that the two satellites agree lake by lake. Done when Lake Nuntași in September 2020 gets a verdict.
 3. **Review by hand.** 200 images, dry, glinting, frozen, salty and turbid, labelled by two people who do not see the result. Done when commission and omission errors are known. Until then, no claim beyond agreement with Landsat.
 

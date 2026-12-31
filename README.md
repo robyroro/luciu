@@ -24,7 +24,7 @@ luciu lac.geojson                              # conturul unui lac
 luciu --box 27.28 45.24 27.40 45.33 --csv suprafete.csv   # sau o casetă: vest, sud, est, nord
 ```
 
-Primești suprafața de apă din fiecare vară și tendința. Pentru Balta Albă durează cam o jumătate de minut. Pentru emisfera sudică folosește `--months 1-3`.
+Primești suprafața de apă din fiecare vară și tendința. Caseta adună toată apa din ea, deci și lacurile vecine; pentru un singur lac folosește conturul. Pentru Balta Albă durează cam o jumătate de minut. Pentru emisfera sudică folosește `--months 1-3`.
 
 ## Cum refaci măsurătorile
 

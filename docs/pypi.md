@@ -8,7 +8,9 @@ luciu lake.geojson
 luciu --box 27.28 45.24 27.40 45.33 --csv areas.csv --shores shores.geojson
 ```
 
-Example, Balta Albă in Romania (about half a minute on a fast connection):
+An outline measures one lake. A box counts all the water inside it, so neighbouring lakes are added in.
+
+Example, the outline of Balta Albă in Romania (about half a minute on a fast connection):
 
 ```
 shape 0: shrinking, -64.7% per decade (95% interval -100.0 to -32.0)

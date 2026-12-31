@@ -3,7 +3,7 @@
 In order. Each step says when it is done.
 
 ## Next
-1. **Test the monthly method on lakes nobody has looked at.** 100 lakes drawn by continent, size and climate, with the rules frozen at `s2-month-4` before the draw. Done when the errors against Landsat are published by size and climate, whatever they are. About 90 GB and half an hour of measuring for 2016–2026.
+1. **Test the monthly method on lakes nobody has looked at.** The 100 lakes, the rules and what would count as a failure [are fixed](experiments/blind/README.md); nothing is measured yet. Done when the errors against Landsat are published by size and latitude, whatever they are. About 55 GB pass through the network, year by year if needed; about 14 MB stay on disk.
 2. **Longer memory for unusual months.** Only 18% of pilot months can be judged, because Sentinel-2 starts in 2016. Landsat months from 1985 as earlier years, after checking that the two satellites agree lake by lake. Done when Lake Nuntași in September 2020 gets a verdict.
 3. **Review by hand.** 200 images, dry, glinting, frozen, salty and turbid, labelled by two people who do not see the result. Done when commission and omission errors are known. Until then, no claim beyond agreement with Landsat.
 

@@ -1,0 +1,718 @@
+# The blind check: 100 lakes drawn by draw.py before anything was measured. See README.md. Do not edit by hand.
+name = "blind"
+years = [2021, 2025]
+months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+
+[registered]       # the comparison refuses numbers made with any other method
+methods = ["s2-month-4", "landsat-month-4"]
+
+[rules]            # the defaults of luciu.observe.Rules, written out so that the file stands on its own
+looks = 3
+candidates = 6
+max_cloud = 80
+max_unknown = 0.05
+max_bright = 0.05
+max_conflict = 0.10
+max_disagreement = 0.25
+max_zenith = 70
+buffer_m = 120
+
+[[lake]]
+id = 1116301
+chosen = "random"
+label = "Chile"
+belt = "south"
+size = "10-50 ha"
+
+[[lake]]
+id = 1419612
+chosen = "random"
+label = "South Africa"
+belt = "south"
+size = "10-50 ha"
+
+[[lake]]
+id = 1100662
+chosen = "random"
+label = "Argentina"
+belt = "south"
+size = "10-50 ha"
+
+[[lake]]
+id = 1419440
+chosen = "random"
+label = "Australia"
+belt = "south"
+size = "10-50 ha"
+
+[[lake]]
+id = 1106803
+chosen = "random"
+label = "Uruguay"
+belt = "south"
+size = "10-50 ha"
+
+[[lake]]
+id = 1113695
+chosen = "random"
+label = "Chile"
+belt = "south"
+size = "50-200 ha"
+
+[[lake]]
+id = 121787
+chosen = "random"
+label = "Argentina"
+belt = "south"
+size = "50-200 ha"
+
+[[lake]]
+id = 1424723
+chosen = "random"
+label = "Australia"
+belt = "south"
+size = "50-200 ha"
+
+[[lake]]
+id = 1422449
+chosen = "random"
+label = "South Africa"
+belt = "south"
+size = "50-200 ha"
+
+[[lake]]
+id = 121491
+chosen = "random"
+label = "Brazil"
+belt = "south"
+size = "50-200 ha"
+
+[[lake]]
+id = 121529
+chosen = "random"
+label = "Brazil"
+belt = "south"
+size = "200-1000 ha"
+
+[[lake]]
+id = 122005
+chosen = "random"
+label = "Argentina"
+belt = "south"
+size = "200-1000 ha"
+
+[[lake]]
+id = 183059
+chosen = "random"
+label = "Australia"
+belt = "south"
+size = "200-1000 ha"
+
+[[lake]]
+id = 121948
+chosen = "random"
+label = "Chile"
+belt = "south"
+size = "200-1000 ha"
+
+[[lake]]
+id = 183136
+chosen = "random"
+label = "Mozambique"
+belt = "south"
+size = "200-1000 ha"
+
+[[lake]]
+id = 10367
+chosen = "random"
+label = "Argentina"
+belt = "south"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 10654
+chosen = "random"
+label = "Chile"
+belt = "south"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 16360
+chosen = "random"
+label = "Australia"
+belt = "south"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 10374
+chosen = "random"
+label = "Brazil"
+belt = "south"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 16593
+chosen = "random"
+label = "South Africa"
+belt = "south"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 1071353
+chosen = "random"
+label = "Mexico"
+belt = "tropics"
+size = "10-50 ha"
+
+[[lake]]
+id = 1090659
+chosen = "random"
+label = "Brazil"
+belt = "tropics"
+size = "10-50 ha"
+
+[[lake]]
+id = 1411137
+chosen = "random"
+label = "Indonesia"
+belt = "tropics"
+size = "10-50 ha"
+
+[[lake]]
+id = 1394218
+chosen = "random"
+label = "India"
+belt = "tropics"
+size = "10-50 ha"
+
+[[lake]]
+id = 1094490
+chosen = "random"
+label = "Bolivia"
+belt = "tropics"
+size = "10-50 ha"
+
+[[lake]]
+id = 180199
+chosen = "random"
+label = "Ethiopia"
+belt = "tropics"
+size = "50-200 ha"
+
+[[lake]]
+id = 1073641
+chosen = "random"
+label = "Mexico"
+belt = "tropics"
+size = "50-200 ha"
+
+[[lake]]
+id = 178615
+chosen = "random"
+label = "Vietnam"
+belt = "tropics"
+size = "50-200 ha"
+
+[[lake]]
+id = 1088626
+chosen = "random"
+label = "Peru"
+belt = "tropics"
+size = "50-200 ha"
+
+[[lake]]
+id = 1094140
+chosen = "random"
+label = "Brazil"
+belt = "tropics"
+size = "50-200 ha"
+
+[[lake]]
+id = 115782
+chosen = "random"
+label = "Mexico"
+belt = "tropics"
+size = "200-1000 ha"
+
+[[lake]]
+id = 177755
+chosen = "random"
+label = "India"
+belt = "tropics"
+size = "200-1000 ha"
+
+[[lake]]
+id = 116620
+chosen = "random"
+label = "Venezuela"
+belt = "tropics"
+size = "200-1000 ha"
+
+[[lake]]
+id = 119560
+chosen = "random"
+label = "Brazil"
+belt = "tropics"
+size = "200-1000 ha"
+
+[[lake]]
+id = 179604
+chosen = "random"
+label = "Cambodia"
+belt = "tropics"
+size = "200-1000 ha"
+
+[[lake]]
+id = 15796
+chosen = "random"
+label = "Nigeria"
+belt = "tropics"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 16171
+chosen = "random"
+label = "Australia"
+belt = "tropics"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 15736
+chosen = "random"
+label = "India"
+belt = "tropics"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 10127
+chosen = "random"
+label = "Brazil"
+belt = "tropics"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 16294
+chosen = "random"
+label = "Madagascar"
+belt = "tropics"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 1068855
+chosen = "random"
+label = "United States of America"
+belt = "north 23-40"
+size = "10-50 ha"
+
+[[lake]]
+id = 1375853
+chosen = "random"
+label = "China"
+belt = "north 23-40"
+size = "10-50 ha"
+
+[[lake]]
+id = 1366982
+chosen = "random"
+label = "North Korea"
+belt = "north 23-40"
+size = "10-50 ha"
+
+[[lake]]
+id = 1386763
+chosen = "random"
+label = "Pakistan"
+belt = "north 23-40"
+size = "10-50 ha"
+
+[[lake]]
+id = 1385788
+chosen = "random"
+label = "India"
+belt = "north 23-40"
+size = "10-50 ha"
+
+[[lake]]
+id = 176295
+chosen = "random"
+label = "China"
+belt = "north 23-40"
+size = "50-200 ha"
+
+[[lake]]
+id = 177337
+chosen = "random"
+label = "India"
+belt = "north 23-40"
+size = "50-200 ha"
+
+[[lake]]
+id = 1066568
+chosen = "random"
+label = "United States of America"
+belt = "north 23-40"
+size = "50-200 ha"
+
+[[lake]]
+id = 1381127
+chosen = "random"
+label = "Kuwait"
+belt = "north 23-40"
+size = "50-200 ha"
+
+[[lake]]
+id = 176383
+chosen = "random"
+label = "Egypt"
+belt = "north 23-40"
+size = "50-200 ha"
+
+[[lake]]
+id = 175339
+chosen = "random"
+label = "China"
+belt = "north 23-40"
+size = "200-1000 ha"
+
+[[lake]]
+id = 112858
+chosen = "random"
+label = "United States of America"
+belt = "north 23-40"
+size = "200-1000 ha"
+
+[[lake]]
+id = 172969
+chosen = "random"
+label = "Greece"
+belt = "north 23-40"
+size = "200-1000 ha"
+
+[[lake]]
+id = 176998
+chosen = "random"
+label = "India"
+belt = "north 23-40"
+size = "200-1000 ha"
+
+[[lake]]
+id = 173658
+chosen = "random"
+label = "Spain"
+belt = "north 23-40"
+size = "200-1000 ha"
+
+[[lake]]
+id = 15454
+chosen = "random"
+label = "China"
+belt = "north 23-40"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 9456
+chosen = "random"
+label = "Hubbard Creek Lake, United States of America"
+belt = "north 23-40"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 9647
+chosen = "random"
+label = "Mexico"
+belt = "north 23-40"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 14684
+chosen = "random"
+label = "North Korea"
+belt = "north 23-40"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 14759
+chosen = "random"
+label = "Tagokurako, Japan"
+belt = "north 23-40"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 838905
+chosen = "random"
+label = "Canada"
+belt = "north 40-55"
+size = "10-50 ha"
+
+[[lake]]
+id = 1341397
+chosen = "random"
+label = "Germany"
+belt = "north 40-55"
+size = "10-50 ha"
+
+[[lake]]
+id = 1321815
+chosen = "random"
+label = "Russia"
+belt = "north 40-55"
+size = "10-50 ha"
+
+[[lake]]
+id = 1331439
+chosen = "random"
+label = "Ireland"
+belt = "north 40-55"
+size = "10-50 ha"
+
+[[lake]]
+id = 1345967
+chosen = "random"
+label = "Kazakhstan"
+belt = "north 40-55"
+size = "10-50 ha"
+
+[[lake]]
+id = 171195
+chosen = "random"
+label = "Russia"
+belt = "north 40-55"
+size = "50-200 ha"
+
+[[lake]]
+id = 164633
+chosen = "random"
+label = "Ireland"
+belt = "north 40-55"
+size = "50-200 ha"
+
+[[lake]]
+id = 1355888
+chosen = "random"
+label = "China"
+belt = "north 40-55"
+size = "50-200 ha"
+
+[[lake]]
+id = 860846
+chosen = "random"
+label = "Canada"
+belt = "north 40-55"
+size = "50-200 ha"
+
+[[lake]]
+id = 1363383
+chosen = "random"
+label = "Kazakhstan"
+belt = "north 40-55"
+size = "50-200 ha"
+
+[[lake]]
+id = 110539
+chosen = "random"
+label = "United States of America"
+belt = "north 40-55"
+size = "200-1000 ha"
+
+[[lake]]
+id = 81341
+chosen = "random"
+label = "Canada"
+belt = "north 40-55"
+size = "200-1000 ha"
+
+[[lake]]
+id = 167422
+chosen = "random"
+label = "Kazakhstan"
+belt = "north 40-55"
+size = "200-1000 ha"
+
+[[lake]]
+id = 168517
+chosen = "random"
+label = "Ukraine"
+belt = "north 40-55"
+size = "200-1000 ha"
+
+[[lake]]
+id = 172017
+chosen = "random"
+label = "Spain"
+belt = "north 40-55"
+size = "200-1000 ha"
+
+[[lake]]
+id = 7043
+chosen = "random"
+label = "Canada"
+belt = "north 40-55"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 13312
+chosen = "random"
+label = "Russia"
+belt = "north 40-55"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 14322
+chosen = "random"
+label = "Bosnia and Herzegovina"
+belt = "north 40-55"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 13523
+chosen = "random"
+label = "Kazakhstan"
+belt = "north 40-55"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 9197
+chosen = "random"
+label = "Harlan County Lake, United States of America"
+belt = "north 40-55"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 611132
+chosen = "random"
+label = "United States of America"
+belt = "north 55-72"
+size = "10-50 ha"
+
+[[lake]]
+id = 586598
+chosen = "random"
+label = "Canada"
+belt = "north 55-72"
+size = "10-50 ha"
+
+[[lake]]
+id = 1302711
+chosen = "random"
+label = "Latvia"
+belt = "north 55-72"
+size = "10-50 ha"
+
+[[lake]]
+id = 1179278
+chosen = "random"
+label = "Russia"
+belt = "north 55-72"
+size = "10-50 ha"
+
+[[lake]]
+id = 1288630
+chosen = "random"
+label = "Norway"
+belt = "north 55-72"
+size = "10-50 ha"
+
+[[lake]]
+id = 35100
+chosen = "random"
+label = "Canada"
+belt = "north 55-72"
+size = "50-200 ha"
+
+[[lake]]
+id = 141505
+chosen = "random"
+label = "Russia"
+belt = "north 55-72"
+size = "50-200 ha"
+
+[[lake]]
+id = 1200926
+chosen = "random"
+label = "Sweden"
+belt = "north 55-72"
+size = "50-200 ha"
+
+[[lake]]
+id = 1270764
+chosen = "random"
+label = "Finland"
+belt = "north 55-72"
+size = "50-200 ha"
+
+[[lake]]
+id = 1280821
+chosen = "random"
+label = "Norway"
+belt = "north 55-72"
+size = "50-200 ha"
+
+[[lake]]
+id = 130306
+chosen = "random"
+label = "Russia"
+belt = "north 55-72"
+size = "200-1000 ha"
+
+[[lake]]
+id = 140254
+chosen = "random"
+label = "Sweden"
+belt = "north 55-72"
+size = "200-1000 ha"
+
+[[lake]]
+id = 57218
+chosen = "random"
+label = "Canada"
+belt = "north 55-72"
+size = "200-1000 ha"
+
+[[lake]]
+id = 156015
+chosen = "random"
+label = "Finland"
+belt = "north 55-72"
+size = "200-1000 ha"
+
+[[lake]]
+id = 55950
+chosen = "random"
+label = "United States of America"
+belt = "north 55-72"
+size = "200-1000 ha"
+
+[[lake]]
+id = 5005
+chosen = "random"
+label = "Canada"
+belt = "north 55-72"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 12933
+chosen = "random"
+label = "Russia"
+belt = "north 55-72"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 13211
+chosen = "random"
+label = "Lithuania"
+belt = "north 55-72"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 12452
+chosen = "random"
+label = "Finland"
+belt = "north 55-72"
+size = "1000-10000 ha"
+
+[[lake]]
+id = 12984
+chosen = "random"
+label = "Sweden"
+belt = "north 55-72"
+size = "1000-10000 ha"

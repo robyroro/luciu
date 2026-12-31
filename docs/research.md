@@ -30,7 +30,7 @@ The water index is not new, nor are global water maps. What may be worth describ
 
 ## Missing before submission
 
-- [ ] a validation sample drawn after the rules were frozen
+- [ ] a validation sample drawn after the rules were frozen: [drawn](../experiments/blind/README.md), not measured
 - [ ] hand-labelled images by two people, with their agreement
 - [ ] comparison with at least one method that does not share the index
 - [ ] literature review

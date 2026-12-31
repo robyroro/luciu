@@ -1,0 +1,2 @@
+hylak_id,name,nearest_settlement,managed_as,usual_ha,mean_2016_2018_ha,mean_2024_2026_ha,change_pct_per_decade,change_low95,change_high95,p_value,q_value,verdict,green_share_of_changed_area,smallest_on,smallest_ha,country,lon,lat,ha_2016,ha_2017,ha_2018,ha_2019,ha_2020,ha_2021,ha_2022,ha_2023,ha_2024,ha_2025,ha_2026
+167093,Lac de la Haute-Sûre,Buurgfried,reservoir,172.84,171.6,168.56,-1.62,-6.981,2.083,0.276,0.276,stable,,20250710,149.56,LU,5.917,49.905,172.04,171.96,170.8,170.72,166.56,177.6,172.84,169.8,172.96,163.48,169.24

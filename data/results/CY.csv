@@ -1,0 +1,2 @@
+hylak_id,name,nearest_settlement,managed_as,usual_ha,mean_2016_2018_ha,mean_2024_2026_ha,change_pct_per_decade,change_low95,change_high95,p_value,q_value,verdict,green_share_of_changed_area,smallest_on,smallest_ha,country,lon,lat,ha_2016,ha_2017,ha_2018,ha_2019,ha_2020,ha_2021,ha_2022,ha_2023,ha_2024,ha_2025,ha_2026
+174655,Techniti Limni Kouri,Álassa,reservoir,222.72,84.16,121.253,-0.18,-93.87,77.856,1.0,1.0,uncertain,,20180926,67.36,CY,32.924,34.746,85.36,85.52,81.6,248.64,248.6,206.8,222.72,189.56,144.08,86.32,133.36

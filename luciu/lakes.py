@@ -4,6 +4,7 @@ import pyogrio
 from .config import CACHE, EU, RAW
 
 SHP = RAW / "hl" / "HydroLAKES_polys_v10_shp" / "HydroLAKES_polys_v10.shp"
+HYDROLAKES = "HydroLAKES 1.0"
 COLUMNS = ["Hylak_id", "Lake_name", "Country", "Lake_type", "Lake_area", "Elevation"]
 
 

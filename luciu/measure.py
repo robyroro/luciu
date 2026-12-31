@@ -1,6 +1,7 @@
 """Reads the images and measures every lake, one map tile at a time.
 
-Finished tiles are kept in data/cache, so an interrupted run continues where it stopped.
+Finished tiles are kept in data/cache, so an interrupted run continues where it stopped. The folder's manifest.json
+records the settings; a run with other settings refuses to reuse it.
 """
 import argparse
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
@@ -20,8 +21,9 @@ from shapely.geometry import box
 from shapely.strtree import STRtree
 
 from . import config as c
-from .lakes import country_lakes, european_lakes
+from .lakes import HYDROLAKES, country_lakes, european_lakes
 from .scenes import find
+from .store import Job, StaleCache, atomic, outlines_digest
 from .water import UNKNOWN, WATER, classify, lake_water, reflectance
 
 GDAL = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif",
@@ -29,6 +31,8 @@ GDAL = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTE
             GDAL_HTTP_TIMEOUT="60", GDAL_HTTP_CONNECTTIMEOUT="15", GDAL_CACHEMAX=256,
             VSI_CACHE="TRUE", VSI_CACHE_SIZE="2000000", GDAL_INGESTED_BYTES_AT_OPEN="32768")
 PROCESSES, THREADS = 5, 8
+METHOD = "s2-summer-1"   # the published yearly method; changing how pixels are judged needs a new name
+SOURCE = "sentinel-2-l2a, Microsoft Planetary Computer"
 
 
 def open_image(href, tries=4):
@@ -144,9 +148,11 @@ class Lake:
         self.years = list(years)
         n = len(self.years)
         self.wet, self.clear = np.zeros((n, *size), "uint8"), np.zeros((n, *size), "uint8")
-        self.lock, self.dates = Lock(), []
+        self.lock, self.dates, self.added = Lock(), [], set()
+        self.hidden = None  # filled by yearly(): pixels no clear image ever showed
 
     def add(self, labels, year, look):
+        """Count one look. Adding the same look again changes nothing."""
         seen = labels != UNKNOWN
         i = self.years.index(year)
         hidden = 1 - seen[self.zone].mean()
@@ -154,15 +160,21 @@ class Lake:
         if hidden <= c.MAX_UNKNOWN:
             area = lake_water(labels, self.zone, self.core).sum() * self.pixel_ha
         with self.lock:
+            if (year, look) in self.added:
+                return
+            self.added.add((year, look))
+            if self.clear.dtype == np.uint8 and len(self.added) > 255:  # 8 bits are enough for a few looks, not for hundreds
+                self.wet, self.clear = self.wet.astype("uint32"), self.clear.astype("uint32")
             self.wet[i] += labels == WATER
             self.clear[i] += seen
             self.dates.append((self.id, year, look[:8], round(float(hidden), 4), area))
 
     def yearly(self):
         rows, maps = [], []
+        self.hidden = (self.clear == 0) & self.zone
         for i, year in enumerate(self.years):
             clear, wet = self.clear[i], self.wet[i]
-            m = np.where(2 * wet.astype("uint16") >= np.maximum(clear, 1), WATER, 0).astype("uint8")
+            m = np.where(2 * wet.astype("uint32") >= np.maximum(clear, 1), WATER, 0).astype("uint8")
             m[clear == 0] = UNKNOWN
             lake = lake_water(m, self.zone, self.core)
             unknown = float((clear[self.zone] == 0).mean())
@@ -192,7 +204,9 @@ def _warped(band, lake):
 
 
 def read_labels(item, lakes, tries=3):
+    """[(lake, labels)] in the order asked for. All or nothing: a retry starts from an empty list."""
     for attempt in range(tries):
+        out = []
         try:
             with rasterio.Env(**GDAL), open_image(item.scl) as scl, open_image(item.swir) as swir, \
                     open_image(item.green) as green:
@@ -202,8 +216,8 @@ def read_labels(item, lakes, tries=3):
                     else:
                         s, w, g = _warped(scl, lake), _warped(swir, lake), _warped(green, lake)
                     s = np.where((w == 0) | (g == 0), 0, s)
-                    yield lake, classify(reflectance(g, item.baseline), reflectance(w, item.baseline), s)
-            return
+                    out.append((lake, classify(reflectance(g, item.baseline), reflectance(w, item.baseline), s)))
+            return out
         except rasterio.errors.RasterioError:
             if attempt == tries - 1:
                 raise
@@ -211,16 +225,18 @@ def read_labels(item, lakes, tries=3):
 
 
 def _process_item(item, jobs):
-    """jobs: list of (lake, year, look). Reads may be retried, so results are added only once complete."""
+    """jobs: list of (lake, year, look). Results are added only once the whole image was read."""
     done = list(read_labels(item, [j[0] for j in jobs]))
-    for (lake, labels), (_, year, look) in zip(done[-len(jobs):], jobs):
+    for (got, labels), (lake, year, look) in zip(done, jobs, strict=True):
+        if got is not lake:
+            raise RuntimeError(f"image {look}: labels of lake {got.id} offered to lake {lake.id}")
         lake.add(labels, year, look)
 
 
 def _process_mosaic(lake, year, look, items):
     full = np.full((lake.h, lake.w), UNKNOWN, "uint8")
     for item in items:
-        *_, (_, labels) = read_labels(item, [lake])
+        [(_, labels)] = read_labels(item, [lake])
         full = np.where(full == UNKNOWN, labels, full)
     lake.add(full, year, look)
 
@@ -264,35 +280,48 @@ def measure_tile(tag, tile, lakes, looks, items, grid, neighbours):
         rows += r
         dates += o.dates
         maps[f"m{hid}"] = np.packbits(m)
+        if o.hidden.any():
+            maps[f"u{hid}"] = np.packbits(o.hidden)
         maps[f"g{hid}"] = np.array([*m.shape, o.epsg, o.x0, o.y1, o.pixel], float)
-    np.savez_compressed(folder / f"{tile}.npz", **maps)
-    pd.DataFrame(dates, columns=["hylak_id", "year", "date", "hidden", "area_ha"]).to_parquet(folder / f"{tile}.dates.parquet")
-    pd.DataFrame(rows, columns=["hylak_id", "year", "area_ha", "clear_looks", "unknown"]).to_parquet(target)
+    with atomic(folder / f"{tile}.npz") as t:
+        np.savez_compressed(t, **maps)
+    with atomic(folder / f"{tile}.dates.parquet") as t:
+        pd.DataFrame(dates, columns=["hylak_id", "year", "date", "hidden", "area_ha"]).to_parquet(t)
+    with atomic(target) as t:  # last: its presence means the tile is done
+        pd.DataFrame(rows, columns=["hylak_id", "year", "area_ha", "clear_looks", "unknown"]).to_parquet(t)
     return tile, len(calls), failed
 
 
-def run(tag, lakes, max_cloud=c.MAX_TILE_CLOUD):
+def settings(lakes, max_cloud):
+    """Everything that changes the numbers. Two runs may share a cache only if all of this is equal."""
+    return dict(method=METHOD, source=SOURCE, outlines=HYDROLAKES, lakes=outlines_digest(lakes), years=list(c.YEARS), months=list(c.MONTHS),
+                looks_per_month=c.LOOKS_PER_MONTH, max_cloud=max_cloud, pixel_m=c.PIXEL, buffer_m=c.BUFFER, max_unknown=c.MAX_UNKNOWN)
+
+
+def run(tag, lakes, max_cloud=c.MAX_TILE_CLOUD, neighbours=None, adopt=False):
     t0 = time.time()
     folder = c.CACHE / tag
-    folder.mkdir(parents=True, exist_ok=True)
+    job = Job(folder, settings(lakes, max_cloud), adopt)
     plan = folder / "items.pkl"
     if plan.exists():
         items = pd.read_pickle(plan)
     else:
         items = find(search_boxes(lakes), c.YEARS, c.MONTHS, max_cloud)
-        items.to_pickle(plan)
+        with atomic(plan) as t:
+            items.to_pickle(t)
     grid_file = folder / "grids.pkl"
     if grid_file.exists():
         grids = pd.read_pickle(grid_file)
     else:
         grids = tile_grids(items)
-        pd.to_pickle(grids, grid_file)
+        with atomic(grid_file) as t:
+            pd.to_pickle(grids, t)
     lakes = lakes.copy()
     lakes["home"], lakes["tiles"] = assign_tiles(lakes, grids)
     looks = choose_looks(lakes, items)
     print(f"{tag}: {len(lakes)} lakes, {len(items)} images listed, {len(looks)} lake looks, "
           f"{lakes.home.nunique()} tiles, planned in {time.time() - t0:.0f}s", flush=True)
-    everything = european_lakes()
+    everything = european_lakes() if neighbours is None else neighbours
     jobs = []
     for tile, g in lakes.groupby("home"):
         used = {t for ts in g.tiles for t in ts}
@@ -301,16 +330,18 @@ def run(tag, lakes, max_cloud=c.MAX_TILE_CLOUD):
         l, b, r, t = g.total_bounds
         jobs.append((tag, tile, g, wanted, it, grids[tile], everything.cx[l - .05:r + .05, b - .05:t + .05]))
     jobs.sort(key=lambda j: -len(j[3]))
-    bad = []
     with ProcessPoolExecutor(PROCESSES) as pool:
         futures = {pool.submit(measure_tile, *j): j[1] for j in jobs}
         for n, f in enumerate(as_completed(futures), 1):
             try:
                 tile, calls, failed = f.result()
+                if calls or tile not in job.data["tasks"]:  # a tile found in the cache keeps its first report
+                    job.task(tile, status="done", images=calls, unreadable=failed)
                 print(f"[{n}/{len(jobs)}] {tile} {calls} images, {failed} failed, {time.time() - t0:.0f}s", flush=True)
             except Exception as e:
-                bad.append(futures[f])
+                job.task(futures[f], status="failed", error=f"{type(e).__name__}: {e}"[:300])
                 print(f"[{n}/{len(jobs)}] {futures[f]} FAILED {e}", flush=True)
+    bad = job.finish()
     print(f"done in {time.time() - t0:.0f}s, {len(bad)} tiles failed {bad}", flush=True)
     return bad
 
@@ -322,11 +353,12 @@ def main():
     p.add_argument("--ids", help="comma separated HydroLAKES ids, for a quick trial")
     p.add_argument("--tag")
     p.add_argument("--max-cloud", type=int, default=c.MAX_TILE_CLOUD)
+    p.add_argument("--adopt", action="store_true", help="accept a cache folder from before 0.2, which does not record its settings")
     a = p.parse_args()
     lakes = pd.concat([country_lakes(k, a.min_km2) for k in a.countries.split(",")]).reset_index(drop=True)
     if a.ids:
         lakes = lakes[lakes.hylak_id.isin([int(i) for i in a.ids.split(",")])].reset_index(drop=True)
-    raise SystemExit(bool(run(a.tag or a.countries, lakes, a.max_cloud)))
+    raise SystemExit(bool(run(a.tag or a.countries, lakes, a.max_cloud, adopt=a.adopt)))
 
 
 if __name__ == "__main__":

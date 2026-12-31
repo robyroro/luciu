@@ -12,6 +12,8 @@ FIELDS = ["id", "geometry", "links", "assets.B03.href", "assets.B11.href", "asse
           "properties.datetime", "properties.eo:cloud_cover", "properties.s2:mgrs_tile",
           "properties.s2:processing_baseline", "properties.proj:epsg", "properties.proj:code"]
 
+COLUMNS = ["id", "time", "year", "month", "cloud", "tile", "baseline", "green", "swir", "scl", "visual", "geometry", "look"]
+
 
 def _post(session, body, tries=9):
     """The service is free and shared: when it asks for a pause, wait as long as it says."""
@@ -21,6 +23,8 @@ def _post(session, body, tries=9):
             r = session.post(API, json=body, timeout=90)
             if r.ok:
                 return r.json()
+            if 400 <= r.status_code < 500 and r.status_code not in (408, 425, 429):
+                raise RuntimeError(f"image search refused ({r.status_code}): {r.text[:200]}")
             wait = max(wait, float(r.headers.get("Retry-After") or 0))
         except (requests.RequestException, ValueError):
             pass
@@ -54,6 +58,8 @@ def find(boxes, years, months, max_cloud, workers=3):
     jobs = [(b, y, m, max_cloud) for b in boxes for y in years for m in months]
     with ThreadPoolExecutor(workers) as pool:
         rows = [r for part in pool.map(lambda j: _month(*j), jobs) for r in part]
+    if not rows:
+        return pd.DataFrame(columns=COLUMNS)
     df = pd.DataFrame(rows)
     df["look"] = df.id.str.split("_").str[2]  # shared by all tiles of one satellite pass
     df = df.sort_values("baseline").drop_duplicates(["tile", "look"], keep="last")

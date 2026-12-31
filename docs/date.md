@@ -10,7 +10,7 @@ Un rând este un lac. Codarea este UTF-8, separatorul este virgula, zecimalele a
 | `nearest_settlement` | cea mai apropiată localitate |
 | `managed_as` | `reservoir` = are un baraj cunoscut, `fishpond` = heleșteu, gol = niciunul cunoscut |
 | `usual_ha` | suprafața obișnuită: valoarea sub care se află 80% din veri |
-| `mean_2016_2018_ha`, `mean_2024_2026_ha` | media primelor și a ultimelor trei veri |
+| `mean_2016_2018_ha`, `mean_2024_2026_ha` | media primelor și a ultimelor trei veri **care au o suprafață**; la circa 170 de lacuri norii au făcut ca acestea să fie alți ani decât spune numele coloanei (vezi coloanele `ha_`) |
 | `change_pct_per_decade` | schimbarea în 10 ani, în procente din suprafața obișnuită (pantă Theil–Sen, limitată la −100) |
 | `change_low95`, `change_high95` | intervalul de încredere de 95% |
 | `p_value` | testul Mann–Kendall |
@@ -30,6 +30,14 @@ Un rând este un lac. Codarea este UTF-8, separatorul este virgula, zecimalele a
 Corecția se face pe țări. În Suedia și Finlanda sunt mii de lacuri, iar cu unsprezece veri niciunul nu trece pragul; pentru alte reguli folosiți direct `p_value` și `change_pct_per_decade`.
 
 O vară este „aproape fără apă” dacă apa la vedere ocupă sub 10% din suprafața obișnuită. Lacul poate fi secat, golit sau acoperit de plante.
+
+## Cât atârnă verdictul de alegerile noastre
+
+Dacă ținem cont că verile vecine seamănă între ele, din cele 381 de lacuri în scădere din România rămân 210, iar din cele 202 din UE rămân 105. Fără verile 2016–2018 rămân 188 și 91. Niciun lac nu trece la verdictul opus. Tabelul complet e în [methodology.md](methodology.md#how-much-the-verdicts-depend-on-our-choices).
+
+## Lacurile din lume, lună de lună
+
+Tabelele din `web/data/world/` au altă structură, explicată în [observations.md](observations.md) (în engleză).
 
 ## Fișierele hărții
 

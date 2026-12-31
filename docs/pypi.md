@@ -36,13 +36,14 @@ summary, areas, shores = measure(gpd.read_file("lakes.geojson"))
 
 For each month, the three clearest images that show the whole lake are read at 20 m. A pixel is water when it reflects more green than short-wave infrared light (MNDWI above 0), or when it is nearly black and ESA's own classification calls it water. Clouds are left out. The area of a summer is everything that was water in at least half of the clear images, within 120 m of the outline. The trend is a Theil-Sen slope with a Mann-Kendall test, corrected for the number of lakes you pass in.
 
-On 89 Romanian lakes chosen at random, areas measured this way typically differ by 1.4% from Landsat.
+Checked against Landsat on Romanian lakes drawn at random and not used for tuning, the typical difference is 1.4% of the lake's area for lakes over 10 hectares (74 lakes, 809 lake-summers); one measurement in ten differs by more than 6.6%. Landsat uses the same water index, so this is a check by another satellite, not by another method. More in the [methodology](https://github.com/robyroro/luciu/blob/main/docs/methodology.md).
 
 ## What it cannot tell you
 
 - Why the water changed. Drought, pumping, dams and deliberate draining can look the same.
 - Depth or volume.
 - Water hidden under reeds or floating plants, which counts as lost.
+- Whether a year was dry because nothing was seen: a year without enough clear images is left empty, never counted as zero.
 - Very small ponds: under about 5 hectares the 20 m pixels are too coarse.
 
 The same code measured the lakes of Romania and the EU: see the [map](https://robyroro.github.io/luciu/) and the [source](https://github.com/robyroro/luciu).

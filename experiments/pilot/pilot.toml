@@ -101,8 +101,9 @@ chosen = "known event"
 label = "Lake Nuntași, Romania"
 name = "Lacul Nuntași"
 climate = "semi-arid"
-event = "dried out at the end of summer 2020"
-event_ro = "a secat la sfârșitul verii 2020"
+event = "about 95% dry in August 2020, reconnected to its neighbours by the end of October"
+event_ro = "secat în proporție de 95% în august 2020, legat din nou de lacurile vecine până la sfârșitul lui octombrie"
+source = "https://financialintelligence.ro/dupa-ce-secase-in-proportie-de-95-lacul-nuntasi-din-rezervatia-biosferei-delta-dunarii-are-din-nou-apa/"
 
 [[lake]]
 id = 16612

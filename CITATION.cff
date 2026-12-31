@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use Luciu, please cite the software and name the data it is built on: Copernicus Sentinel-2, USGS Landsat and HydroLAKES."
+type: software
+title: "Luciu: open water of lakes from free satellite images"
+authors:
+  - family-names: "Vind-Gardoș"
+    given-names: "Robert"
+repository-code: "https://github.com/robyroro/luciu"
+url: "https://robyroro.github.io/luciu/"
+license: MIT
+keywords: [lakes, surface water, remote sensing, Sentinel-2, Landsat, reproducible research]
+references:
+  - type: article
+    title: "Estimating the volume and age of water stored in global lakes using a geo-statistical approach"
+    authors:
+      - {family-names: Messager, given-names: Mathis Loïc}
+      - {family-names: Lehner, given-names: Bernhard}
+      - {family-names: Grill, given-names: Günther}
+      - {family-names: Nedeva, given-names: Irena}
+      - {family-names: Schmitt, given-names: Oliver}
+    journal: "Nature Communications"
+    volume: 7
+    start: 13603
+    year: 2016
+    doi: 10.1038/ncomms13603
+  - type: article
+    title: "High-resolution mapping of global surface water and its long-term changes"
+    authors:
+      - {family-names: Pekel, given-names: Jean-François}
+      - {family-names: Cottam, given-names: Andrew}
+      - {family-names: Gorelick, given-names: Noel}
+      - {family-names: Belward, given-names: Alan S.}
+    journal: "Nature"
+    volume: 540
+    start: 418
+    end: 422
+    year: 2016
+    doi: 10.1038/nature20584

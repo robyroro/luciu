@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.2.0 (not released yet)
+
+### Added
+- **Any lake in HydroLAKES**, chosen by country, continent, box, size, kind or id (`luciu.catalog`), with stable ids, also for your own outlines.
+- **Months**: Sentinel-2 or Landsat, one versioned table, a reason for every missing month (`luciu.observe`, `luciu.observations`). Runs continue where they stopped and take in new months.
+- **Unusual months**, compared with the same month of at least six earlier years; thresholds tested by simulation (`luciu.anomaly`).
+- **A pilot of 17 lakes on six continents**, 2016–2026, checked against Landsat, JRC Global Surface Water and four known events.
+- **World view on the map**: monthly, same-month and yearly charts, a calendar of what could be measured, continent and country filters, the image used, addresses that name the lake and the month.
+- Dataset builder with checksums and a licence for each file (`luciu.dataset`). Nothing is uploaded.
+- Methodology, data dictionary, reproduction guide, audit of the first version.
+
+### Fixed
+- A cache made with other settings was silently reused. It is now refused.
+- Interrupted writes could leave half a file; a retry could count the same summer twice.
+- Pixels nobody had seen were treated as dry land when explaining what replaced the water.
+- Images from late November 2026 on name their tile differently in the catalogue, which stopped the program.
+- More than 255 lakes in one picture overflowed the 8-bit lake labels.
+- The map drew a shoreline for summers without an accepted area (one Romanian lake, three summers).
+- The map now names the years behind "first" and "last three summers" when clouds made them other years.
+
+### Corrected claims
+- The 1.4% typical difference from Landsat belongs to 74 lakes over 10 ha, not to all 89 test lakes.
+- Counts of shrinking lakes depend on the test: with a correction for years that resemble their neighbours, 210 instead of 381 in Romania and 105 instead of 202 in the EU.
+
+### Unchanged
+- The published tables and verdicts for Romania and the EU, the `luciu` command and its results.
+
+## 0.1.1
+First version on PyPI: summer areas and trends for any outline or box; map and report for Romania and the EU.

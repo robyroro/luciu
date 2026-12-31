@@ -1,0 +1,11 @@
+{
+  "title": "Luciu: open water of lakes from free satellite images",
+  "upload_type": "software",
+  "description": "Python package, reproducible experiments and a static web map that measure the open water of lakes, summer by summer and month by month, from Sentinel-2 and Landsat images. The numbers show change in open water, not its cause.",
+  "creators": [{"name": "Vind-Gardoș, Robert"}],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": ["lakes", "surface water", "remote sensing", "Sentinel-2", "Landsat", "reproducible research"],
+  "notes": "The source code is MIT. The data tables for Romania and the EU hold names from OpenStreetMap contributors and are distributed under ODbL 1.0. Contains modified Copernicus Sentinel data 2016-2026. Outlines: HydroLAKES 1.0, CC BY 4.0."
+}

@@ -7,17 +7,34 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix: { os: [ubuntu-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.13", cache: pip }
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q
-      - run: node --input-type=module --check < web/app.js
+      - name: The page's scripts can be parsed
+        shell: bash
+        run: for f in web/*.js; do node --input-type=module --check < "$f" || exit 1; done
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install build && python -m build
+      - name: The installed package works away from the source
+        run: |
+          python -m venv /tmp/clean && /tmp/clean/bin/pip install -q dist/*.whl
+          cd /tmp && /tmp/clean/bin/luciu --help
+          /tmp/clean/bin/python -c "from luciu import anomaly, observations, observe, publish; assert publish.iso2()['Kenya'] == 'KE'"
 
   site:
-    needs: test
+    needs: [test, package]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write }

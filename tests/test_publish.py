@@ -4,6 +4,7 @@ import json
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pytest
 from shapely.geometry import box
 
 from luciu import anomaly, observations as obs, publish
@@ -38,6 +39,7 @@ def test_country_codes_are_unique():
     assert len(publish.iso2()) == 183 and len(set(codes)) == len(codes) and publish.iso2()["Kenya"] == "KE"
 
 
+@pytest.mark.skipif(not (publish.WEB / "index.json").exists(), reason="the website is not part of the package")
 def test_published_page_and_its_index_agree():
     """The committed files, as the browser will read them."""
     site = json.loads((publish.WEB / "index.json").read_text("utf-8"))

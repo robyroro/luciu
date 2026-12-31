@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "luciu"
-version = "0.1.1"
-description = "Summer water area of any lake, year by year, from free Sentinel-2 images"
+version = "0.2.0.dev0"
+description = "Open water of any lake, summer by summer or month by month, from free satellite images"
 readme = "docs/pypi.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -35,4 +35,9 @@ luciu = "luciu.anywhere:main"
 packages = ["luciu"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/luciu", "/tests", "/docs", "/README.md", "/LICENSE"]
+include = ["/luciu", "/tests", "/docs", "/experiments/**/*.py", "/experiments/**/*.toml", "/README.md", "/CHANGELOG.md", "/CITATION.cff", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: asks the real image catalogue; run on purpose with `pytest -m live`"]
+addopts = "-m 'not live'"

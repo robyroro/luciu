@@ -2,7 +2,7 @@ import * as maplibregl from './vendor/maplibre-gl.mjs';
 import { T, HOW, fmt } from './i18n.js';
 import { $, el, svg, tip } from './dom.js';
 import { INK, bars } from './charts.js';
-import { panel, period, lastSeen } from './monthly.js';
+import { panel, period, lastSeen, basisRange } from './monthly.js';
 import * as atlas from './atlas.js';
 
 let site; let YEARS = []; // from data/index.json: which areas exist, for which years, in which files
@@ -223,6 +223,12 @@ function windows(l) {
   const name = (y) => (y[y.length - 1] - y[0] === y.length - 1 ? `${y[0]}–${y[y.length - 1]}` : t().and(y));
   return { from: name(seen.slice(0, 3)), to: name(seen.slice(-3)) };
 }
+const summers = (l) => l.a.filter((v) => v != null).length;
+// the verdict in a few words, with the years behind it
+function verdict(l) {
+  const k = t(); const c = monthly() ? basisRange(l) : [summers(l)];
+  return c ? `${k.v[l.v]} (${k.over[info().period](...c)})` : k.v[l.v];
+}
 function sentences(l) {
   const k = t(); const pct = l.f > 0 ? Math.round((100 * Math.abs(l.l - l.f)) / l.f) : null;
   const v = { f: n(l.f), l: n(l.l), u: n(l.u), pct, ...windows(l) };
@@ -236,7 +242,7 @@ function sentences(l) {
   if (l.k) why.push(k.managed[l.k]);
   else if (l.v === 'shrinking' && l.l < 0.1 * l.f) why.push(k.gone);
   if (l.v !== 'stable' && l.md && l.ma < 0.9 * Math.min(...l.a.filter((x) => x != null))) why.push(k.low(n(l.ma), l.md));
-  return [main, why.join(' ')];
+  return [main, k.basis(summers(l), YEARS[0], YEARS[YEARS.length - 1]), why.join(' ')];
 }
 
 async function openLake(l) {
@@ -250,7 +256,7 @@ async function openLake(l) {
   lake.rings = lake.rings.map((r) => (typeof r === 'number' ? r : unpack(r))).map((r, i, all) => (typeof r === 'number' ? all[r] : r))
     .map((r, i) => (l.a[i] == null ? null : r)); // too few clear images for an area means too few for a shoreline
   current = lake;
-  const [main, why] = sentences(l);
+  const [main, years, why] = sentences(l);
   const rings = ringsPicture(lake); const pics = photos(lake, l);
   const out = el('output'); const ha = el('strong');
   const range = el('input', { type: 'range', min: 0, max: YEARS.length - 1, step: 1 }); range.setAttribute('aria-label', k.year);
@@ -262,7 +268,7 @@ async function openLake(l) {
   };
   range.oninput = () => set(+range.value);
   box.replaceChildren(...heading(l),
-    el('p', { className: 'say', textContent: main }), ...(why ? [el('p', { className: 'why', textContent: why })] : []),
+    el('p', { className: 'say', textContent: main }), el('p', { className: 'basis', textContent: years }), ...(why ? [el('p', { className: 'why', textContent: why })] : []),
     el('h2', { textContent: k.rings }), rings.s, el('div', { className: 'year' }, out, range, ha), el('p', { className: 'note', textContent: k.ringsNote }),
     ...(pics ? pics.nodes : []), el('h2', { textContent: k.chart }), ch.s,
     ...(lake.past ? [el('h2', { textContent: k.past }), longChart(lake.past), el('p', { className: 'note', textContent: k.pastNote })] : []),
@@ -358,7 +364,7 @@ async function startMap() {
     'circle-stroke-width': ['match', ['get', 'v'], ['uncertain', 'unjudged'], 1.2, 0.8],
     'circle-stroke-color': ['match', ['get', 'v'], ['uncertain', 'unjudged'], COLOR.stable, '#ffffff'] } });
   const find = (e) => data[state.area].find((l) => l.id === e.features[0].properties.id);
-  map.on('mousemove', 'lakes', (e) => { map.getCanvas().style.cursor = 'pointer'; const l = find(e); if (l) tip(e.originalEvent, title(l), `${t().v[l.v]}, ${n(monthly() ? l.u : l.l)} ha`); });
+  map.on('mousemove', 'lakes', (e) => { map.getCanvas().style.cursor = 'pointer'; const l = find(e); if (l) tip(e.originalEvent, title(l), `${verdict(l)}, ${n(monthly() ? l.u : l.l)} ha`); });
   map.on('mouseleave', 'lakes', () => { map.getCanvas().style.cursor = ''; $('tip').hidden = true; });
   map.on('click', 'lakes', (e) => { const l = find(e); if (l) location.hash = `${state.area}/${l.id}`; });
   // the small grey dots give way to the measured lakes drawn over them, and are easier to hit than they are large

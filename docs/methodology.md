@@ -108,7 +108,7 @@ The change must also cover 5% of the mapped outline. Version 1 lacked this, and 
 
 From `experiments/anomaly-thresholds`: about 4 to 8% of ordinary months are marked anyway. A halving is found 78 to 93% of the time in a lake that usually varies by 10%, but only 22 to 28% of the time in one that varies by 25%. **Most months cannot be judged at all**: in the pilot 1,835 of 2,227, because the archive starts in 2016 and white, cloudy or doubtful months do not count. Landsat months could stand in as earlier years, but only in [lakes where the two satellites agree](../experiments/landsat-history/RESULTS.md): 56 of the 86 that could be judged. This is not in use yet.
 
-**A verdict can change when more years are known.** In nine pilot lakes, Landsat years from 2013 to 2015 were added as a test, and [seven of nine unusual months](../experiments/landsat-history/BORROWED-RESULTS.md) were no longer unusual.
+**A verdict can change when more years are known.** In nine pilot lakes, Landsat years from 2013 to 2015 were added as a test, and [seven of nine unusual months](../experiments/landsat-history/BORROWED-RESULTS.md) were no longer unusual. The map therefore says next to each verdict how many years it rests on; `earlier_years` in `anomalies.csv` is the same number.
 
 ## How well it agrees with other sources
 

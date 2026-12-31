@@ -12,16 +12,25 @@ export function earlier(l, i) {
   return { count: v.length, low: Math.min(...v), high: Math.max(...v), usual: v.length ? median(v) : null };
 }
 
+// How many earlier years the verdict of month i rests on; 0 where there is no verdict.
+export const basis = (l, i) => (l.e[i] === '-' ? 0 : earlier(l, i).count);
+// Fewest and most years behind the verdicts that give the lake its colour on the map: the unusual months, or else all that were judged.
+export function basisRange(l) {
+  const c = [...l.e].flatMap((e, i) => ((l.v === 'odd' ? e === 'l' || e === 'h' : e === 'n') ? [basis(l, i)] : []));
+  return c.length ? [Math.min(...c), Math.max(...c)] : null;
+}
+
+// The verdict, what it rests on (empty without a verdict), and the rest.
 export function sentences(l, i, k, n) {
   const m = k.month(i % 12); const y = l.y0 + Math.floor(i / 12); const w = k.w;
-  if (l.a[i] == null) return [w.none(m, y), w.why[l.q[i]]];
+  if (l.a[i] == null) return [w.none(m, y), '', w.why[l.q[i]]];
   const e = earlier(l, i); const now = n(l.a[i]);
   // outside everything seen before, yet not unusual: too small a change, or a lake that varies a lot
   const beyond = l.a[i] > e.high && now !== n(e.high) ? 'more' : l.a[i] < e.low && now !== n(e.low) ? 'less' : 'n';
-  const said = l.e[i] === '-' ? [w.plain(m, y, now), l.q[i] === '1' ? w.why['1'] : w.few(m, e.count, l.min)]
-    : [w.says[l.e[i] === 'n' ? beyond : l.e[i]](m, y, now), w.before(e.count, n(e.low), n(e.high), n(e.usual))];
-  if (l.m[i] >= 3) said[1] += ` ${w.row(l.m[i])}`;
-  if (l.e[i] === 'l') said[1] += ` ${w.noCause}`;
+  const said = l.e[i] === '-' ? [w.plain(m, y, now), '', l.q[i] === '1' ? w.why['1'] : w.few(m, e.count, l.min)]
+    : [w.says[l.e[i] === 'n' ? beyond : l.e[i]](m, y, now), w.basis(e.count, l.min), w.before(n(e.low), n(e.high), n(e.usual))];
+  if (l.m[i] >= 3) said[2] += ` ${w.row(l.m[i])}`;
+  if (l.e[i] === 'l') said[2] += ` ${w.noCause}`;
   return said;
 }
 
@@ -35,8 +44,9 @@ const sign = (q) => { const g = svg('g'); g.append(svg('rect', { x: 0.5, y: 1.5,
 export function panel(l, ctx) {
   const { k, n } = ctx; const w = k.w; let now = 0; let view = 'all'; let shown;
   const name = (i) => `${k.month(i % 12)} ${l.y0 + Math.floor(i / 12)}`;
-  const about = (i) => [name(i), [l.a[i] == null ? w.short[l.q[i]] : `${n(l.a[i])} ha`, l.ls[i] != null && `Landsat ${n(l.ls[i])} ha`, (l.e[i] === 'l' || l.e[i] === 'h') && w.odd[l.e[i]]].filter(Boolean).join(', ')];
-  const say = el('p', { className: 'say' }); const why = el('p', { className: 'why' }); say.setAttribute('aria-live', 'polite');
+  const odd = (i) => (l.e[i] === 'l' || l.e[i] === 'h' ? `${w.odd[l.e[i]]} ${w.than(basis(l, i))}` : '');
+  const about = (i) => [name(i), [l.a[i] == null ? w.short[l.q[i]] : `${n(l.a[i])} ha`, l.ls[i] != null && `Landsat ${n(l.ls[i])} ha`, odd(i)].filter(Boolean).join(', ')];
+  const say = el('p', { className: 'say' }); const why = el('p', { className: 'why' }); const years = el('p', { className: 'basis' }); for (const p of [say, years]) p.setAttribute('aria-live', 'polite');
   const out = el('output'); const ha = el('strong');
   const range = el('input', { type: 'range', min: 0, max: l.a.length - 1, step: 1 }); range.setAttribute('aria-label', w.choose);
   range.oninput = () => set(+range.value);
@@ -50,7 +60,7 @@ export function panel(l, ctx) {
     if (view === 'all') shown = months({ values: l.a, second: l.ls, odd: l.e, firstYear: l.y0, title: w.chart, n, say: about, pick: set });
     else if (view === 'same') {
       const at = yearsOf(now);
-      shown = bars({ chosen: INK.water, values: at.map((i) => l.a[i] ?? null), odd: at.map((i) => l.e[i]), labels, heads: at.map(name), title: w.views.same(k.month(now % 12)), n, missing: (r) => (at[r] < l.a.length ? w.short[l.q[at[r]]] : w.later), pick: (r) => at[r] < l.a.length && set(at[r]) });
+      shown = bars({ chosen: INK.water, values: at.map((i) => l.a[i] ?? null), odd: at.map((i) => l.e[i]), note: (r) => odd(at[r]), labels, heads: at.map(name), title: w.views.same(k.month(now % 12)), n, missing: (r) => (at[r] < l.a.length ? w.short[l.q[at[r]]] : w.later), pick: (r) => at[r] < l.a.length && set(at[r]) });
     } else shown = bars({ chosen: INK.water, values: l.yr, labels, heads: labels.map((_, r) => `${l.y0 + r}`), title: w.views.year, n, missing: () => w.fewMonths });
     plot.replaceChildren(shown.s);
     under.replaceChildren(...(view === 'all' ? [key(dot(INK.water), 'Sentinel-2'), ...(l.ls.some((v) => v != null) ? [key(dot(INK.second), w.second)] : [])] : view === 'year' ? [el('span', { textContent: w.yearRule })] : []),
@@ -78,18 +88,18 @@ export function panel(l, ctx) {
   function set(i) {
     const turn = i % 12 !== now % 12; now = i; range.value = i; out.textContent = name(i); range.setAttribute('aria-valuetext', about(i).join(': '));
     ha.textContent = l.a[i] == null ? '' : `${n(l.a[i])} ha`;
-    [say.textContent, why.textContent] = sentences(l, i, k, n);
+    [say.textContent, years.textContent, why.textContent] = sentences(l, i, k, n);
     if (turn) draw(); else mark();
     grid.set(i); photo(i); ctx.chosen(i);
   }
   const head = [w.month, 'Sentinel-2 (ha)', 'Landsat (ha)', w.state];
   const event = l.event && [el('h2', { textContent: w.known }), el('p', { className: 'note' }, capital(ctx.lang === 'ro' ? l.event.event_ro : l.event.event), ...(l.event.source ? [' (', el('a', { href: l.event.source, textContent: w.source, rel: 'noopener' }), ')'] : []), '. ', w.knownNote)];
   draw();
-  return { set, nodes: [el('div', { className: 'year wide' }, out, range, ha), say, why, views, // the slider comes first, so that longer sentences do not push it from under the hand
+  return { set, nodes: [el('div', { className: 'year wide' }, out, range, ha), say, years, why, views, // the slider comes first, so that longer sentences do not push it from under the hand
     plot, under,
     el('h2', { textContent: w.grid }), grid.s, signs, ...(l.rim > 0.05 ? [el('p', { className: 'note', textContent: w.rim })] : []),
     el('h2', { textContent: w.photo }), image, label, ...(event || []),
     el('details', {}, el('summary', { textContent: k.table }), el('table', {}, el('tr', {}, ...head.map((t) => el('th', { textContent: t, scope: 'col' }))),
       ...l.a.map((v, i) => el('tr', {}, el('td', { textContent: period(l, i) }), el('td', { textContent: v == null ? '' : n(v, 1) }), el('td', { textContent: l.ls[i] == null ? '' : n(l.ls[i], 1) }),
-        el('td', { textContent: [w.short[l.q[i]], w.odd[l.e[i]]].filter(Boolean).join(', ') })))))] };
+        el('td', { textContent: [w.short[l.q[i]], odd(i)].filter(Boolean).join(', ') })))))] };
 }

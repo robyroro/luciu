@@ -16,8 +16,8 @@ function scale(s, max, base, top, n) {
 const top1 = (...lists) => Math.max(...lists.flat().filter((v) => v != null), 1);
 const triangle = (x, y, up) => `M${x - 5} ${y}h10l-5 ${up ? -8 : 8}z`;
 
-// One bar per year. `heads`: what the tooltip calls each bar; `odd`: 'l', 'h' or nothing.
-export function bars({ values, labels, heads, title, n, missing, pick, odd = [], chosen = INK.odd }) {
+// One bar per year. `heads`: what the tooltip calls each bar; `odd`: 'l', 'h' or nothing; `note`: more words for the tooltip.
+export function bars({ values, labels, heads, title, n, missing, pick, odd = [], note = () => '', chosen = INK.odd }) {
   const H = 190; const base = 162; const step = (W - LEFT) / values.length;
   const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': title });
   const y = scale(s, top1(values), base, 12, n);
@@ -26,7 +26,7 @@ export function bars({ values, labels, heads, title, n, missing, pick, odd = [],
     const hit = svg('rect', { class: 'hit', x: LEFT + i * step, y: 0, width: step, height: H });
     const bar = svg('path', { d: `M${x} ${base}v${-(h - r)}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}v${h - r}z`, 'pointer-events': 'none' });
     if (pick) hit.onclick = () => pick(i); else hit.style.cursor = 'default';
-    hit.onpointermove = (e) => tip(e, heads[i], v == null ? missing(i) : `${n(v)} ha`);
+    hit.onpointermove = (e) => tip(e, heads[i], v == null ? missing(i) : [`${n(v)} ha`, note(i)].filter(Boolean).join(', '));
     hit.onpointerleave = hideTip;
     s.append(hit); if (v != null) s.append(bar);
     if (odd[i] === 'l' || odd[i] === 'h') s.append(svg('path', { d: triangle(x + w / 2, y(v) - (odd[i] === 'h' ? 5 : 13), odd[i] === 'h'), fill: INK.odd, 'pointer-events': 'none' }));

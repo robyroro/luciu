@@ -55,6 +55,8 @@ h1{font:italic 400 34px/1.14 var(--name);letter-spacing:-.012em;margin:10px 0 12
 #lake h1{margin:10px 0 2px}
 #lake .where{font-size:15px;margin-bottom:14px}
 .say{font-size:18px;line-height:1.4;margin:0 0 8px;max-width:40ch}
+.basis{margin:0 0 8px;font-weight:600;font-size:15px}
+.basis:empty{display:none}
 .why{margin:0 0 12px;color:var(--soft);max-width:52ch}
 .rings{display:block;width:100%;height:auto;max-height:340px;background:var(--shore);border-radius:4px}
 .rings path{vector-effect:non-scaling-stroke}

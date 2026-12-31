@@ -31,7 +31,8 @@ export const T = {
       plain: (m, y, a) => `În ${m} ${y} apa se întindea pe ${a} ha.`,
       none: (m, y) => `Pentru ${m} ${y} nu avem o suprafață.`,
       says: { n: (m, y, a) => `În ${m} ${y} apa se întindea pe ${a} ha, nimic neobișnuit față de anii dinainte.`, more: (m, y, a) => `În ${m} ${y} apa se întindea pe ${a} ha. E mai mult decât în anii dinainte, dar nu destul ca să spunem că e neobișnuit.`, less: (m, y, a) => `În ${m} ${y} apa se întindea pe ${a} ha. E mai puțin decât în anii dinainte, dar nu destul ca să spunem că e neobișnuit.`, l: (m, y, a) => `În ${m} ${y} erau doar ${a} ha de apă, neobișnuit de puțin pentru luna asta.`, h: (m, y, a) => `În ${m} ${y} erau ${a} ha de apă, neobișnuit de mult pentru luna asta.` },
-      before: (c, lo, hi, mid) => `În aceeași lună din cei ${c} ani măsurați înainte au fost între ${lo} și ${hi} ha, de regulă în jur de ${mid} ha.`,
+      basis: (c, min) => `Bazat pe ${c}${de(c)} ani dinainte${c === min ? ', minimul cerut' : ''}.`, than: (c) => `față de ${c}${de(c)} ani dinainte`,
+      before: (lo, hi, mid) => `În aceeași lună din acei ani au fost între ${lo} și ${hi} ha, de regulă în jur de ${mid} ha.`,
       few: (m, c, min) => `Nu spunem dacă e neobișnuit: ${c === 0 ? 'nu avem măsurători sigure' : c === 1 ? 'avem o singură măsurătoare sigură' : `avem doar ${c} măsurători sigure`} pentru ${m} din anii dinainte, iar pentru un verdict cerem cel puțin ${min}.`,
       row: (c) => `E a ${c}-a lună neobișnuită la rând.`, noCause: 'Harta nu arată cauza, iar suprafața nu spune câtă apă s-a pierdut.',
       why: { 1: 'Vine dintr-o singură imagine clară. O pâclă subțire poate ascunde jumătate de lac, așa că nu tragem nicio concluzie din ea.', c: 'Lacul a fost acoperit de nori sau a lipsit din imagini. Nu înseamnă că era secat.', w: 'Era alb în imagini: zăpadă, gheață sau crustă de sare. Sateliții folosiți aici nu le pot deosebi sigur de apă.', x: 'Imaginile se contrazic, de obicei din cauza soarelui oglindit în apă. Nu înseamnă că era secat.', n: 'Nu există nicio imagine potrivită din luna asta. Nu înseamnă că lacul era secat.', f: 'Fișierul cu imaginea e deteriorat la sursă.' },
@@ -57,6 +58,7 @@ export const T = {
       stable: (l) => `A rămas cam la fel: în jur de ${l.u} ha în fiecare vară.`,
       uncertain: (l) => `Schimbarea nu e destul de clară pentru un verdict: poate fi doar variația de la o vară la alta. Suprafața a fost ${l.f} ha în ${l.from} și ${l.l} ha în ${l.to}.`,
     },
+    basis: (c, a, b) => `Bazat pe ${c}${de(c)} veri măsurate între ${a} și ${b}.`, over: { summer: (a) => `${a}${de(a)} veri`, month: (a, b) => `față de ${a === b ? a : `${a}–${b}`}${de(b)} ani dinainte` },
     from0: (l) => `Suprafața medie a trecut de la ${l.f} ha în ${l.from} la ${l.l} ha în ${l.to}.`,
     dry: (y) => `Aproape că nu avea apă la vedere în ${y.length > 1 ? 'verile' : 'vara'} ${y.join(', ')}. Poate fi secat, golit sau acoperit de plante.`,
     low: (ha, d) => `Cea mai mică suprafață confirmată de două imagini din aceeași vară: ${ha} ha, pe ${day('ro', d)}.`,
@@ -91,7 +93,8 @@ export const T = {
       plain: (m, y, a) => `In ${m} ${y} the water covered ${a} ha.`,
       none: (m, y) => `There is no area for ${m} ${y}.`,
       says: { n: (m, y, a) => `In ${m} ${y} the water covered ${a} ha, nothing unusual compared with earlier years.`, more: (m, y, a) => `In ${m} ${y} the water covered ${a} ha. That is more than in earlier years, but not enough to call it unusual.`, less: (m, y, a) => `In ${m} ${y} the water covered ${a} ha. That is less than in earlier years, but not enough to call it unusual.`, l: (m, y, a) => `In ${m} ${y} there were only ${a} ha of water, unusually little for that month.`, h: (m, y, a) => `In ${m} ${y} there were ${a} ha of water, unusually much for that month.` },
-      before: (c, lo, hi, mid) => `In the same month of the ${c} earlier years measured, it was between ${lo} and ${hi} ha, typically around ${mid} ha.`,
+      basis: (c, min) => `Based on ${c} earlier years${c === min ? ', the minimum required' : ''}.`, than: (c) => `compared with ${c} earlier years`,
+      before: (lo, hi, mid) => `In the same month of those years it was between ${lo} and ${hi} ha, typically around ${mid} ha.`,
       few: (m, c, min) => `We do not say whether that is unusual: there ${c === 0 ? 'is no dependable measurement' : c === 1 ? 'is only one dependable measurement' : `are only ${c} dependable measurements`} for ${m} in earlier years, and a verdict needs at least ${min}.`,
       row: (c) => `That makes ${c} unusual months in a row.`, noCause: 'The map does not show the cause, and area does not tell how much water was lost.',
       why: { 1: 'It comes from a single clear image. Thin haze can hide half a lake, so we draw no conclusion from it.', c: 'The lake was under cloud or missing from the images. That does not mean it was dry.', w: 'It was white in the images: snow, ice or salt crust. The satellites used here cannot reliably tell these from water.', x: 'The images contradict each other, usually because the water mirrored the sun. That does not mean it was dry.', n: 'There is no usable image from this month. That does not mean the lake was dry.', f: 'The image file is damaged at its source.' },
@@ -117,6 +120,7 @@ export const T = {
       stable: (l) => `Stayed about the same: around ${l.u} ha every summer.`,
       uncertain: (l) => `The change is not clear enough for a verdict: it may be ordinary variation between summers. The area was ${l.f} ha in ${l.from} and ${l.l} ha in ${l.to}.`,
     },
+    basis: (c, a, b) => `Based on ${c} measured summers between ${a} and ${b}.`, over: { summer: (a) => `${a} summers`, month: (a, b) => `compared with ${a === b ? a : `${a}–${b}`} earlier years` },
     from0: (l) => `The average area went from ${l.f} ha in ${l.from} to ${l.l} ha in ${l.to}.`,
     dry: (y) => `It had almost no open water in the ${y.length > 1 ? 'summers' : 'summer'} of ${y.join(', ')}. It may have dried out, been emptied, or been covered by plants.`,
     low: (ha, d) => `Smallest area confirmed by two images of the same summer: ${ha} ha, on ${day('en', d)}.`,
@@ -141,6 +145,7 @@ export const HOW = {
 <h2>Lacurile din lume, lună de lună</h2>
 <p>Aici luăm până la trei imagini clare din fiecare lună. O lună rămâne goală dacă lacul a fost sub nori, alb de zăpadă, gheață sau sare, sau dacă imaginile se contrazic. O lună goală nu înseamnă un lac secat.</p>
 <p>O lună e „neobișnuită” numai față de aceeași lună din cel puțin șase ani dinainte, dacă iese din tot ce s-a văzut atunci și diferă cu peste 10% din mărimea obișnuită a lacului și cu cel puțin 5% din conturul lui de pe hartă. Chiar și așa, 4 până la 8 din o sută de luni obișnuite pot fi marcate din întâmplare.</p>
+<p>Sub fiecare verdict scrie pe câți ani se bazează. Cu cât sunt mai puțini, cu atât se poate schimba mai ușor când adăugăm alții.</p>
 <h2>Ce nu poate spune harta</h2>
 <p>Nu arată cauza. Un lac poate scădea din secetă, din irigații, din lucrări la baraj sau pentru că a fost golit pentru pește.</p>
 <p>Stuful și plantele de la suprafață ascund apa, mai ales în Deltă. Harta măsoară suprafața, nu adâncimea: un lac cu maluri abrupte poate pierde multă apă fără să pară mai mic.</p>
@@ -158,6 +163,7 @@ export const HOW = {
 <h2>Lakes of the world, month by month</h2>
 <p>Here we take up to three clear images from each month. A month stays empty if the lake was under cloud, white with snow, ice or salt, or if the images contradict each other. An empty month does not mean a dry lake.</p>
 <p>A month is “unusual” only compared with the same month of at least six earlier years, if it falls outside everything seen then and differs by more than 10% of the lake's usual size and by at least 5% of its mapped outline. Even so, 4 to 8 in a hundred ordinary months may be marked by chance.</p>
+<p>Below each verdict it says how many years it rests on. The fewer they are, the more easily it can change when others are added.</p>
 <h2>What the map cannot tell</h2>
 <p>It does not show the cause. A lake can drop because of drought, irrigation, work on a dam, or because it was emptied for fish.</p>
 <p>Reeds and floating plants hide water, especially in the Danube Delta. The map measures area, not depth: a lake with steep banks can lose a lot of water without looking smaller.</p>

@@ -1,0 +1,253 @@
+{
+ "false_alarms_at_5pct": {
+  "8 summers, serial correlation 0": {
+   "published": 0.029,
+   "exact": 0.029,
+   "corrected": 0.024
+  },
+  "8 summers, serial correlation 0.3": {
+   "published": 0.071,
+   "exact": 0.071,
+   "corrected": 0.054
+  },
+  "8 summers, serial correlation 0.6": {
+   "published": 0.155,
+   "exact": 0.155,
+   "corrected": 0.099
+  },
+  "11 summers, serial correlation 0": {
+   "published": 0.042,
+   "exact": 0.042,
+   "corrected": 0.032
+  },
+  "11 summers, serial correlation 0.3": {
+   "published": 0.1,
+   "exact": 0.1,
+   "corrected": 0.064
+  },
+  "11 summers, serial correlation 0.6": {
+   "published": 0.215,
+   "exact": 0.215,
+   "corrected": 0.113
+  }
+ },
+ "areas": {
+  "RO": {
+   "lakes": 912,
+   "verdicts": {
+    "as published": {
+     "shrinking": 381,
+     "uncertain": 303,
+     "stable": 183,
+     "growing": 45,
+     "shrinking_kept": 381,
+     "opposite": 0
+    },
+    "exact Mann-Kendall distribution": {
+     "shrinking": 381,
+     "uncertain": 303,
+     "stable": 183,
+     "growing": 45,
+     "shrinking_kept": 381,
+     "opposite": 0
+    },
+    "corrected for serial correlation": {
+     "uncertain": 493,
+     "shrinking": 210,
+     "stable": 188,
+     "growing": 21,
+     "shrinking_kept": 210,
+     "opposite": 0
+    },
+    "all countries one family": {
+     "shrinking": 381,
+     "uncertain": 303,
+     "stable": 183,
+     "growing": 45,
+     "shrinking_kept": 381,
+     "opposite": 0
+    },
+    "relative to the median summer": {
+     "shrinking": 368,
+     "uncertain": 281,
+     "stable": 176,
+     "growing": 45,
+     "no verdict": 42,
+     "shrinking_kept": 366,
+     "opposite": 0
+    },
+    "relative to the largest summer": {
+     "shrinking": 380,
+     "uncertain": 296,
+     "stable": 192,
+     "growing": 44,
+     "shrinking_kept": 380,
+     "opposite": 0
+    },
+    "relative to the first three summers": {
+     "shrinking": 383,
+     "uncertain": 298,
+     "stable": 179,
+     "growing": 45,
+     "no verdict": 7,
+     "shrinking_kept": 381,
+     "opposite": 0
+    },
+    "not limited to -100%": {
+     "shrinking": 381,
+     "uncertain": 303,
+     "stable": 183,
+     "growing": 45,
+     "shrinking_kept": 381,
+     "opposite": 0
+    },
+    "without 2016": {
+     "uncertain": 356,
+     "shrinking": 355,
+     "stable": 154,
+     "growing": 46,
+     "no verdict": 1,
+     "shrinking_kept": 328,
+     "opposite": 0
+    },
+    "without 2016-2018": {
+     "uncertain": 575,
+     "shrinking": 188,
+     "stable": 101,
+     "growing": 27,
+     "no verdict": 21,
+     "shrinking_kept": 161,
+     "opposite": 0
+    },
+    "without 2024-2026": {
+     "uncertain": 571,
+     "shrinking": 184,
+     "stable": 125,
+     "growing": 30,
+     "no verdict": 2,
+     "shrinking_kept": 173,
+     "opposite": 0
+    }
+   },
+   "median_lag1": -0.023,
+   "windows": {
+    "lakes_with_other_years": 1,
+    "largest_shift_pct": 40.79,
+    "median_shift_pct": 40.79
+   },
+   "at_the_limit": {
+    "point": 66,
+    "lower_end": 210
+   }
+  },
+  "EU": {
+   "lakes": 9040,
+   "verdicts": {
+    "as published": {
+     "stable": 7246,
+     "uncertain": 1559,
+     "shrinking": 202,
+     "growing": 33,
+     "shrinking_kept": 202,
+     "opposite": 0
+    },
+    "exact Mann-Kendall distribution": {
+     "stable": 7234,
+     "uncertain": 1530,
+     "shrinking": 232,
+     "growing": 44,
+     "shrinking_kept": 202,
+     "opposite": 0
+    },
+    "corrected for serial correlation": {
+     "stable": 7262,
+     "uncertain": 1662,
+     "shrinking": 105,
+     "growing": 11,
+     "shrinking_kept": 105,
+     "opposite": 0
+    },
+    "all countries one family": {
+     "stable": 7241,
+     "uncertain": 1601,
+     "shrinking": 167,
+     "growing": 31,
+     "shrinking_kept": 130,
+     "opposite": 0
+    },
+    "relative to the median summer": {
+     "stable": 7208,
+     "uncertain": 1580,
+     "shrinking": 206,
+     "growing": 34,
+     "no verdict": 12,
+     "shrinking_kept": 200,
+     "opposite": 0
+    },
+    "relative to the largest summer": {
+     "stable": 7339,
+     "uncertain": 1470,
+     "shrinking": 198,
+     "growing": 33,
+     "shrinking_kept": 198,
+     "opposite": 0
+    },
+    "relative to the first three summers": {
+     "stable": 7227,
+     "uncertain": 1573,
+     "shrinking": 203,
+     "growing": 34,
+     "no verdict": 3,
+     "shrinking_kept": 202,
+     "opposite": 0
+    },
+    "not limited to -100%": {
+     "stable": 7246,
+     "uncertain": 1559,
+     "shrinking": 202,
+     "growing": 33,
+     "shrinking_kept": 202,
+     "opposite": 0
+    },
+    "without 2016": {
+     "stable": 7032,
+     "uncertain": 1780,
+     "shrinking": 191,
+     "growing": 35,
+     "no verdict": 2,
+     "shrinking_kept": 173,
+     "opposite": 0
+    },
+    "without 2016-2018": {
+     "stable": 5737,
+     "uncertain": 3058,
+     "no verdict": 140,
+     "shrinking": 91,
+     "growing": 14,
+     "shrinking_kept": 73,
+     "opposite": 0
+    },
+    "without 2024-2026": {
+     "stable": 5306,
+     "uncertain": 3402,
+     "no verdict": 171,
+     "shrinking": 145,
+     "growing": 16,
+     "shrinking_kept": 88,
+     "opposite": 0
+    }
+   },
+   "median_lag1": -0.151,
+   "windows": {
+    "lakes_with_other_years": 169,
+    "largest_shift_pct": 84.55,
+    "median_shift_pct": 0.81
+   },
+   "at_the_limit": {
+    "point": 16,
+    "lower_end": 106
+   }
+  }
+ },
+ "median_lag1_of_pure_noise_11": -0.194
+}

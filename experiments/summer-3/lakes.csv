@@ -1,0 +1,247 @@
+hylak_id,region,country,lake_name,kind,lake_area
+169216,kiskunsag,Hungary,,lake,1.98
+169273,kiskunsag,Hungary,,lake,3.27
+169366,kiskunsag,Hungary,,lake,1.04
+169459,kiskunsag,Hungary,,lake,1.39
+169732,kiskunsag,Hungary,,lake,2.86
+169747,kiskunsag,Hungary,,lake,1.45
+1351355,kiskunsag,Hungary,,lake,0.64
+1351782,kiskunsag,Hungary,,lake,0.13
+1352181,kiskunsag,Hungary,,lake,0.1
+1352408,kiskunsag,Hungary,,lake,0.32
+1352443,kiskunsag,Hungary,,lake,0.25
+1352479,kiskunsag,Hungary,,lake,0.33
+1352496,kiskunsag,Hungary,,lake,0.17
+1352661,kiskunsag,Hungary,,lake,0.26
+1352998,kiskunsag,Hungary,,lake,0.65
+1353029,kiskunsag,Hungary,,lake,0.25
+1353132,kiskunsag,Hungary,,lake,0.86
+1353219,kiskunsag,Hungary,,lake,0.2
+1353345,kiskunsag,Hungary,,lake,0.24
+1353354,kiskunsag,Hungary,,lake,0.37
+1353395,kiskunsag,Hungary,,lake,0.21
+1353439,kiskunsag,Hungary,,lake,0.84
+1353654,kiskunsag,Hungary,,lake,0.68
+1353697,kiskunsag,Hungary,,lake,0.42
+1354303,kiskunsag,Hungary,,lake,0.15
+170570,vojvodina,Republic of Serbia,,lake,2.03
+170580,vojvodina,Republic of Serbia,,lake,2.07
+170584,vojvodina,Republic of Serbia,,lake,1.46
+170804,vojvodina,Republic of Serbia,,lake,2.33
+170860,vojvodina,Republic of Serbia,,lake,9.82
+170877,vojvodina,Republic of Serbia,,lake,4.16
+170909,vojvodina,Republic of Serbia,,lake,1.32
+170954,vojvodina,Republic of Serbia,,lake,1.44
+171000,vojvodina,Republic of Serbia,,lake,3.5
+171018,vojvodina,Republic of Serbia,,lake,3.07
+1358146,vojvodina,Republic of Serbia,,lake,0.31
+1358985,vojvodina,Republic of Serbia,,lake,0.36
+1359112,vojvodina,Republic of Serbia,,lake,0.29
+1359264,vojvodina,Republic of Serbia,,lake,0.42
+1359359,vojvodina,Republic of Serbia,,lake,0.7
+1359360,vojvodina,Republic of Serbia,,lake,0.27
+1359425,vojvodina,Republic of Serbia,,lake,0.68
+1359438,vojvodina,Republic of Serbia,,lake,0.35
+1359502,vojvodina,Republic of Serbia,,lake,0.27
+1359562,vojvodina,Republic of Serbia,,lake,0.9
+1359619,vojvodina,Republic of Serbia,,lake,0.38
+1359761,vojvodina,Republic of Serbia,,lake,0.59
+1359917,vojvodina,Republic of Serbia,,lake,0.27
+1359935,vojvodina,Republic of Serbia,,lake,0.44
+1359999,vojvodina,Republic of Serbia,,lake,0.16
+169425,odesa,Ukraine,,lake,3.08
+169503,odesa,Ukraine,,lake,6.11
+169599,odesa,Ukraine,,lake,2.65
+169631,odesa,Ukraine,,lake,2.98
+169727,odesa,Ukraine,,lake,1.61
+1352735,odesa,Ukraine,,lake,0.41
+1352781,odesa,Ukraine,,lake,0.21
+1352826,odesa,Ukraine,,lake,0.38
+1353053,odesa,Ukraine,,lake,0.14
+1353066,odesa,Ukraine,,lake,0.12
+1353088,odesa,Ukraine,,lake,0.35
+1353545,odesa,Ukraine,,lake,0.13
+1353756,odesa,Ukraine,,lake,0.17
+1353842,odesa,Ukraine,,lake,0.33
+1353936,odesa,Ukraine,,lake,0.26
+1354142,odesa,Ukraine,,lake,0.42
+1354484,odesa,Ukraine,,lake,0.11
+1354508,odesa,Ukraine,,lake,0.14
+1354521,odesa,Ukraine,,lake,0.38
+1354522,odesa,Ukraine,,lake,0.82
+1355148,odesa,Ukraine,,lake,0.47
+1355201,odesa,Ukraine,,lake,0.36
+1355309,odesa,Ukraine,,lake,0.65
+1355793,odesa,Ukraine,,lake,0.47
+1355873,odesa,Ukraine,,lake,0.1
+172936,la_mancha,Spain,,reservoir,6.62
+172944,la_mancha,Spain,,lake,1.17
+1366928,la_mancha,Spain,,lake,0.1
+1366932,la_mancha,Spain,,lake,0.61
+1367011,la_mancha,Spain,,lake,0.12
+1367147,la_mancha,Spain,,lake,0.96
+1367300,la_mancha,Spain,,lake,0.79
+1367310,la_mancha,Spain,,lake,0.28
+1367326,la_mancha,Spain,,lake,0.8
+1367359,la_mancha,Spain,,lake,0.43
+1367372,la_mancha,Spain,,lake,0.57
+1367373,la_mancha,Spain,,lake,0.19
+1367388,la_mancha,Spain,,lake,0.17
+1367409,la_mancha,Spain,,lake,0.43
+1367410,la_mancha,Spain,,lake,0.22
+1367416,la_mancha,Spain,,lake,0.67
+1367434,la_mancha,Spain,,lake,0.2
+1367534,la_mancha,Spain,,lake,0.2
+1367599,la_mancha,Spain,,lake,0.3
+1367857,la_mancha,Spain,,lake,0.35
+1367898,la_mancha,Spain,,lake,0.24
+1368063,la_mancha,Spain,,lake,0.18
+1368071,la_mancha,Spain,,lake,0.3
+1368082,la_mancha,Spain,,lake,0.12
+1368083,la_mancha,Spain,,lake,0.35
+173254,anatolia,Turkey,,lake,1.48
+173300,anatolia,Turkey,,lake,1.07
+173307,anatolia,Turkey,,lake,1.36
+173323,anatolia,Turkey,,lake,1.78
+173349,anatolia,Turkey,,lake,2.24
+173376,anatolia,Turkey,,lake,7.41
+173384,anatolia,Turkey,,lake,1.21
+173392,anatolia,Turkey,,lake,2.24
+173422,anatolia,Turkey,,reservoir,5.69
+173686,anatolia,Turkey,,lake,8.93
+173714,anatolia,Turkey,,lake,1.37
+1368061,anatolia,Turkey,,lake,0.13
+1368201,anatolia,Turkey,,lake,0.61
+1368243,anatolia,Turkey,,lake,0.38
+1368435,anatolia,Turkey,,lake,0.17
+1368441,anatolia,Turkey,,lake,0.3
+1368444,anatolia,Turkey,,lake,0.51
+1368449,anatolia,Turkey,,lake,0.44
+1368648,anatolia,Turkey,,lake,0.21
+1369051,anatolia,Turkey,,lake,0.38
+1369171,anatolia,Turkey,,lake,0.54
+175615,nile,Egypt,,lake,2.85
+175617,nile,Egypt,,lake,8.22
+175619,nile,Egypt,,lake,3.13
+175627,nile,Egypt,,lake,7.46
+175628,nile,Egypt,,lake,3.81
+175829,nile,Egypt,,lake,3.96
+175932,nile,Egypt,,lake,8.62
+1376160,nile,Egypt,,lake,0.52
+1376228,nile,Egypt,,lake,0.66
+1376254,nile,Egypt,,lake,0.17
+1376261,nile,Egypt,,lake,0.29
+1376290,nile,Egypt,,lake,0.3
+1376324,nile,Egypt,,lake,0.19
+1376328,nile,Egypt,,lake,0.17
+1376354,nile,Egypt,,lake,0.34
+1376370,nile,Egypt,,lake,0.5
+1376409,nile,Egypt,,lake,0.51
+1376494,nile,Egypt,,lake,0.68
+1376516,nile,Egypt,,lake,0.81
+1376529,nile,Egypt,,lake,0.37
+1376531,nile,Egypt,,lake,0.25
+1376647,nile,Egypt,,lake,0.18
+1376895,nile,Egypt,,lake,0.17
+1378240,nile,Egypt,,lake,0.61
+1378359,nile,Egypt,,lake,0.77
+173472,alentejo,Portugal,,reservoir,1.98
+173507,alentejo,Portugal,,reservoir,6.72
+173712,alentejo,Portugal,,reservoir,4.41
+1368412,alentejo,Portugal,,lake,0.11
+1368420,alentejo,Portugal,,lake,0.12
+1368496,alentejo,Portugal,,lake,0.14
+1368578,alentejo,Portugal,,lake,0.21
+1368592,alentejo,Portugal,,lake,0.28
+1368598,alentejo,Portugal,,lake,0.25
+1368618,alentejo,Portugal,,lake,0.67
+1368688,alentejo,Portugal,,lake,0.18
+1368761,alentejo,Portugal,,lake,0.53
+1368831,alentejo,Portugal,,lake,0.1
+1368857,alentejo,Portugal,,lake,0.15
+1368935,alentejo,Portugal,,lake,0.25
+1368936,alentejo,Portugal,,lake,0.16
+1368983,alentejo,Portugal,,lake,0.22
+1368988,alentejo,Portugal,,lake,0.71
+1368993,alentejo,Portugal,,lake,0.2
+1369009,alentejo,Portugal,,lake,0.38
+1369012,alentejo,Portugal,,lake,0.1
+1369016,alentejo,Portugal,,lake,0.13
+1369075,alentejo,Portugal,,lake,0.1
+1369079,alentejo,Portugal,,lake,0.23
+1369080,alentejo,Portugal,,lake,0.17
+172585,macedonia,Greece,,lake,3.61
+172625,macedonia,Greece,,lake,9.33
+172664,macedonia,Greece,,lake,1.55
+172681,macedonia,Greece,,lake,1.49
+172742,macedonia,Greece,,reservoir,1.9
+172757,macedonia,Greece,,reservoir,2.94
+172766,macedonia,Greece,,lake,2.28
+172980,macedonia,Greece,,lake,3.97
+1365754,macedonia,Macedonia,,lake,0.19
+1366094,macedonia,Greece,,lake,0.26
+1366105,macedonia,Greece,,lake,0.28
+1366348,macedonia,Greece,,lake,0.23
+1366435,macedonia,Greece,,lake,0.86
+1366439,macedonia,Greece,,lake,0.2
+1366442,macedonia,Greece,,lake,0.3
+1366453,macedonia,Greece,,lake,0.49
+1366460,macedonia,Greece,,lake,0.26
+1366682,macedonia,Greece,,lake,0.46
+1366699,macedonia,Greece,,lake,0.92
+1367198,macedonia,Greece,,lake,0.19
+1367199,macedonia,Greece,,lake,0.42
+1367209,macedonia,Greece,,lake,0.52
+1367238,macedonia,Greece,,lake,0.21
+1367273,macedonia,Greece,,lake,0.4
+1367279,macedonia,Greece,,lake,0.43
+163596,masuria,Poland,,lake,3.37
+163680,masuria,Poland,,lake,2.8
+163744,masuria,Poland,,lake,5.4
+1320478,masuria,Poland,,lake,0.37
+1320644,masuria,Poland,,lake,0.19
+1320656,masuria,Poland,,lake,0.12
+1320808,masuria,Poland,,lake,0.51
+1320908,masuria,Poland,,lake,0.25
+1321151,masuria,Poland,,lake,0.65
+1321280,masuria,Poland,,lake,0.2
+1321341,masuria,Poland,,lake,0.18
+1321478,masuria,Poland,,lake,0.54
+1321520,masuria,Poland,,lake,0.99
+1321633,masuria,Poland,,lake,0.81
+1321672,masuria,Poland,,lake,0.22
+1321693,masuria,Poland,,lake,0.54
+1321970,masuria,Poland,,lake,0.12
+1322274,masuria,Poland,,lake,0.7
+1322511,masuria,Poland,,lake,0.95
+1322795,masuria,Poland,,lake,0.58
+1322822,masuria,Poland,,lake,0.28
+1322864,masuria,Poland,,lake,0.31
+1322925,masuria,Poland,,lake,0.1
+1322943,masuria,Poland,,lake,0.24
+1323300,masuria,Poland,,lake,0.24
+150234,savonia,Finland,,lake,1.45
+150438,savonia,Finland,,lake,1.22
+150663,savonia,Finland,,lake,1.72
+151048,savonia,Finland,,lake,1.13
+151121,savonia,Finland,,lake,1.54
+151268,savonia,Finland,,lake,1.05
+1259950,savonia,Finland,,lake,0.43
+1260202,savonia,Finland,,lake,0.22
+1260290,savonia,Finland,,lake,0.76
+1261287,savonia,Finland,,lake,0.77
+1261840,savonia,Finland,,lake,0.4
+1261884,savonia,Finland,,lake,0.23
+1262539,savonia,Finland,,lake,0.71
+1262896,savonia,Finland,,lake,0.41
+1263001,savonia,Finland,,lake,0.9
+1263161,savonia,Finland,,lake,0.19
+1263325,savonia,Finland,,lake,0.15
+1263760,savonia,Finland,,lake,0.23
+1264634,savonia,Finland,,lake,0.59
+1265168,savonia,Finland,,lake,0.2
+1265172,savonia,Finland,,lake,0.66
+1265211,savonia,Finland,,lake,0.18
+1265501,savonia,Finland,,lake,0.75
+1265921,savonia,Finland,,lake,0.4
+1265968,savonia,Finland,,lake,0.81

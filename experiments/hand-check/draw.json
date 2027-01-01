@@ -1,0 +1,15 @@
+{
+ "seed": 20270102,
+ "drawn": "2027-01-01",
+ "lakes_looked_at": 384,
+ "lakes_failed": 0,
+ "images": {
+  "salty": 40,
+  "glinting": 40,
+  "turbid": 40,
+  "dry": 40,
+  "frozen": 40
+ },
+ "points": 1200,
+ "key_sha256": "d40c1336aeed5a3a4310fd5a9fdc1b98a76377d490935920911fb9fd7eceb663"
+}

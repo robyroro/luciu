@@ -1,0 +1,286 @@
+{
+ "ranges": {
+  "all": 28,
+  "lakes": 9,
+  "by_region": {
+   "anatolia": 17,
+   "la_mancha": 4,
+   "nile": 3,
+   "kiskunsag": 2,
+   "savonia": 1,
+   "alentejo": 1
+  },
+  "width_pct_of_largest": {
+   "median": 24.6,
+   "p25": 12.9,
+   "p75": 57.8,
+   "over_50": 9
+  }
+ },
+ "nearer_to_landsat": {
+  "summers": 123,
+  "lakes": 30,
+  "share": 62.6,
+  "interval_95": [
+   49.3,
+   74.8
+  ],
+  "lakes_mostly_nearer": 17
+ },
+ "refusals_at_lakes_in_doubt_by_nature": {
+  "alentejo": {
+   "two": 330,
+   "three": 315,
+   "lakes": 7
+  },
+  "anatolia": {
+   "two": 111,
+   "three": 0,
+   "lakes": 3
+  },
+  "la_mancha": {
+   "two": 42,
+   "three": 20,
+   "lakes": 2
+  },
+  "macedonia": {
+   "two": 36,
+   "three": 6,
+   "lakes": 1
+  },
+  "masuria": {
+   "two": 28,
+   "three": 3,
+   "lakes": 1
+  },
+  "nile": {
+   "two": 485,
+   "three": 253,
+   "lakes": 7
+  },
+  "odesa": {
+   "two": 126,
+   "three": 3,
+   "lakes": 2
+  },
+  "savonia": {
+   "two": 478,
+   "three": 355,
+   "lakes": 12
+  }
+ },
+ "worst_left": {
+  "1376409": [
+   "nile",
+   155,
+   110
+  ],
+  "1369016": [
+   "alentejo",
+   98,
+   89
+  ],
+  "1376324": [
+   "nile",
+   89,
+   76
+  ],
+  "1260290": [
+   "savonia",
+   56,
+   45
+  ],
+  "1368993": [
+   "alentejo",
+   48,
+   44
+  ],
+  "1368412": [
+   "alentejo",
+   42,
+   42
+  ],
+  "1261840": [
+   "savonia",
+   55,
+   39
+  ],
+  "1263001": [
+   "savonia",
+   48,
+   39
+  ]
+ },
+ "no_water": 45,
+ "dried_in_romania": {
+  "171165": {
+   "sentinel": {
+    "2026": 155.6,
+    "2016": 140.7
+   },
+   "landsat": {
+    "2026": 114.8,
+    "2016": 133.7
+   },
+   "landsat_since_2022": 114.8
+  },
+  "1349929": {
+   "sentinel": {
+    "2026": 19.7,
+    "2025": 4.6
+   },
+   "landsat": {
+    "2026": 20.3,
+    "2025": 4.5
+   },
+   "landsat_since_2022": 20.3
+  },
+  "1352128": {
+   "sentinel": {
+    "2017": 19.0,
+    "2016": 18.7
+   },
+   "landsat": {
+    "2017": 19.0,
+    "2016": null
+   },
+   "landsat_since_2022": 0.0
+  },
+  "1352134": {
+   "sentinel": {
+    "2017": 18.9,
+    "2016": 18.8
+   },
+   "landsat": {
+    "2017": 18.7,
+    "2016": null
+   },
+   "landsat_since_2022": 0.0
+  },
+  "1352364": {
+   "sentinel": {
+    "2017": 32.8,
+    "2016": 32.0
+   },
+   "landsat": {
+    "2017": 31.0,
+    "2016": 34.1
+   },
+   "landsat_since_2022": 0.0
+  },
+  "1352381": {
+   "sentinel": {
+    "2017": 22.6,
+    "2016": 21.4
+   },
+   "landsat": {
+    "2017": 22.1,
+    "2016": 22.1
+   },
+   "landsat_since_2022": 0.0
+  },
+  "1352734": {
+   "sentinel": {
+    "2026": 25.1,
+    "2025": 22.2
+   },
+   "landsat": {
+    "2026": 25.5,
+    "2025": 22.3
+   },
+   "landsat_since_2022": 25.5
+  },
+  "1352819": {
+   "sentinel": {
+    "2025": 8.0,
+    "2026": 4.0
+   },
+   "landsat": {
+    "2025": 5.7,
+    "2026": 4.4
+   },
+   "landsat_since_2022": 5.7
+  },
+  "1359237": {
+   "sentinel": {
+    "2020": 3.8,
+    "2018": 2.2
+   },
+   "landsat": {
+    "2020": 4.3,
+    "2018": 0.5
+   },
+   "landsat_since_2022": 0.0
+  },
+  "1359470": {
+   "sentinel": {
+    "2019": 16.7,
+    "2023": 4.2
+   },
+   "landsat": {
+    "2019": 15.0,
+    "2023": 4.4
+   },
+   "landsat_since_2022": 4.4
+  },
+  "1360532": {
+   "sentinel": {
+    "2019": 6.8,
+    "2016": 2.2
+   },
+   "landsat": {
+    "2019": 6.7,
+    "2016": 1.8
+   },
+   "landsat_since_2022": 0.4
+  },
+  "1360752": {
+   "sentinel": {
+    "2019": 3.9,
+    "2023": 3.1
+   },
+   "landsat": {
+    "2019": 3.8,
+    "2023": 2.9
+   },
+   "landsat_since_2022": 2.9
+  },
+  "1360869": {
+   "sentinel": {
+    "2024": 2.3,
+    "2017": 1.6
+   },
+   "landsat": {
+    "2024": 3.3,
+    "2017": 1.2
+   },
+   "landsat_since_2022": 3.3
+  },
+  "1361104": {
+   "sentinel": {
+    "2023": 2.3,
+    "2018": 2.1
+   },
+   "landsat": {
+    "2023": 2.9,
+    "2018": 17.7
+   },
+   "landsat_since_2022": 2.9
+  }
+ },
+ "dry_now": {
+  "shrinking": 47,
+  "uncertain": 29,
+  "not in the table": 6,
+  "stable": 2
+ },
+ "changed_areas_in_romania": {
+  "lakes": 31,
+  "summers": 161,
+  "median_change": -4.5,
+  "refused": [
+   4382,
+   3329
+  ]
+ }
+}

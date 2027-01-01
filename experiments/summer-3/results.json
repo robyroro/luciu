@@ -1,0 +1,321 @@
+{
+ "outside_romania": {
+  "lakes": 246,
+  "with_water": 201,
+  "summers": 2706,
+  "good": {
+   "method_2": 2579,
+   "method_3": 2587
+  },
+  "in_doubt_by_nature": [
+   173323,
+   173376,
+   175627,
+   175628,
+   1259950,
+   1260290,
+   1261287,
+   1261840,
+   1261884,
+   1262896,
+   1263001,
+   1263760,
+   1264634,
+   1265172,
+   1265501,
+   1265968,
+   1322822,
+   1354142,
+   1355873,
+   1366932,
+   1367011,
+   1367273,
+   1368412,
+   1368420,
+   1368441,
+   1368496,
+   1368831,
+   1368993,
+   1369012,
+   1369016,
+   1376324,
+   1376354,
+   1376370,
+   1376409,
+   1376529
+  ],
+  "as_range": 28,
+  "refused_by_region": {
+   "kiskunsag": [
+    8,
+    8
+   ],
+   "vojvodina": [
+    15,
+    15
+   ],
+   "odesa": [
+    161,
+    38
+   ],
+   "la_mancha": [
+    76,
+    54
+   ],
+   "anatolia": [
+    149,
+    38
+   ],
+   "nile": [
+    543,
+    311
+   ],
+   "alentejo": [
+    467,
+    452
+   ],
+   "macedonia": [
+    151,
+    121
+   ],
+   "masuria": [
+    115,
+    90
+   ],
+   "savonia": [
+    611,
+    488
+   ]
+  },
+  "status": {
+   "method_2": {
+    "good": 2579,
+    "insufficient_coverage": 76,
+    "snow_ice_or_salt": 41,
+    "conflicting_evidence": 8,
+    "single_look": 2
+   },
+   "method_3": {
+    "good": 2587,
+    "insufficient_coverage": 74,
+    "snow_ice_or_salt": 41,
+    "conflicting_evidence": 2,
+    "single_look": 2
+   }
+  },
+  "landsat": {
+   "lakes": 182,
+   "summers": 1843,
+   "published": {
+    "median": 3.25,
+    "p90": 13.84,
+    "p95": 21.2,
+    "bias": 0.0
+   },
+   "new": {
+    "median": 3.21,
+    "p90": 13.28,
+    "p95": 20.91,
+    "bias": 0.0
+   },
+   "median_gets_smaller_by": 0.04,
+   "change_of_median_95": [
+    -0.14,
+    0.02
+   ],
+   "change_of_p90_95": [
+    -1.15,
+    0.28
+   ]
+  },
+  "expected": {
+   "1 images refused at lakes in doubt by nature, at most half of those of method 2": {
+    "measured": [
+     955,
+     1636
+    ],
+    "met": false,
+    "cases": 35
+   },
+   "2 summers with an area in method 2 that keep one, at least 99.5%": {
+    "measured": 100.0,
+    "met": true
+   },
+   "3 change of areas both methods give, % of size: median at most 0.2, p95 at most 5": {
+    "measured": [
+     0.0,
+     1.68
+    ],
+    "met": true,
+    "cases": 2088
+   },
+   "4 median difference from Landsat, at most 0.15 points above method 2": {
+    "measured": [
+     3.21,
+     3.25
+    ],
+    "met": true,
+    "cases": 1843
+   },
+   "5 summers where the methods differ by over 1% of the size: method 3 nearer to Landsat, at least 60%": {
+    "measured": {
+     "nearer": 62.6,
+     "bias_2": 8.0,
+     "bias_3": 4.2,
+     "lakes": 30
+    },
+    "met": true,
+    "cases": 123
+   },
+   "6 summers lost to doubt or white ground that now have an area or a range, at least half": {
+    "measured": 63.0,
+    "met": true,
+    "cases": 54
+   },
+   "7 ranges that hold Landsat's area, give or take 10% of the size, at least 80%": {
+    "measured": 92.9,
+    "met": true,
+    "cases": 28
+   },
+   "8 lakes counted only now whose two fullest summers Landsat confirms, at least 80%": {
+    "measured": null,
+    "met": null,
+    "cases": 0
+   }
+  },
+  "counted_only_now": []
+ },
+ "romania": {
+  "outlines": 1087,
+  "counted": 924,
+  "verdicts": {
+   "uncertain": 709,
+   "stable": 117,
+   "shrinking": 91,
+   "growing": 7
+  },
+  "from_published": {
+   "stable": 0,
+   "uncertain": 290,
+   "shrinking": 91,
+   "no verdict": 0,
+   "growing": 0
+  },
+  "from_method_2": {
+   "growing": {
+    "growing": 7
+   },
+   "no verdict": {
+    "shrinking": 1,
+    "uncertain": 2
+   },
+   "not in the table": {
+    "no verdict": 163,
+    "uncertain": 12
+   },
+   "shrinking": {
+    "shrinking": 89
+   },
+   "stable": {
+    "stable": 116
+   },
+   "uncertain": {
+    "shrinking": 1,
+    "stable": 1,
+    "uncertain": 695
+   }
+  },
+  "images_refused": 3499,
+  "summers_as_range": 6,
+  "lakes_dry_now": 84,
+  "counted_only_now": {
+   "171165": {
+    "size_ha": 140.7,
+    "verdict": "uncertain",
+    "dry_now": false
+   },
+   "1349929": {
+    "size_ha": 4.6,
+    "verdict": "uncertain",
+    "dry_now": false
+   },
+   "1352128": {
+    "size_ha": 18.7,
+    "verdict": "uncertain",
+    "dry_now": true
+   },
+   "1352134": {
+    "size_ha": 18.8,
+    "verdict": "uncertain",
+    "dry_now": true
+   },
+   "1352364": {
+    "size_ha": 32.0,
+    "verdict": "uncertain",
+    "dry_now": true
+   },
+   "1352381": {
+    "size_ha": 21.4,
+    "verdict": "uncertain",
+    "dry_now": true
+   },
+   "1352457": {
+    "size_ha": 1.0,
+    "verdict": "uncertain",
+    "dry_now": false
+   },
+   "1352734": {
+    "size_ha": 22.2,
+    "verdict": "uncertain",
+    "dry_now": false
+   },
+   "1352819": {
+    "size_ha": 4.0,
+    "verdict": "uncertain",
+    "dry_now": false
+   },
+   "1360752": {
+    "size_ha": 3.1,
+    "verdict": "uncertain",
+    "dry_now": true
+   },
+   "1360869": {
+    "size_ha": 1.6,
+    "verdict": "uncertain",
+    "dry_now": false
+   },
+   "1361104": {
+    "size_ha": 2.1,
+    "verdict": "uncertain",
+    "dry_now": true
+   }
+  },
+  "the_three_lakes": {
+   "1360075": {
+    "verdict": "uncertain",
+    "summers": 9,
+    "as_range": 1
+   },
+   "1360675": {
+    "verdict": "shrinking",
+    "summers": 11,
+    "as_range": 0
+   },
+   "1354549": {
+    "verdict": "uncertain",
+    "summers": 11,
+    "as_range": 3
+   }
+  },
+  "expected": {
+   "9 shrinking lakes in Romania, 85 to 115": {
+    "measured": 91,
+    "met": true
+   },
+   "10 published lakes that turn to the opposite, none": {
+    "measured": 0,
+    "met": true
+   }
+  }
+ }
+}

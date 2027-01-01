@@ -39,7 +39,8 @@ The three clearest images of July, August and September each. A pixel belongs to
 
 - images are ranked by cloud over the whole scene, not over the lake;
 - salt crust can count as water;
-- very large lakes are read at 40 or 80 m, which can shift their edge by up to 20 m.
+- very large lakes are read at 40 or 80 m, which can shift their edge by up to 20 m;
+- a lake that held water in only two of the eleven summers before it dried is taken for a place without water and left out. At least four Romanian lakes of 19 to 33 ha are missing for this reason.
 
 ### Trend and verdict
 
@@ -63,7 +64,7 @@ The "2016–2018" and "2024–2026" means in the tables use the first and last t
 
 No lake changes to the opposite verdict under any of them. But the count is not robust: with serial correlation of 0.3 between summers, the published test marks 10% of unchanging lakes instead of 5%, and with 0.6 it marks 21.5%. Eleven values are too few to measure that correlation lake by lake (the median estimate is −0.02 in Romania and −0.15 in the EU, against −0.19 expected from pure noise). Read "381" as "between about 90 and 380, depending on how strict one is".
 
-The lowest figure comes from a [second method](../experiments/summer-2/RESULTS.md), `s2-summer-2`, measured for Romania only and not on the map. It takes the correlation between summers from Landsat years up to 2015 (median 0.37) and finds 89 clearly shrinking lakes. It also misses more real changes, so a lake it calls uncertain may still be shrinking.
+The lowest figure comes from a [second method](../experiments/summer-2/RESULTS.md), `s2-summer-2`, measured for Romania only and not on the map. It takes the correlation between summers from Landsat years up to 2015 (median 0.37) and finds 89 clearly shrinking lakes. It also misses more real changes, so a lake it calls uncertain may still be shrinking. A [repaired version](../experiments/summer-3/RESULTS.md), `s2-summer-3`, finds 91.
 
 ## The monthly method, `s2-month-4`
 

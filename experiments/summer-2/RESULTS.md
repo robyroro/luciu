@@ -42,7 +42,7 @@ None of this was announced ([afterwards.py](afterwards.py)).
 - **The lakes as a group do lean downwards.** 27.7% of them fall with p ≤ 0.05 and 2.0% rise, where chance alone would give about 2.5% each way. So there are probably more shrinking lakes than the 89 that can be named. But lakes share their weather, so this is no proof, and it gives no number.
 - **Where the methods differ by more than 5%**, in 128 lake-summers that Landsat also saw, the new one is nearer to Landsat in 67. That is a draw.
 - **A lake that dried out lost its verdict.** Lake 1360075 went from 29.6 ha in 2016 to nothing since 2021. Three early summers are now empty because its bed was partly white, so its usual size came out below 1 ha and the rule dropped it. The published verdict, shrinking, is the better one here. The rule was not changed afterwards.
-- **Waters of unusual colour are refused too often.** At lake 1360675, 143 images were left out as doubtful, and two summers have no image left. The tailings pond at Geamăna lost 73 images and four summers.
+- **Waters of unusual colour are refused too often.** *(Corrected later the same day: it is not the colour. Banks and water plants were taken for sun glint, and the areas of such lakes came out too large. See [method 3](../summer-3/RESULTS.md).)* At lake 1360675, 143 images were left out as doubtful, and two summers have no image left. The tailings pond at Geamăna lost 73 images and four summers.
 - 241 lake-summers differ by more than 10% of the usual size, most of them in lakes under 50 ha.
 
 ## What follows

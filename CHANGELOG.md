@@ -2,6 +2,8 @@
 
 ## Not released yet
 - **A second summer method, `s2-summer-2`, tried on the 912 Romanian lakes**, next to the published one, with the rules written first. Judging clouds over the lake hardly moves the areas and brings them no closer to Landsat. Counting that summers resemble their neighbours leaves 89 clearly shrinking lakes of the published 381; most of the others become uncertain, and none turns the other way ([results](experiments/summer-2/RESULTS.md)). No published number, verdict or map changed.
+- **A third summer method, `s2-summer-3`, repairs the second**, checked on 246 lakes outside Romania with the rules written first. Banks and water plants are no longer taken for sun glint, a summer in doubt gets a range instead of nothing, and lakes that dried out are counted. Eight of ten expectations were met and one failed: fewer images are refused, but not half as many. In Romania 91 lakes are clearly shrinking ([results](experiments/summer-3/RESULTS.md)). No published number, verdict or map changed.
+- **Found: the published table leaves out lakes that dried out early.** Four Romanian outlines had 19 to 33 ha in 2016 and 2017 and nothing since. They were taken for places without water. The table is not changed.
 - **The report now gives both counts for Romania**, 381 and 89, and says why they differ. The map, the tables and the verdicts are the same as before.
 - **The check by eye announced in 0.3.0 will not be done.** Nobody labelled an image, so there is no result. The accuracy figures still mean agreement with Landsat, not truth on the ground.
 

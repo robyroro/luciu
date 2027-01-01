@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from luciu import config as c, ranges
+from luciu.lakes import country_lakes
 from luciu.summer import HABIT
 
 HERE, Y, FEW = Path(__file__).parent, list(c.YEARS), 10
@@ -23,11 +24,18 @@ def module(path):
     return m
 
 
-def load(tag):
+def load(tag, lakes):
+    """(summers, looks) of a finished run. Stops unless every one of the `lakes` is there with every summer."""
     folder = c.CACHE / tag
-    if json.loads((folder / "manifest.json").read_text("utf-8"))["status"] != "complete":
+    manifest = json.loads((folder / "manifest.json").read_text("utf-8"))
+    if manifest["status"] != "complete":
         raise SystemExit(f"{tag} is not complete")
-    return [pd.concat([pd.read_parquet(f) for f in sorted(folder.glob(p))]).reset_index(drop=True) for p in ("*[!s].parquet", "*.dates.parquet")]
+    files = sorted(folder.glob("*.parquet"))
+    dates = [f for f in files if f.name.endswith(".dates.parquet")]
+    yearly, looks = (pd.concat([pd.read_parquet(f) for f in k]).reset_index(drop=True) for k in ([f for f in files if f not in dates], dates))
+    if len(dates) != len(manifest["tasks"]) or yearly.hylak_id.nunique() != lakes or len(yearly) != lakes * len(Y) * yearly.method.nunique():
+        raise SystemExit(f"{tag}: {yearly.hylak_id.nunique()} lakes read, {lakes} expected")
+    return yearly, looks
 
 
 def grid(d, column):
@@ -41,7 +49,7 @@ def finding(measured, met, cases=None):
 
 
 def outside():
-    yearly, _ = load("summer3_check")
+    yearly, _ = load("summer3_check", len(pd.read_csv(HERE / "lakes.csv")))
     ls = pd.read_parquet(c.CACHE / "summer3_landsat.parquet")
     two, three = (yearly[yearly.method == f"s2-summer-{k}"].set_index(["hylak_id", "year"]).sort_index() for k in (2, 3))
     good2, good3 = (grid(d.reset_index().assign(a=lambda d: d.area_ha.where(d.quality_status == "good")), "a") for d in (two, three))
@@ -91,7 +99,7 @@ def outside():
 
 
 def romania():
-    yearly, _ = load("summer3_RO")
+    yearly, _ = load("summer3_RO", len(country_lakes("RO", .1)))
     low, high = grid(yearly, "area_low"), grid(yearly, "area_high")
     mix = tuple(pd.read_csv(HERE.parent / "summer-2" / "correlations.csv").correlation.dropna())
     v = ranges.verdicts(low, high, mix)

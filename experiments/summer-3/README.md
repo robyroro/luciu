@@ -2,7 +2,7 @@
 
 [Method 2](../summer-2/RESULTS.md) had two weaknesses in Romania: a lake that dried out could lose its verdict, and some lakes had most of their images refused. `s2-summer-3` repairs both. Methods 1 and 2, the published tables and the map stay as they are.
 
-**The rules below were written on 1 January 2027, before any lake outside Romania was measured.** Romania was the workshop: everything there had been seen, so it proves nothing. The check is on 246 other lakes.
+**The rules below were written on 1 January 2027, before any lake outside Romania was measured.** Romania was the workshop: everything there had been seen, so it proves nothing. The check is on 246 other lakes. The results came later and are in [RESULTS.md](RESULTS.md).
 
 ## What was really wrong
 

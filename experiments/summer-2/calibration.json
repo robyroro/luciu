@@ -1,0 +1,60 @@
+{
+ "lakes": 150,
+ "with_enough_summers": 150,
+ "correlation": {
+  "p10": 0.0,
+  "p25": 0.14,
+  "p50": 0.37,
+  "p75": 0.65,
+  "p90": 0.82
+ },
+ "false_alarms_at_5pct": {
+  "the lakes' own mix": {
+   "published": 0.156,
+   "audit": 0.085,
+   "new": 0.047
+  },
+  "all 0": {
+   "published": 0.04,
+   "audit": 0.029,
+   "new": 0.004
+  },
+  "all 0.3": {
+   "published": 0.11,
+   "audit": 0.069,
+   "new": 0.016
+  },
+  "all 0.6": {
+   "published": 0.225,
+   "audit": 0.12,
+   "new": 0.054
+  },
+  "all 0.8": {
+   "published": 0.352,
+   "audit": 0.17,
+   "new": 0.135
+  }
+ },
+ "found_when_the_change_over_11_summers_is": {
+  "1 times the usual scatter": {
+   "published": 0.261,
+   "audit": 0.155,
+   "new": 0.089
+  },
+  "2 times the usual scatter": {
+   "published": 0.502,
+   "audit": 0.329,
+   "new": 0.221
+  },
+  "3 times the usual scatter": {
+   "published": 0.76,
+   "audit": 0.515,
+   "new": 0.423
+  },
+  "4 times the usual scatter": {
+   "published": 0.918,
+   "audit": 0.656,
+   "new": 0.628
+  }
+ }
+}

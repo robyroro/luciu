@@ -86,9 +86,13 @@ class Sentinel2:
         """The published rule for water, plus one thing it never needed in summer: ice is bright in green and dark in
         short-wave infrared, exactly like water. So what ESA's classification calls snow or ice is set apart. That class also takes in
         the white crust of salt lakes, in any season. Returns the labels and where they are in doubt."""
-        g, w = read_band(item.green, lake), read_band(item.swir, lake)
+        return Sentinel2.judge(read_band(item.green, lake), read_band(item.swir, lake), item.baseline, scl)
+
+    @staticmethod
+    def judge(g, w, baseline, scl):
+        """`labels` for bands already read."""
         scl = np.where((w == 0) | (g == 0), 0, scl)
-        green, swir = reflectance(g, item.baseline), reflectance(w, item.baseline)
+        green, swir = reflectance(g, baseline), reflectance(w, baseline)
         out = classify(green, swir, scl)
         out[(scl == 11)] = BRIGHT
         return out, doubt(out, green, swir, scl == 6)

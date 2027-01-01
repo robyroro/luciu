@@ -1,0 +1,168 @@
+{
+ "lakes": 912,
+ "lake_summers": 10032,
+ "with_area": {
+  "published": 10029,
+  "new": 10015,
+  "lost": 15,
+  "gained": 1
+ },
+ "status": {
+  "good": 10015,
+  "insufficient_coverage": 6,
+  "single_look": 6,
+  "snow_ice_or_salt": 3,
+  "conflicting_evidence": 2
+ },
+ "looks_left_out_as_doubtful": 4382,
+ "summers_with_all_three_months": 9778,
+ "difference_pct_of_usual": {
+  "median": 0.18,
+  "p90": 2.65,
+  "p95": 5.16,
+  "p99": 20.71,
+  "bias": 0.0,
+  "over_10": 241
+ },
+ "against_landsat": {
+  "all": {
+   "lakes": 124,
+   "summers": 1351,
+   "published": {
+    "median": 1.37,
+    "p90": 6.22,
+    "p95": 9.58,
+    "bias": 0.31
+   },
+   "new": {
+    "median": 1.4,
+    "p90": 6.26,
+    "p95": 9.77,
+    "bias": 0.43
+   },
+   "median_gets_smaller_by": -0.02,
+   "change_of_median_95": [
+    -0.04,
+    0.14
+   ],
+   "change_of_p90_95": [
+    -0.52,
+    0.46
+   ]
+  },
+  "not_used_for_tuning": {
+   "lakes": 74,
+   "summers": 809,
+   "published": {
+    "median": 1.41,
+    "p90": 6.56,
+    "p95": 9.65,
+    "bias": 0.3
+   },
+   "new": {
+    "median": 1.46,
+    "p90": 6.42,
+    "p95": 10.3,
+    "bias": 0.44
+   },
+   "median_gets_smaller_by": -0.05,
+   "change_of_median_95": [
+    -0.05,
+    0.15
+   ],
+   "change_of_p90_95": [
+    -0.62,
+    0.75
+   ]
+  }
+ },
+ "verdicts": {
+  "old areas, published": {
+   "shrinking": 381,
+   "uncertain": 303,
+   "stable": 183,
+   "growing": 45
+  },
+  "old areas, correlation of neighbours counted": {
+   "uncertain": 700,
+   "stable": 119,
+   "shrinking": 85,
+   "growing": 8
+  },
+  "new areas, published": {
+   "shrinking": 381,
+   "uncertain": 294,
+   "stable": 187,
+   "growing": 47,
+   "no verdict": 3
+  },
+  "new areas, correlation of neighbours counted": {
+   "uncertain": 697,
+   "stable": 116,
+   "shrinking": 89,
+   "growing": 7,
+   "no verdict": 3
+  }
+ },
+ "from_published_to_new": {
+  "growing": {
+   "growing": 7,
+   "uncertain": 38
+  },
+  "shrinking": {
+   "no verdict": 2,
+   "shrinking": 89,
+   "uncertain": 290
+  },
+  "stable": {
+   "stable": 115,
+   "uncertain": 68
+  },
+  "uncertain": {
+   "no verdict": 1,
+   "stable": 1,
+   "uncertain": 301
+  }
+ },
+ "opposite": 0,
+ "expected": {
+  "1 published summers that keep an area, at least 98%": {
+   "measured": [
+    99.85
+   ],
+   "met": true
+  },
+  "2 difference from the published areas, median at most 1%, p95 at most 10%": {
+   "measured": [
+    0.18,
+    5.16
+   ],
+   "met": true
+  },
+  "3 median difference from Landsat, at most 0.15 points above the published method": {
+   "measured": [
+    1.46,
+    1.41
+   ],
+   "met": true
+  },
+  "4 published shrinking lakes still shrinking when only the areas change, at least 90%": {
+   "measured": [
+    95.8
+   ],
+   "met": true
+  },
+  "5 shrinking lakes, 80 to 200": {
+   "measured": [
+    89
+   ],
+   "met": true
+  },
+  "6 lakes that turn from shrinking to growing or back, none": {
+   "measured": [
+    0
+   ],
+   "met": true
+  }
+ }
+}

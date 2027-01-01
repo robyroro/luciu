@@ -33,7 +33,7 @@ O vară este „aproape fără apă” dacă apa la vedere ocupă sub 10% din su
 
 ## Cât atârnă verdictul de alegerile noastre
 
-Dacă ținem cont că verile vecine seamănă între ele, din cele 381 de lacuri în scădere din România rămân 210, iar din cele 202 din UE rămân 105. Fără verile 2016–2018 rămân 188 și 91. Niciun lac nu trece la verdictul opus. Tabelul complet e în [methodology.md](methodology.md#how-much-the-verdicts-depend-on-our-choices).
+Dacă ținem cont că verile vecine seamănă între ele, din cele 381 de lacuri în scădere din România rămân 210, iar din cele 202 din UE rămân 105. Fără verile 2016–2018 rămân 188 și 91. Niciun lac nu trece la verdictul opus. O [a doua metodă](../experiments/summer-2/RESULTS.md), mai strictă, măsurată doar pentru România, lasă 89 de lacuri clar în scădere; celelalte devin aproape toate nesigure, ceea ce nu înseamnă că sunt bine. Tabelul complet e în [methodology.md](methodology.md#how-much-the-verdicts-depend-on-our-choices).
 
 ## Lacurile din lume, lună de lună
 

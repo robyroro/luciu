@@ -1,0 +1,183 @@
+{
+ "where_the_methods_differ_by_over_5_pct": {
+  "lake_summers_with_landsat": 128,
+  "lakes": 79,
+  "new_nearer_to_landsat": 67
+ },
+ "differences_over_10_pct_by_size": {
+  "1-5 ha": "56 of 516",
+  "10-50 ha": "105 of 5039",
+  "5-10 ha": "53 of 812",
+  "over 50 ha": "25 of 3647"
+ },
+ "without_verdict": [
+  {
+   "hylak_id": 1354549,
+   "name": "Iazul de decantare Geamăna",
+   "published_usual_ha": 53.52,
+   "new_p80": 65.22,
+   "summers": 7
+  },
+  {
+   "hylak_id": 1360075,
+   "name": "nan",
+   "published_usual_ha": 19.824,
+   "new_p80": 0.22,
+   "summers": 8
+  },
+  {
+   "hylak_id": 1360675,
+   "name": "nan",
+   "published_usual_ha": 10.08,
+   "new_p80": 11.0,
+   "summers": 6
+  }
+ ],
+ "share_of_lakes_with_p_below_005": {
+  "all": 0.297,
+  "falling": 0.277,
+  "rising": 0.02
+ },
+ "slopes": {
+  "negative": 688,
+  "positive": 189,
+  "under_minus_5": 517,
+  "over_plus_5": 96
+ },
+ "now_uncertain": {
+  "lakes": 290,
+  "median_change": -32.5,
+  "median_p": 0.064
+ },
+ "usual_ha_of_shrinking": {
+  "published": 35890,
+  "new": 12628
+ },
+ "largest": [
+  {
+   "name": "Acumularea Iezerul Mostiștei",
+   "usual_ha": 2780.48,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -4.9,
+   "p": 0.0163
+  },
+  {
+   "name": "Lacul Brateș",
+   "usual_ha": 2029.64,
+   "published": "shrinking",
+   "new": "shrinking",
+   "change": -5.7,
+   "p": 0.0104
+  },
+  {
+   "name": "Lacul Bugeac",
+   "usual_ha": 1389.52,
+   "published": "shrinking",
+   "new": "shrinking",
+   "change": -8.4,
+   "p": 0.0014
+  },
+  {
+   "name": "Lacul Răcăciuni",
+   "usual_ha": 1122.92,
+   "published": "shrinking",
+   "new": "shrinking",
+   "change": -11.7,
+   "p": 0.0004
+  },
+  {
+   "name": "Balta Albă",
+   "usual_ha": 1079.28,
+   "published": "shrinking",
+   "new": "shrinking",
+   "change": -59.6,
+   "p": 0.0104
+  },
+  {
+   "name": "Acumularea Zăvideni",
+   "usual_ha": 983.0,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -6.6,
+   "p": 0.035
+  },
+  {
+   "name": "Lacul Fortuna",
+   "usual_ha": 822.84,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -8.2,
+   "p": 0.0638
+  },
+  {
+   "name": "Mihăilești",
+   "usual_ha": 798.92,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -12.6,
+   "p": 0.0638
+  },
+  {
+   "name": "Lacul Babina",
+   "usual_ha": 789.64,
+   "published": "shrinking",
+   "new": "shrinking",
+   "change": -6.0,
+   "p": 0.0031
+  },
+  {
+   "name": "Balta Amara",
+   "usual_ha": 710.36,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -70.5,
+   "p": 0.0479
+  },
+  {
+   "name": "Siret",
+   "usual_ha": 710.16,
+   "published": "shrinking",
+   "new": "shrinking",
+   "change": -19.9,
+   "p": 0.0061
+  },
+  {
+   "name": "Băbeni",
+   "usual_ha": 647.08,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -17.1,
+   "p": 0.035
+  },
+  {
+   "name": "Lacul Obretinu Mare",
+   "usual_ha": 584.56,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -8.8,
+   "p": 0.0163
+  },
+  {
+   "name": "Lacul Dridu",
+   "usual_ha": 470.6,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -43.4,
+   "p": 0.035
+  },
+  {
+   "name": "Lacul Sărulești",
+   "usual_ha": 423.96,
+   "published": "shrinking",
+   "new": "uncertain",
+   "change": -26.6,
+   "p": 0.0638
+  }
+ ],
+ "doubtful_looks": {
+  "all": 4382,
+  "lakes_with_any": 667,
+  "in_the_20_worst_lakes": 1213
+ }
+}

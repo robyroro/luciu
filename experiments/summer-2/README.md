@@ -2,7 +2,7 @@
 
 The published summers (`s2-summer-1`) have two known weaknesses. Images are ranked by cloud over the whole scene, not over the lake. And the trend test takes every summer as independent, although a dry lake tends to be dry again next year, so slow swings can pass for trends. `s2-summer-2` changes these two things, and as little else as possible.
 
-**Written on 1 January 2027, before any Romanian summer was measured this way.** The commit that adds this file holds no result. Only the code was tried, on the seven lakes of Slovenia.
+**Written on 1 January 2027, before any Romanian summer was measured this way.** The commit that adds this file holds no result. Only the code was tried, on the seven lakes of Slovenia. The results came later and are in [RESULTS.md](RESULTS.md).
 
 ## What changes
 

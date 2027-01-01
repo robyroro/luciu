@@ -1,6 +1,7 @@
 # Changelog
 
 ## Not released yet
+- **A second summer method, `s2-summer-2`, tried on the 912 Romanian lakes**, next to the published one, with the rules written first. Judging clouds over the lake hardly moves the areas and brings them no closer to Landsat. Counting that summers resemble their neighbours leaves 89 clearly shrinking lakes of the published 381; most of the others become uncertain, and none turns the other way ([results](experiments/summer-2/RESULTS.md)). No published number, verdict or map changed.
 - **The check by eye announced in 0.3.0 will not be done.** Nobody labelled an image, so there is no result. The accuracy figures still mean agreement with Landsat, not truth on the ground.
 
 ## 0.3.0 (2027-01-01)

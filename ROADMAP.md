@@ -12,7 +12,7 @@ In order. Each step says when it is done.
 2. Lakes over 10 km² worldwide (16,689), one year first. Needs an agreement with the operators of the catalogue, or another copy of the archive.
 3. Monthly shorelines on the map, not only areas; tiles for the measured lakes too, once there are more than about 2,000 (the catalogue's dots already come in pieces).
 4. A scheduled monthly update of the published lakes.
-5. The [third summer method](experiments/summer-3/RESULTS.md) for the EU, then on the map next to the published one. It is measured for Romania and checked on 246 lakes elsewhere. First find out why many images stay in doubt in Portugal and Egypt.
+5. The [third summer method](experiments/summer-3/RESULTS.md) for the EU, then on the map next to the published one. It is measured for Romania and checked on 246 lakes elsewhere. The images it refuses in Portugal and Egypt are [rightly refused](experiments/summer-3/CAUSES.md): mostly sun glint.
 
 ## Later, and only if the earlier steps hold up
 6. Radar (Sentinel-1) for cloudy and dark months.

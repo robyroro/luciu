@@ -26,7 +26,7 @@ Eight of ten expectations were met, one failed, one could not be decided.
 
 ## Why the first one failed
 
-The repair does what it should at banks and plants: refusals fell from 126 to 3 near Odesa, from 111 to none in Anatolia, from 28 to 3 in Masuria. It hardly helps in Finland (478 to 355) and Portugal (330 to 315), and only by half in the Nile delta (485 to 253). In Finland nearly black water is likely, which the rule leaves in doubt on purpose. In Portugal and Egypt I do not know whether it is glint or something else. Few summers are lost over it, because enough images remain.
+The repair does what it should at banks and plants: refusals fell from 126 to 3 near Odesa, from 111 to none in Anatolia, from 28 to 3 in Masuria. It hardly helps in Finland (478 to 355) and Portugal (330 to 315), and only by half in the Nile delta (485 to 253). In Finland nearly black water is likely, which the rule leaves in doubt on purpose. In Portugal and Egypt I do not know whether it is glint or something else. *(Found later: mostly glint in Portugal, glint on ponds with dykes in Egypt, and in Finland the shore, not the water. See [CAUSES.md](CAUSES.md).)* Few summers are lost over it, because enough images remain.
 
 ## Romania
 
@@ -50,6 +50,6 @@ The repair does what it should at banks and plants: refusals fell from 126 to 3 
 
 ## What follows
 
-Method 3 replaces method 2 as the one to build on. The published tables, the map and the report are unchanged. Left open: what keeps images in doubt in Portugal and Egypt, and the European lakes, which have not been measured this way.
+Method 3 replaces method 2 as the one to build on. The published tables, the map and the report are unchanged. Left open: the European lakes, which have not been measured this way. What keeps images in doubt in Portugal and Egypt was found later, see [CAUSES.md](CAUSES.md).
 
 Data: [RO.csv](RO.csv) (one line per outline), [results.json](results.json), [afterwards.json](afterwards.json) (looked at later, not announced), [lakes.csv](lakes.csv).

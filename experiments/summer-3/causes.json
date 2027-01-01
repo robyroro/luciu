@@ -1,0 +1,68 @@
+{
+ "alentejo": {
+  "lakes": 7,
+  "images": 135,
+  "refused": 31,
+  "angle": {
+   "smallest": 13.2,
+   "median": 30.8
+  },
+  "lakes_brighter_towards_the_mirror": 7,
+  "doubtful_pixels": {
+   "usually_water": 0.4,
+   "seldom_water": 0.14
+  },
+  "refused_images_minus_landsat_pct": {
+   "images": 31,
+   "lakes": 7,
+   "doubt_dry": -44.9,
+   "doubt_water": -11.1,
+   "lakes_where_water_is_nearer": 7
+  },
+  "accepted_images_minus_landsat_pct": -10.2
+ },
+ "nile": {
+  "lakes": 7,
+  "images": 100,
+  "refused": 19,
+  "angle": {
+   "smallest": 14.0,
+   "median": 26.0
+  },
+  "lakes_brighter_towards_the_mirror": 7,
+  "doubtful_pixels": {
+   "usually_water": 0.22,
+   "seldom_water": 0.4
+  },
+  "refused_images_minus_landsat_pct": {
+   "images": 19,
+   "lakes": 4,
+   "doubt_dry": -30.3,
+   "doubt_water": -8.7,
+   "lakes_where_water_is_nearer": 4
+  },
+  "accepted_images_minus_landsat_pct": -8.8
+ },
+ "savonia": {
+  "lakes": 12,
+  "images": 136,
+  "refused": 46,
+  "angle": {
+   "smallest": 36.5,
+   "median": 47.2
+  },
+  "lakes_brighter_towards_the_mirror": 5,
+  "doubtful_pixels": {
+   "usually_water": 0.06,
+   "seldom_water": 0.67
+  },
+  "refused_images_minus_landsat_pct": {
+   "images": 44,
+   "lakes": 12,
+   "doubt_dry": -0.3,
+   "doubt_water": 26.5,
+   "lakes_where_water_is_nearer": 0
+  },
+  "accepted_images_minus_landsat_pct": 2.7
+ }
+}

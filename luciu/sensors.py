@@ -98,13 +98,14 @@ class Landsat:
     """Landsat 8 and 9. Same index as above, but another satellite, another atmospheric correction and another cloud mask."""
     name, collection, pixel = "landsat-8-9", "landsat-c2-l2", 30
     method, cells = "landsat-month-4", "landsat-8-9"
+    platforms = ("landsat-8", "landsat-9")
     ties = (WATER,)
 
-    @staticmethod
-    def search(box, start, end, max_cloud):
+    @classmethod
+    def search(cls, box, start, end, max_cloud):
         rows = []
         for f in pages({"collections": ["landsat-c2-l2"], "bbox": box, "limit": 1000, "datetime": f"{start}T00:00:00Z/{end}T23:59:59Z",
-                        "query": {"eo:cloud_cover": {"lt": max_cloud}, "platform": {"in": ["landsat-8", "landsat-9"]}}, "fields": {"include": [
+                        "query": {"eo:cloud_cover": {"lt": max_cloud}, "platform": {"in": list(cls.platforms)}}, "fields": {"include": [
                             "id", "geometry", "links", "assets.green.href", "assets.swir16.href", "assets.qa_pixel.href",
                             "properties.datetime", "properties.eo:cloud_cover", "properties.view:sun_elevation"]}}):
             p, a = f["properties"], f["assets"]
@@ -137,7 +138,19 @@ class Landsat:
         return out, doubt(out, green, swir, (qa & 128) > 0)
 
 
-SENSORS = {s.name: s for s in (Sentinel2, Landsat)}
+class Landsat7(Landsat):
+    """Only for the test in experiments/landsat-history/OLDER.md. Since May 2003 a fifth of every image is missing in stripes, which count as unseen."""
+    name = cells = "landsat-7"
+    method, platforms = "landsat-7-month-4", ("landsat-7",)
+
+
+class Landsat5(Landsat):
+    """Only for the same test. It never flew together with Sentinel-2."""
+    name = cells = "landsat-5"
+    method, platforms = "landsat-5-month-4", ("landsat-5",)
+
+
+SENSORS = {s.name: s for s in (Sentinel2, Landsat, Landsat7, Landsat5)}
 
 
 class Sentinel2Half(Sentinel2):

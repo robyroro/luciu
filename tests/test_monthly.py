@@ -152,7 +152,7 @@ def test_two_methods_share_a_folder_without_touching_each_other(lake, tmp_path, 
 
 
 def test_method_4_is_still_the_one_used_unless_asked():
-    assert o.CURRENT == 4 and {s.method for s in sensors.SENSORS.values()} == {"s2-month-4", "landsat-month-4"}
+    assert o.CURRENT == 4 and [sensors.SENSORS[k].method for k in ("sentinel-2", "landsat-8-9")] == ["s2-month-4", "landsat-month-4"]
     for name, new in sensors.METHODS[5].items():
         old = sensors.SENSORS[name]
         assert new.method != old.method and new.cells != old.cells and issubclass(new, old) and new.labels is old.labels and new.veil is old.veil

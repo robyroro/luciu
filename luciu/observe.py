@@ -300,7 +300,7 @@ def load(path):
 
 
 # seconds and megabytes per image read, from the pilot: whole run divided by the reads counted below, everything the computer received included
-COST = {"sentinel-2": (0.25, 0.58), "landsat-8-9": (0.18, 0.20)}
+COST = {"sentinel-2": (0.25, 0.58), "landsat-8-9": (0.18, 0.20), "landsat-7": (0.18, 0.20), "landsat-5": (0.18, 0.20)}
 
 
 def estimate(lakes, years, months, rules, sensor="sentinel-2", threads=24):

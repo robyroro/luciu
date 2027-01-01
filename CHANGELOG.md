@@ -1,6 +1,7 @@
 # Changelog
 
 ## Not released yet
+- **New design for the map and the report.** The background is a satellite image from 2016 ([EOxCloudless](https://cloudless.eox.at), CC BY 4.0). For a chosen lake, the map shows the image of the chosen summer or month under the first shoreline, and a bar with every year can play them in turn. The world is a globe. No number, verdict or address changed.
 - **The map says how many years each verdict rests on**, for months and for summers. No verdict or number changed.
 - **May Landsat supply earlier years for unusual months?** Checked lake by lake on months already measured, with the rules written first. One expectation of three failed: 65% of the lakes agree, not 80%. In those, 99.5% of the verdicts stay the same ([results](experiments/landsat-history/RESULTS.md)). Nothing is in use yet, and no published number changed.
 - **Nine lakes with Landsat 8 years from 2013 to 2015**: 474 of 2,227 pilot months can be judged instead of 392, fewer than expected. Of nine months called unusual, only two remain so with the longer memory ([results](experiments/landsat-history/BORROWED-RESULTS.md)). The map still shows the old verdicts.

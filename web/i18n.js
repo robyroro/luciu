@@ -70,6 +70,8 @@ export const T = {
     year: 'Vara', chart: 'Suprafața apei în fiecare vară, în hectare', noImage: 'fără imagini clare', photos: 'Din satelit',
     slide: 'Trage pentru a compara cele două imagini', partOnly: 'Lacul e prea mare pentru o singură imagine. Se vede doar o parte, de circa 20 km.', loading: 'Se încarcă imaginile de la satelit…',
     noPhoto: 'Imaginile nu s-au încărcat. Verifică internetul și alege din nou vara.', table: 'Vezi cifrele în tabel', ha: 'hectare', y: 'an',
+    years: 'Anii', bar: { play: 'Redă anii', stop: 'Oprește' }, key: { now: 'Apa din vara aleasă', first: (y) => `Malul din ${y}`, known: 'Conturul din jurul anului 2000' },
+    shot: { loading: 'Se încarcă imaginea…', from: (d) => `Imagine din ${day('ro', d)}`, background: 'Fundal din 2016', failed: 'Imaginea nu s-a încărcat. Se vede fundalul din 2016.' },
     noMap: 'Fundalul hărții nu s-a încărcat, dar lacurile sunt aici.', loadFail: 'Datele nu s-au încărcat. Pornește site-ul printr-un server local, cum scrie în README.',
   },
   en: {
@@ -132,6 +134,8 @@ export const T = {
     year: 'Summer', chart: 'Water area each summer, in hectares', noImage: 'no clear images', photos: 'From space',
     slide: 'Drag to compare the two images', partOnly: 'The lake is too large for one image. Only a part of it is shown, about 20 km across.', loading: 'Loading satellite images…',
     noPhoto: 'The images did not load. Check your connection and choose the summer again.', table: 'See the numbers in a table', ha: 'hectares', y: 'year',
+    years: 'Years', bar: { play: 'Play the years', stop: 'Stop' }, key: { now: 'Water in the chosen summer', first: (y) => `Shoreline in ${y}`, known: 'Outline from around 2000' },
+    shot: { loading: 'Loading the image…', from: (d) => `Image from ${day('en', d)}`, background: 'Background from 2016', failed: 'The image did not load. The background is from 2016.' },
     noMap: 'The map background did not load, but the lakes are here.', loadFail: 'The data did not load. Start the site through a local server, as described in the README.',
   },
 };
@@ -154,7 +158,7 @@ export const HOW = {
 <p>Punctele gri de pe harta lumii vin din același catalog și nu sunt măsurători. Catalogul începe de la 10 hectare, deci majoritatea bălților lumii nu sunt în el.</p>
 <p>Anii 2016–2018 au fost destul de ploioși în sud-estul României, deci comparația pornește de la un nivel ridicat. De aceea, la lacurile importante arătăm și istoricul din 1985.</p>
 <h2>Surse</h2>
-<p>Imagini: Copernicus Sentinel-2 și Landsat (USGS), prin Microsoft Planetary Computer. Contururi: HydroLAKES (CC BY 4.0). Nume: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Baraje: Global Dam Watch (CC BY 4.0), OpenStreetMap. Fundal: OpenFreeMap, OpenMapTiles.</p>`,
+<p>Imagini: Copernicus Sentinel-2 și Landsat (USGS), prin Microsoft Planetary Computer. Contururi: HydroLAKES (CC BY 4.0). Nume: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Baraje: Global Dam Watch (CC BY 4.0), OpenStreetMap. Fundal: EOxCloudless de la EOX, cu date Copernicus Sentinel din 2016, modificate (CC BY 4.0). Nume de locuri: OpenFreeMap, OpenMapTiles, OpenStreetMap.</p>`,
   en: `<h2>How we measured</h2>
 <p>We took free Sentinel-2 images from July, August and September, the three clearest of each month. For every 20 × 20 metre square we decided whether it was water. A summer's area counts the squares that were water on at least half of the clear days.</p>
 <h2>When we say a lake is shrinking</h2>
@@ -172,6 +176,6 @@ export const HOW = {
 <p>The grey dots on the world map come from the same catalogue and are not measurements. The catalogue starts at 10 hectares, so most of the world's ponds are not in it.</p>
 <p>2016–2018 were fairly wet years in south-eastern Romania, so the comparison starts from a high level. That is why we also show the history since 1985 for the most affected lakes.</p>
 <h2>Sources</h2>
-<p>Images: Copernicus Sentinel-2 and Landsat (USGS), through Microsoft Planetary Computer. Outlines: HydroLAKES (CC BY 4.0). Names: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Dams: Global Dam Watch (CC BY 4.0), OpenStreetMap. Background: OpenFreeMap, OpenMapTiles.</p>`,
+<p>Images: Copernicus Sentinel-2 and Landsat (USGS), through Microsoft Planetary Computer. Outlines: HydroLAKES (CC BY 4.0). Names: OpenStreetMap (ODbL), Wikidata, GeoNames (CC BY 4.0). Dams: Global Dam Watch (CC BY 4.0), OpenStreetMap. Background: EOxCloudless by EOX, with modified Copernicus Sentinel data from 2016 (CC BY 4.0). Place names: OpenFreeMap, OpenMapTiles, OpenStreetMap.</p>`,
 };
 export { fmt };

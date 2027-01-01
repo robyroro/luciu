@@ -47,9 +47,6 @@ export function panel(l, ctx) {
   const odd = (i) => (l.e[i] === 'l' || l.e[i] === 'h' ? `${w.odd[l.e[i]]} ${w.than(basis(l, i))}` : '');
   const about = (i) => [name(i), [l.a[i] == null ? w.short[l.q[i]] : `${n(l.a[i])} ha`, l.ls[i] != null && `Landsat ${n(l.ls[i])} ha`, odd(i)].filter(Boolean).join(', ')];
   const say = el('p', { className: 'say' }); const why = el('p', { className: 'why' }); const years = el('p', { className: 'basis' }); for (const p of [say, years]) p.setAttribute('aria-live', 'polite');
-  const out = el('output'); const ha = el('strong');
-  const range = el('input', { type: 'range', min: 0, max: l.a.length - 1, step: 1 }); range.setAttribute('aria-label', w.choose);
-  range.oninput = () => set(+range.value);
 
   const views = el('div', { className: 'switch views', role: 'group' }); views.setAttribute('aria-label', w.view);
   const plot = el('div'); const under = el('div', { className: 'keys' });
@@ -86,16 +83,17 @@ export function panel(l, ctx) {
   }
 
   function set(i) {
-    const turn = i % 12 !== now % 12; now = i; range.value = i; out.textContent = name(i); range.setAttribute('aria-valuetext', about(i).join(': '));
-    ha.textContent = l.a[i] == null ? '' : `${n(l.a[i])} ha`;
+    const turn = i % 12 !== now % 12; now = i;
     [say.textContent, years.textContent, why.textContent] = sentences(l, i, k, n);
     if (turn) draw(); else mark();
-    grid.set(i); photo(i); ctx.chosen(i);
+    grid.set(i); photo(i); return ctx.chosen(i);
   }
   const head = [w.month, 'Sentinel-2 (ha)', 'Landsat (ha)', w.state];
   const event = l.event && [el('h2', { textContent: w.known }), el('p', { className: 'note' }, capital(ctx.lang === 'ro' ? l.event.event_ro : l.event.event), ...(l.event.source ? [' (', el('a', { href: l.event.source, textContent: w.source, rel: 'noopener' }), ')'] : []), '. ', w.knownNote)];
   draw();
-  return { set, nodes: [el('div', { className: 'year wide' }, out, range, ha), say, years, why, views, // the slider comes first, so that longer sentences do not push it from under the hand
+  const bar = { values: l.a, heads: l.a.map((_, i) => name(i)), years: yearsOf(0).map((i) => `’${String(l.y0 + i / 12).slice(2)}`), odd: l.e, step: 12, name: w.choose, say: about, pick: set,
+    area: (i) => (l.a[i] == null ? w.short[l.q[i]] : `${n(l.a[i])} ha`) };
+  return { set, bar, nodes: [say, years, why, views,
     plot, under,
     el('h2', { textContent: w.grid }), grid.s, signs, ...(l.rim > 0.05 ? [el('p', { className: 'note', textContent: w.rim })] : []),
     el('h2', { textContent: w.photo }), image, label, ...(event || []),

@@ -6,4 +6,5 @@ pandas
 scipy
 requests
 pyarrow
+pillow
 pytest

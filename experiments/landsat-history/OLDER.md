@@ -1,5 +1,7 @@
 # Landsat 5 and 7, 1999–2021, for the same nine lakes
 
+*Measured since: [OLDER-RESULTS.md](OLDER-RESULTS.md). The text below is as it was written before.*
+
 Landsat 8 alone [did not solve the short memory](BORROWED-RESULTS.md). Landsat 5 and 7 reach further back, but have never been compared with the newer satellites on images. This does both: first the comparison, then, only where it is passed, the verdicts.
 
 **Written on 1 January 2027, before any of these months was measured.** The commit that adds this file holds no result.

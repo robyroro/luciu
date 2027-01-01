@@ -47,7 +47,7 @@ From 2008–2011 to 2013–2016 the typical lake in the stored summers became 3.
 ## What follows
 
 - **Lakes that agree may borrow Landsat 8 and 9 years.** The others may not, and neither may lakes with too few common months.
-- **No year before 2013** until Landsat 5 and 7 have been compared with Landsat 8 on images.
+- **No year before 2013** until Landsat 5 and 7 have been compared with Landsat 8 on images. ([Done since](OLDER-RESULTS.md): three of nine lakes passed for Landsat 7, one for Landsat 5.)
 
 ## Found afterwards, not part of the plan
 

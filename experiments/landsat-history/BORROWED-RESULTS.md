@@ -34,7 +34,7 @@ Of the 82 months gained, 8 come from gaps filled with Landsat months of 2021–2
 
 - Landsat 8 alone does not solve the short memory. Before 2013 there were also only one or two Landsat satellites at a time, so the 45% named as a ceiling in [RESULTS.md](RESULTS.md) is far out of reach.
 - Before any of this goes on the map, the wording there should say how many years a verdict rests on, and a rule with borrowed years needs its own version number.
-- Landsat 5 and 7 are still untested.
+- Landsat 5 and 7 were untested then. They have been [measured since](OLDER-RESULTS.md).
 
 ## Files
 

@@ -1,0 +1,290 @@
+{
+ "pooled": {
+  "A": {
+   "lakes": 8,
+   "months": 92,
+   "within_limit": 92,
+   "median_difference": 0.036
+  },
+  "B": {
+   "lakes": 5,
+   "months": 43,
+   "within_limit": 41,
+   "median_difference": -0.116
+  }
+ },
+ "landsat_7_good_months": {
+  "before_june_2003_pct_good": 15.9,
+  "after_pct_good": 11.0
+ },
+ "nuntasi_september_2020_if_allowed": [
+  {
+   "waterbody_id": "hydrolakes:171404",
+   "observation_period": "2020-09",
+   "open_water_area_ha": 17.76,
+   "landsat_8_9": 0,
+   "landsat_7": 4,
+   "landsat_5": 0,
+   "earlier_years": 8,
+   "usual_ha": 1006.56,
+   "outline_ha": 989.0,
+   "status": "unusually_low",
+   "normal_ha": 962.1800000000001,
+   "earlier_low_ha": 902.88,
+   "earlier_high_ha": 1022.4,
+   "difference_pct": -93.82649817199174,
+   "z": -14.928581276421081,
+   "p_value": 0.0005699943000569994,
+   "rank": 0.0
+  }
+ ],
+ "nuntasi_septembers": [
+  {
+   "observation_period": "1999-09",
+   "sensor": "landsat-7",
+   "quality_status": "single_look",
+   "open_water_area_ha": 1029.06
+  },
+  {
+   "observation_period": "2000-09",
+   "sensor": "landsat-5",
+   "quality_status": "single_look",
+   "open_water_area_ha": 1030.14
+  },
+  {
+   "observation_period": "2002-09",
+   "sensor": "landsat-7",
+   "quality_status": "good",
+   "open_water_area_ha": 1022.4
+  },
+  {
+   "observation_period": "2003-09",
+   "sensor": "landsat-5",
+   "quality_status": "single_look",
+   "open_water_area_ha": 1018.98
+  },
+  {
+   "observation_period": "2006-09",
+   "sensor": "landsat-5",
+   "quality_status": "good",
+   "open_water_area_ha": 1014.93
+  },
+  {
+   "observation_period": "2007-09",
+   "sensor": "landsat-5",
+   "quality_status": "good",
+   "open_water_area_ha": 1010.07
+  },
+  {
+   "observation_period": "2009-09",
+   "sensor": "landsat-7",
+   "quality_status": "good",
+   "open_water_area_ha": 1006.56
+  },
+  {
+   "observation_period": "2010-09",
+   "sensor": "landsat-7",
+   "quality_status": "good",
+   "open_water_area_ha": 1003.14
+  },
+  {
+   "observation_period": "2010-09",
+   "sensor": "landsat-5",
+   "quality_status": "single_look",
+   "open_water_area_ha": 996.57
+  },
+  {
+   "observation_period": "2011-09",
+   "sensor": "landsat-5",
+   "quality_status": "single_look",
+   "open_water_area_ha": 994.59
+  },
+  {
+   "observation_period": "2014-09",
+   "sensor": "landsat-8-9",
+   "quality_status": "single_look",
+   "open_water_area_ha": 975.69
+  },
+  {
+   "observation_period": "2015-09",
+   "sensor": "landsat-8-9",
+   "quality_status": "single_look",
+   "open_water_area_ha": 941.13
+  },
+  {
+   "observation_period": "2015-09",
+   "sensor": "landsat-7",
+   "quality_status": "good",
+   "open_water_area_ha": 937.35
+  },
+  {
+   "observation_period": "2016-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 963.96
+  },
+  {
+   "observation_period": "2016-09",
+   "sensor": "landsat-7",
+   "quality_status": "good",
+   "open_water_area_ha": 953.19
+  },
+  {
+   "observation_period": "2017-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 914.0
+  },
+  {
+   "observation_period": "2018-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 960.4
+  },
+  {
+   "observation_period": "2019-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 902.88
+  },
+  {
+   "observation_period": "2020-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 17.76
+  },
+  {
+   "observation_period": "2021-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 955.08
+  },
+  {
+   "observation_period": "2022-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 929.12
+  },
+  {
+   "observation_period": "2023-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 943.52
+  },
+  {
+   "observation_period": "2023-09",
+   "sensor": "landsat-8-9",
+   "quality_status": "good",
+   "open_water_area_ha": 944.64
+  },
+  {
+   "observation_period": "2024-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 936.28
+  },
+  {
+   "observation_period": "2024-09",
+   "sensor": "landsat-8-9",
+   "quality_status": "good",
+   "open_water_area_ha": 940.68
+  },
+  {
+   "observation_period": "2025-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 873.44
+  },
+  {
+   "observation_period": "2026-09",
+   "sensor": "sentinel-2",
+   "quality_status": "good",
+   "open_water_area_ha": 921.08
+  }
+ ],
+ "why_turned": [
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2020-11",
+   "status_with_landsat_8": "unusually_low",
+   "earlier_years": 14,
+   "open_water_area_ha": 109.08,
+   "normal_ha": 404.775,
+   "earlier_low_ha": 137.04,
+   "earlier_high_ha": 791.82,
+   "difference_pct": -39.47021,
+   "p_value": 0.17274
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2021-11",
+   "status_with_landsat_8": "unusually_low",
+   "earlier_years": 15,
+   "open_water_area_ha": 8.8,
+   "normal_ha": 371.97,
+   "earlier_low_ha": 109.08,
+   "earlier_high_ha": 791.82,
+   "difference_pct": -48.90941,
+   "p_value": 0.16294
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2025-02",
+   "status_with_landsat_8": "unusually_high",
+   "earlier_years": 17,
+   "open_water_area_ha": 413.56,
+   "normal_ha": 328.5,
+   "earlier_low_ha": 1.4,
+   "earlier_high_ha": 781.11,
+   "difference_pct": 11.96646,
+   "p_value": 0.82637
+  }
+ ],
+ "newly_judged": {
+  "normal": 91,
+  "unusually_low": 6
+ },
+ "newly_unusual": [
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2017-03",
+   "status": "unusually_low",
+   "earlier_years": 12
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2017-04",
+   "status": "unusually_low",
+   "earlier_years": 6
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2018-12",
+   "status": "unusually_low",
+   "earlier_years": 13
+  },
+  {
+   "waterbody_id": "hydrolakes:121751",
+   "observation_period": "2021-08",
+   "status": "unusually_low",
+   "earlier_years": 11
+  },
+  {
+   "waterbody_id": "hydrolakes:16612",
+   "observation_period": "2017-01",
+   "status": "unusually_low",
+   "earlier_years": 6
+  },
+  {
+   "waterbody_id": "hydrolakes:16612",
+   "observation_period": "2018-01",
+   "status": "unusually_low",
+   "earlier_years": 7
+  }
+ ],
+ "newly_judged_by_lake": {
+  "hydrolakes:121751": 51,
+  "hydrolakes:172801": 25,
+  "hydrolakes:16612": 21
+ }
+}

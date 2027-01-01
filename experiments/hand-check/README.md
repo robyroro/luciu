@@ -1,5 +1,7 @@
 # The hand check
 
+**Not carried out.** On 1 January 2027, after the draw and before anyone had labelled an image, it was decided not to do it. There is no result, good or bad. The text below is as it was written before.
+
 Everything so far compares one satellite with another, and both use the same water index. If the index is wrong, both are wrong together. Here two people say what they see, and the index is measured against that.
 
 **Written on 1 January 2027, before the 200 images were drawn.** The commit that adds this file holds no draw and no result.

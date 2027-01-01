@@ -1,5 +1,8 @@
 # Changelog
 
+## Not released yet
+- **The check by eye announced in 0.3.0 will not be done.** Nobody labelled an image, so there is no result. The accuracy figures still mean agreement with Landsat, not truth on the ground.
+
 ## 0.3.0 (2027-01-01)
 Areas are measured exactly as before, and no published number or verdict changed.
 

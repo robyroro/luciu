@@ -31,7 +31,7 @@ The water index is not new, nor are global water maps. What may be worth describ
 ## Missing before submission
 
 - [x] a validation sample drawn after the rules were frozen: [100 lakes](../experiments/blind/RESULTS.md), one expectation failed
-- [ ] hand-labelled images by two people, with their agreement
+- [ ] hand-labelled images by two people, with their agreement (prepared, then [given up](../experiments/hand-check/README.md))
 - [ ] comparison with at least one method that does not share the index
 - [ ] literature review
 - [ ] a co-author or reviewer from hydrology or remote sensing

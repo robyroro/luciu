@@ -224,6 +224,15 @@ def calm_lakes():
                 verdicts=d.verdict.value_counts().to_dict())
 
 
+def stricter(shrinking):
+    """What became of the published shrinking lakes under the second method (experiments/summer-2, Romania only)."""
+    folder = c.ROOT / "experiments" / "summer-2"
+    r, trial = (json.loads((folder / f"{k}.json").read_text("utf-8")) for k in ("results", "calibration"))
+    went, alarms = r["from_published_to_new"]["shrinking"], trial["false_alarms_at_5pct"]["the lakes' own mix"]
+    assert sum(went.values()) == shrinking and r["opposite"] == 0, "the second method was compared with other verdicts"
+    return dict(still=went["shrinking"], unclear=went["uncertain"], none=went.get("no verdict", 0), alarms_published=100 * alarms["published"], alarms=100 * alarms["new"])
+
+
 def facts():
     """Every number the text needs, in one place."""
     d = load("RO")
@@ -294,6 +303,7 @@ def build():
     lowest = total.dropna().sort_values()
     before = lowest[lowest.index < 2022]
     down = v["shrinking"]
+    strict = stricter(down)
     classes = [(name, v.get(key_, 0), color) for name, key_, color in CLASSES]
     ground = [("în mare parte verde", f["green"], "#5d8a66"), ("amestecat", f["mixed"], "#d3dcde"), ("în mare parte gol", f["bare"], "#b8895a")]
     last4 = [y for y in lowest.index[:4]]
@@ -304,7 +314,7 @@ def build():
     calm = f.get("calm") or dict(n=0, typical=0, p90=0, jumpy=0)
     calm_note = "Niciunul nu s-a abătut cu peste 10%." if not calm["jumpy"] else f"{'Un lac s-a abătut' if calm['jumpy'] == 1 else str(calm['jumpy']) + ' lacuri s-au abătut'} cu peste 10% într-o vară."
     summary = [
-        f"Din {lakes_de(f['ro_n'])} măsurate în România, <strong>la {ro(down)} suprafața de apă a scăzut clar</strong>. La {ro(v['growing'])} a crescut.",
+        f"Din {lakes_de(f['ro_n'])} măsurate în România, <strong>la {ro(down)} suprafața de apă a scăzut clar</strong>. La {ro(v['growing'])} a crescut. O metodă mai strictă confirmă scăderea la <strong>{ro(strict['still'])}</strong>; la aproape toate celelalte, unsprezece veri nu ajung ca să fim siguri.",
         f"{ro(f['dry'])} au rămas aproape fără apă la vedere în cel puțin o vară: secate, golite sau acoperite de plante.",
         f"Cea mai puternică scădere e între Buzău și Brăila. Verile {min(last4)}–{max(last4)} au fost acolo <strong>cele mai sărace în apă din 1985 încoace</strong>. În 2026 apa a revenit în parte.",
         f"La {ro(f['green'])} dintre lacurile în scădere, locul apei e acum verde. Acolo poate fi vorba de stuf, nu neapărat de secetă.",
@@ -315,6 +325,10 @@ def build():
         summary="\n".join(f"<li>{x}</li>" for x in summary), eleven="unsprezece",
         ro_all=ro(len(pd.read_parquet(c.CACHE / "result_RO.parquet", columns=["hylak_id"]))), ro_n=ro(f["ro_n"]),
         ro_parts=parts(classes, "Verdictul pentru lacurile din România"), ro_parts_key=key(classes),
+        down=ro(down), strict_still=ro(strict["still"]),
+        strict_text=f"""<p>După o vară secetoasă vine adesea încă una. Testul folosit pentru hartă judecă fiecare vară ca și cum nu ar avea legătură cu cea dinainte, așa că poate lua câțiva ani uscați la rând drept o scădere de durată. Într&#8288;-&#8288;o simulare cu lacuri ca ale noastre, vede o tendință falsă în circa {ro(strict['alarms_published'])}% din cazuri, nu în 5%, cât ne propunem.</p>
+<p>Am măsurat din nou aceleași lacuri și am ținut cont de asemănarea dintre veri. Așa, alarmele false coboară la circa {ro(strict['alarms'])}%. Din cele {ro(down)} de lacuri, <strong>{ro(strict['still'])} rămân clar în scădere</strong>, {ro(strict['unclear'])} devin neclare și {ro(strict['none'])} rămân fără verdict. Niciunul nu trece la creștere.</p>
+<p><strong>Asta nu înseamnă că celelalte lacuri sunt bine.</strong> Testul strict ratează și multe scăderi reale. Numărul adevărat e probabil undeva între cele două, dar nu îl știm. Harta, tabelele și restul raportului folosesc în continuare prima metodă. <a href="https://github.com/robyroro/luciu/blob/main/experiments/summer-2/RESULTS.md">Rezultatele complete</a> sunt în engleză.</p>""",
         ground_parts=parts(ground, "Ce a rămas în locul apei"), ground_parts_key=key(ground),
         dams=f"Dintre lacurile în scădere, {ro(f['dammed'])} au un baraj cunoscut. Acolo nivelul poate fi coborât și intenționat, pentru lucrări sau consum.",
         losses=losses(d), steppe_n=s["of"],
@@ -331,7 +345,7 @@ def build():
 <p><strong>O secare cunoscută.</strong> Lacul Nuntași a secat la sfârșitul verii 2020. În datele noastre avea {ro(nuntasi_day)} hectare pe 29 septembrie 2020, din circa {ro(nuntasi.usual_ha, -1)}. Harta verii tipice arată {ro(nuntasi.ha_2020)}, pentru că la începutul verii lacul era încă aproape plin. De aceea arătăm la fiecare lac și cea mai mică suprafață confirmată de două imagini din aceeași vară.</p>
 <p><strong>Verificare cu ochiul.</strong> Am suprapus contururile peste imagini la 22 de lacuri din România și 27 din alte țări. Așa am găsit un lac foarte închis la culoare măsurat greșit și am corectat metoda. Am mai văzut că un lac suedez iese mult prea mic într-o vară cu ceață și că unele lacuri nordice „fără apă” sunt de fapt acoperite de plante. Nu am desenat contururi de mână, deci nu avem o eroare calculată față de teren.</p>
 <p>Voiam să comparăm și cu harta globală a apei făcută de Comisia Europeană (JRC), dar serverul ei nu era disponibil.</p>""",
-        english=f"""<p>We measured the summer extent of open water in {ro(f['ro_n'])} Romanian lakes (over 10 ha) from Sentinel-2 images, 2016–2026. It clearly fell in {ro(down)} and grew in {ro(v['growing'])}; {ro(f['dry'])} had almost no open water in at least one summer (dried out, emptied or overgrown). In {ro(f['green'])} of the shrinking lakes the lost area is now green, which may mean reeds rather than drought.</p>
+        english=f"""<p>We measured the summer extent of open water in {ro(f['ro_n'])} Romanian lakes (over 10 ha) from Sentinel-2 images, 2016–2026. It clearly fell in {ro(down)} and grew in {ro(v['growing'])}. A stricter method, which allows for dry years that follow one another, confirms {ro(strict['still'])} of the {ro(down)}; for nearly all the others eleven summers are too few to be sure, which does not mean they are well. {ro(f['dry'])} lakes had almost no open water in at least one summer (dried out, emptied or overgrown). In {ro(f['green'])} of the shrinking lakes the lost area is now green, which may mean reeds rather than drought.</p>
 <p>In the plain between Buzău and Brăila, the {s['of']} lakes over 50 ha together held less water in {min(last4)}–{max(last4)} than in any other year with enough images since 1985. A three-year rainfall balance does not explain this well, so the cause stays open.</p>"""
         + (f"<p>Across the EU we measured {f['eu']['n']:,} lakes over 1 km²: {f['eu']['verdicts']['shrinking']:,} are shrinking and {f['eu']['verdicts']['growing']:,} are growing.</p>" if eu is not None else "")
         + "<p>The data show change in area, not its cause, and say nothing about depth. The interactive map is available in English.</p>")

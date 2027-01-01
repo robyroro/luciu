@@ -21,7 +21,7 @@ const state = { lang: localStorage.lang === 'en' ? 'en' : 'ro', area: 'RO', q: '
 const info = () => site.areas[state.area];
 const form = () => FORM[info().period];
 const monthly = () => info().period === 'month';
-const data = {}; let map; let mapReady = false; let current = null; let bar = null;
+const data = {}; let map; let mapReady = false; let current = null; let bar = null; let frame = null; // frame: shows again what the page chose to show, until the reader moves the map
 let arrived = false; // a shared link opens on its lake at once; only later moves are animated
 const t = () => T[state.lang];
 const n = (x, d) => fmt(state.lang, x, d ?? (Math.abs(x) < 10 ? 1 : 0));
@@ -288,7 +288,9 @@ const heading = (l, none) => [el('button', { type: 'button', className: 'back', 
 function remember(p) { state.period = String(p); history.replaceState(null, '', `#${state.area}/${state.id}/${p}`); }
 function reveal(l, box, none) {
   hideDot(l.id); $('overview').hidden = true; $('lake').hidden = false; $('panel').scrollTop = 0; document.title = `${l.n || none || title(l)} | Luciu`;
-  if (mapReady) map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: more(), maxZoom: 15, animate: arrived && !still() });
+  if (!mapReady) return;
+  const fit = (animate) => map.fitBounds([[box[0], box[1]], [box[2], box[3]]], { padding: more(), maxZoom: 15, animate });
+  frame = () => { if (info().atlas) map.setPadding(room()); fit(false); }; fit(arrived && !still());
 }
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // what the floating parts leave free of the map
@@ -388,8 +390,11 @@ async function startMap() {
   map = new maplibregl.Map({ container: 'map', style: await baseStyle(), bounds: info().view, fitBoundsOptions: { padding: room() }, attributionControl: false, dragRotate: false, maxZoom: 16 });
   const credit = new maplibregl.AttributionControl({ compact: true, customAttribution: 'HydroLAKES' });
   map.addControl(credit);
-  // on a phone the open credit line would sit under the legend; it stays one tap away
-  if (innerWidth < 760) map.once('load', () => map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
+  // in the narrow layout the open credit line would cover the legend; it stays one tap away
+  const narrow = matchMedia('(max-width: 860px)'); const fold = () => { if (narrow.matches) map.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'); };
+  map.once('load', fold); narrow.addEventListener('change', fold);
+  map.on('movestart', (e) => { if (e.originalEvent) frame = null; });
+  let settle; map.on('resize', () => { clearTimeout(settle); settle = setTimeout(() => frame?.(), 150); });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.touchZoomRotate.disableRotation();
   const again = {}; // a background tile that came broken is asked for twice more
@@ -434,6 +439,7 @@ async function startMap() {
 
 const showAtlas = () => { if (mapReady) { map.setLayoutProperty('atlas', 'visibility', info().atlas ? 'visible' : 'none'); map.setProjection({ type: info().atlas ? 'globe' : 'mercator' }); } };
 function showAll() {
+  frame = showAll;
   const p = room(); map.setPadding(info().atlas ? p : { top: 0, right: 0, bottom: 0, left: 0 }); if (!info().atlas) { map.fitBounds(info().view, { padding: p, animate: false }); return; }
   // the world is a globe as large as the free part of the map, turned to where most measured lakes are
   const box = map.getContainer(); const w = box.clientWidth - p.left - p.right; const h = box.clientHeight - p.top - p.bottom; const lat = 24;

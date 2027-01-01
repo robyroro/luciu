@@ -97,6 +97,6 @@ Luciu measures how the open water of lakes in Romania (over 10 ha) and the EU (o
 
 ## Surse și licențe
 
-Codul: MIT. Imagini: conține date Copernicus Sentinel modificate (2016–2026) și Landsat (USGS), prin Microsoft Planetary Computer. Contururi: HydroLAKES 1.0, Messager et al. 2016, CC BY 4.0. Baraje: Global Dam Watch 1.0, CC BY 4.0. Nume și baraje: © contribuitorii OpenStreetMap, ODbL; Wikidata, CC0; GeoNames, CC BY 4.0. Ploaie și temperatură: NASA POWER. Harta: MapLibre GL (BSD), OpenFreeMap, OpenMapTiles. Fonturi: Literata, Instrument Sans (OFL).
+Codul: MIT. Imagini: conține date Copernicus Sentinel modificate (2016–2026) și Landsat (USGS), prin Microsoft Planetary Computer. Contururi: HydroLAKES 1.0, Messager et al. 2016, CC BY 4.0. Baraje: Global Dam Watch 1.0, CC BY 4.0. Nume și baraje: © contribuitorii OpenStreetMap, ODbL; Wikidata, CC0; GeoNames, CC BY 4.0. Ploaie și temperatură: NASA POWER. Fundalul hărții: [EOxCloudless](https://cloudless.eox.at) de [EOX](https://eox.at) (conține date Copernicus Sentinel modificate din 2016), CC BY 4.0. Harta: MapLibre GL (BSD), OpenFreeMap, OpenMapTiles. Fonturi: Literata, Instrument Sans (OFL).
 
 Tabelele României și UE conțin nume din OpenStreetMap, deci se distribuie sub ODbL. Numele căutate lac cu lac sunt în [experiments/names](experiments/names/README.md), cu sursa fiecăruia, tot sub ODbL. Observațiile lunare și punctele lacurilor din lume nu conțin date din OpenStreetMap și se distribuie sub CC BY 4.0, cu menționarea surselor.

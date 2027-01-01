@@ -1,6 +1,11 @@
 # Changelog
 
-## Not released yet
+## 0.3.0 (2027-01-01)
+Areas are measured exactly as before, and no published number or verdict changed.
+
+- **A check by eye is ready**: 200 difficult images, drawn by lot, and a page on which two people say what they see ([rules](experiments/hand-check/README.md)). Nobody has labelled them yet, so there is no result.
+- **Landsat 5 and 7 as earlier years**: four expectations of five failed. Wherever they can be compared with the newer satellites they agree, but only three of nine lakes have enough common months. 571 of 2,227 pilot months could be judged instead of 474 ([results](experiments/landsat-history/OLDER-RESULTS.md)). Not in use. The sensors `landsat-7` and `landsat-5` can be asked for.
+- The README names the source of the map's background, EOxCloudless.
 - **New design for the map and the report.** The background is a satellite image from 2016 ([EOxCloudless](https://cloudless.eox.at), CC BY 4.0). For a chosen lake, the map shows the image of the chosen summer or month under the first shoreline, and a bar with every year can play them in turn. The world is a globe. No number, verdict or address changed.
 - **The map says how many years each verdict rests on**, for months and for summers. No verdict or number changed.
 - **May Landsat supply earlier years for unusual months?** Checked lake by lake on months already measured, with the rules written first. One expectation of three failed: 65% of the lakes agree, not 80%. In those, 99.5% of the verdicts stay the same ([results](experiments/landsat-history/RESULTS.md)). Nothing is in use yet, and no published number changed.

@@ -19,7 +19,7 @@ One row per water body, period and satellite. The same columns serve months, sea
 | `doubtful_looks` | images left out for glint or black water |
 | `conflict_fraction` | largest share of doubt among the images used |
 | `look_disagreement_fraction` | share of the outline that was water in one image and dry in another |
-| `sensor`, `spatial_resolution_m` | `sentinel-2` (20 m) or `landsat-8-9` (30 m) |
+| `sensor`, `spatial_resolution_m` | `sentinel-2` (20 m) or `landsat-8-9` (30 m). `landsat-7` and `landsat-5` exist only for [one test](../experiments/landsat-history/OLDER-RESULTS.md) |
 | `scene_ids`, `observation_dates` | the images used; in CSV separated by spaces |
 | `method_version` | see [methodology](methodology.md) |
 | `outline_source` | where the outline came from |

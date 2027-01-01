@@ -7,6 +7,7 @@ Luciu measures how much open water a lake shows to a satellite. It has two metho
 | `s2-summer-1` | the published maps of Romania and the EU | July–September, 2016–2026 | frozen baseline |
 | `s2-month-4` | the world pilot | calendar months | current |
 | `landsat-month-4` | checking the monthly method | calendar months | current |
+| `landsat-7-month-4`, `landsat-5-month-4` | one test of older years | calendar months | not used for any published number |
 | `s2-month-5`, `landsat-month-5` | nothing yet | calendar months | written, not checked on new lakes |
 | `luciu-anomaly/2` | unusual months | calendar months | current |
 
@@ -106,7 +107,7 @@ A month is compared only with the same calendar month of **earlier** years, at l
 
 The change must also cover 5% of the mapped outline. Version 1 lacked this, and in a lake that is nearly always dry it could call a few pixels an event. [Why 5%](../experiments/dry-lakes/README.md).
 
-From `experiments/anomaly-thresholds`: about 4 to 8% of ordinary months are marked anyway. A halving is found 78 to 93% of the time in a lake that usually varies by 10%, but only 22 to 28% of the time in one that varies by 25%. **Most months cannot be judged at all**: in the pilot 1,835 of 2,227, because the archive starts in 2016 and white, cloudy or doubtful months do not count. Landsat months could stand in as earlier years, but only in [lakes where the two satellites agree](../experiments/landsat-history/RESULTS.md): 56 of the 86 that could be judged. This is not in use yet.
+From `experiments/anomaly-thresholds`: about 4 to 8% of ordinary months are marked anyway. A halving is found 78 to 93% of the time in a lake that usually varies by 10%, but only 22 to 28% of the time in one that varies by 25%. **Most months cannot be judged at all**: in the pilot 1,835 of 2,227, because the archive starts in 2016 and white, cloudy or doubtful months do not count. Landsat months could stand in as earlier years, but only in [lakes where the two satellites agree](../experiments/landsat-history/RESULTS.md): 56 of the 86 that could be judged. Landsat 5 and 7 [hardly help](../experiments/landsat-history/OLDER-RESULTS.md): only three of nine lakes had enough common months to trust them. None of this is in use.
 
 **A verdict can change when more years are known.** In nine pilot lakes, Landsat years from 2013 to 2015 were added as a test, and [seven of nine unusual months](../experiments/landsat-history/BORROWED-RESULTS.md) were no longer unusual. The map therefore says next to each verdict how many years it rests on; `earlier_years` in `anomalies.csv` is the same number.
 

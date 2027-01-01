@@ -3,9 +3,11 @@
 In order. Each step says when it is done.
 
 ## Next
-1. **Check monthly method 5.** It is [written](experiments/two-looks/README.md) and counts a pixel seen wet once and dry once as half. Draw 100 new lakes, write down the expectations first (for lakes that are nearly always dry in shares of the outline), measure with methods 4 and 5 from the same images. Done when 5 is shown to be no worse than 4, or dropped.
-2. **Longer memory for unusual months.** Only 18% of pilot months can be judged, because Sentinel-2 starts in 2016. The two satellites have been [compared lake by lake](experiments/landsat-history/RESULTS.md): 65% of the lakes that can be judged agree, and only those may borrow Landsat years. Landsat 8 from 2013 to 2015 [raised the share to 21%](experiments/landsat-history/BORROWED-RESULTS.md), and seven of nine unusual months turned out not to be stable. The map now says how many years each verdict rests on. Next: test Landsat 5 and 7 on images before any year before 2013 is used. Done when Lake Nuntași in September 2020 gets a verdict.
-3. **Review by hand.** 200 images, dry, glinting, frozen, salty and turbid, labelled by two people who do not see the result. Done when commission and omission errors are known. Until then, no claim beyond agreement with Landsat.
+1. **Review by hand.** 200 difficult images: dry, glinting, frozen, salty and turbid. The [rules](experiments/hand-check/README.md) are written and the images drawn. Two people label them without seeing the result. Done when commission and omission errors are known. Until then, no claim beyond agreement with Landsat.
+2. **Check monthly method 5, or drop it.** It is [written](experiments/two-looks/README.md) and counts a pixel seen wet once and dry once as half. The estimate shows no gain for Sentinel-2, so this waits for the review by hand. If it is taken up: 100 new lakes, expectations first, methods 4 and 5 from the same images. Done when 5 is shown to be no worse than 4, or dropped.
+
+## Tried, and not solved
+- **Longer memory for unusual months.** Only 18% of pilot months can be judged, because Sentinel-2 starts in 2016. Landsat 8 from 2013 [raised the share to 21%](experiments/landsat-history/BORROWED-RESULTS.md), Landsat 5 and 7 from 1999 [to 26%](experiments/landsat-history/OLDER-RESULTS.md), all of it in three more lakes. The goal was a verdict for Lake Nuntași in September 2020; it missed the rule by one common month, and the rule was not bent. What is left is time: every year adds one to the memory.
 
 ## Then
 4. Lakes over 10 km² worldwide (16,689), one year first. Needs an agreement with the operators of the catalogue, or another copy of the archive.
